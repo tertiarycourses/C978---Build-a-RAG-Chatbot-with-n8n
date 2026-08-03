@@ -1,72 +1,172 @@
-# C978 — Build a RAG Chatbot with n8n
+<div align="center">
 
-Build a working **Retrieval-Augmented Generation (RAG) chatbot** with **n8n** — no programming
-required. In one hands-on day you learn how RAG works, then build, ground, tune and deploy a
-chatbot that answers questions directly from your own documents.
+# Build a RAG Chatbot with n8n
 
-## Course Information
+[![Course](https://img.shields.io/badge/Course-C978-1f6feb?style=for-the-badge)](https://www.tertiarycourses.com.sg/build-rag-chatbot-with-n8n.html)
+[![Duration](https://img.shields.io/badge/Duration-1_day_7_5_instructional_hours-5E5E5E?style=for-the-badge)](#course-toolkit)
+[![Labs](https://img.shields.io/badge/Labs-8-34d399?style=for-the-badge)](labs/README.md)
+[![License](https://img.shields.io/badge/License-Educational-fbbf24?style=for-the-badge)](#license)
 
-- **Course Code:** C978
-- **Course Title:** Build a RAG Chatbot with n8n
-- **Duration:** 1 day / 7.5 hours
-- **Level:** Beginner
-- **Mode:** Instructor-led, hands-on practical labs
-- **Course Registration:** [Build a RAG Chatbot with n8n](https://www.tertiarycourses.com.sg/build-rag-chatbot-with-n8n.html)
+**A connected, hands-on course in Build a RAG Chatbot with n8n — progress through 8 practical labs from Set Up n8n and Get Oriented with Workflows, Nodes and the Canvas to Deploy and Embed Your RAG Chatbot on a Website.**
 
-## One Connected Project
+[📘 Course Page](https://www.tertiarycourses.com.sg/build-rag-chatbot-with-n8n.html) · [🧪 Hands-On Labs](labs/README.md) · [📖 Learner Guide](<LG-Build a RAG Chatbot with n8n (C978).md>) · [🐛 Report Bug](https://github.com/tertiarycourses/C978---Build-a-RAG-Chatbot-with-n8n/issues) · [💡 Request Feature](https://github.com/tertiarycourses/C978---Build-a-RAG-Chatbot-with-n8n/issues)
 
-Every lab adds one piece to a single, growing **RAG chatbot for a fictional outdoor-gear
-retailer, Summit Gear**, that answers customer questions from the company's product manual,
-shipping and returns policy and FAQ. You set up n8n in Lab 1 and finish in Lab 8 with a grounded,
-tuned chatbot embedded on a web page. A **Summit Gear knowledge pack** is supplied in
-`labs/summit-gear-knowledge-pack/`; use your own non-confidential documents wherever you prefer.
+</div>
 
-There is **no assessment** — this is a commercial short course. Each lab proves itself with an
-explicit *Test it* verification step instead.
+> [!NOTE]
+> **These are the official hands-on lab materials for the commercial course:**
+> ### 🎓 Build a RAG Chatbot with n8n
+> **Course Code:** `C978` · by Tertiary Courses / Tertiary Infotech<br>
+> **Duration:** 1 day · 7.5 instructional hours<br>
+> **Course page:** https://www.tertiarycourses.com.sg/build-rag-chatbot-with-n8n.html
 
-## What You'll Learn
+---
 
-| Topic | Coverage |
-|---|---|
-| **01 — Understanding RAG Chatbots** | What RAG is and why chatbots need it; embeddings, vector stores and retrieval; RAG chatbot use cases; introduction to n8n workflows, nodes and AI Agent components; designing a RAG chatbot |
-| **02 — Building a RAG Chatbot with n8n** | A chatbot workflow with Chat Trigger and AI Agent; ingesting documents into a vector store; connecting the AI Agent to your knowledge base with chat memory; testing and improving answer accuracy; deploying and embedding your chatbot on a website |
+## Lab Activities
 
-## Learning Outcomes
+The 8 labs form one connected practical journey. Complete them in order so each verified output can support the activities that follow.
 
-1. Explain what Retrieval-Augmented Generation (RAG) is and why chatbots need it to give accurate, grounded answers.
-2. Describe how RAG works — embeddings, vector stores and retrieval — and identify real-world RAG chatbot use cases.
-3. Navigate n8n and identify the workflows, nodes and AI Agent components used to build a chatbot.
-4. Design a RAG chatbot by choosing knowledge sources, planning chunking and writing a grounded system prompt.
-5. Build an n8n chatbot workflow with a Chat Trigger, an AI Agent and a chat model.
-6. Ingest documents into a vector store and connect it to the AI Agent as a knowledge base with chat memory.
-7. Test and improve the answer accuracy of a RAG chatbot and reduce hallucination.
-8. Deploy and embed a working RAG chatbot on a website.
+| # | Activity | Outcome |
+|---:|----------|---------|
+| **1** | [Set Up n8n and Get Oriented with Workflows, Nodes and the Canvas](labs/lab-01-set-up-n8n-and-get-oriented-with-workflows-nodes-and-the-can.md) | Access n8n, understand the canvas, and build and run a first simple workflow so nodes, connections and executions make sense. |
+| **2** | [Make Embeddings and Retrieval Concrete — A Mini Vector-Store Test](labs/lab-02-make-embeddings-and-retrieval-concrete-a-mini-vector-store-t.md) | Create an OpenAI credential, generate an embedding, and store and query a few text snippets so embeddings, vector stores and similarity retrieval stop being abstract. |
+| **3** | [Design Your RAG Chatbot — Knowledge Sources, Chunking and the System Prompt](labs/lab-03-design-your-rag-chatbot-knowledge-sources-chunking-and-the-s.md) | Plan the Summit Gear chatbot on paper: choose the knowledge sources, decide a chunking strategy, and write a grounded system prompt you will implement in Topic 2. |
+| **4** | [Build the Chatbot Skeleton — Chat Trigger, AI Agent and Chat Model](labs/lab-04-build-the-chatbot-skeleton-chat-trigger-ai-agent-and-chat-mo.md) | Create the core chatbot workflow: a Chat Trigger feeding an AI Agent connected to an OpenAI chat model, and talk to it in n8n's chat window. |
+| **5** | [Ingest Your Documents into a Vector Store](labs/lab-05-ingest-your-documents-into-a-vector-store.md) | Build a separate ingestion workflow that loads the Summit Gear documents, splits them into chunks, embeds them and inserts them into a vector store. |
+| **6** | [Connect the AI Agent to Your Knowledge Base with Chat Memory](labs/lab-06-connect-the-ai-agent-to-your-knowledge-base-with-chat-memory.md) | Give the AI Agent a vector-store retrieval tool and a Simple Memory node so it answers from the Summit Gear documents and remembers the conversation. |
+| **7** | [Test and Improve Answer Accuracy](labs/lab-07-test-and-improve-answer-accuracy.md) | Evaluate the chatbot against your test questions, then improve accuracy and reduce hallucination by tuning chunking, Top-K and the system prompt. |
+| **8** | [Deploy and Embed Your RAG Chatbot on a Website](labs/lab-08-deploy-and-embed-your-rag-chatbot-on-a-website.md) | Activate the chatbot, obtain its hosted chat URL, and embed the n8n chat widget on a simple web page so visitors can use it. |
 
-## Repository Layout
+---
 
-```
-courseware/   Trainer slides (PPTX + PDF), Learner Guide (DOCX + PDF), Lesson Plan (DOCX + PDF)
-labs/         8 hands-on labs (lab-NN-*.md), a labs README, tools.md and the Summit Gear knowledge pack
-LG-*.md       Markdown mirror of the Learner Guide
-.claude/      Course build engine, commands, hooks and QA agents
-```
+## About
 
-## Prerequisites
+This repository contains the complete lab and courseware package for **Build a RAG Chatbot with n8n** (**C978**) by Tertiary Courses / Tertiary Infotech. The practical activities build progressively from **Set Up n8n and Get Oriented with Workflows, Nodes and the Canvas** to **Deploy and Embed Your RAG Chatbot on a Website**, with explicit checks that help learners verify each result before moving on.
 
-- Able to operate basic computer functions.
-- An n8n account — a free n8n Cloud trial (n8n.io) or a self-hosted instance (confirmed on the day).
-- An OpenAI API key with a small amount of credit (used for the chat model and the embeddings).
-- Bring your own Windows or Mac laptop with a current Chrome or Edge browser.
+### What you'll learn
 
-## Building the Courseware
+- Complete **8 connected hands-on activities** and carry their outputs through one coherent learning journey.
+- Practise with **n8n** and the supporting resources supplied in the repository.
+- Begin with **Set Up n8n and Get Oriented with Workflows, Nodes and the Canvas** and finish with **Deploy and Embed Your RAG Chatbot on a Website**.
+- Apply safe data handling, evidence checks and named human review before using AI-generated or automated outputs.
 
-All artifacts are generated from a single source (`course_data.py` + `data_domainN.py`) so the
-slides, Lesson Plan, Learner Guide and labs stay 100% aligned:
+> 📖 **Full walkthrough:** see the [Learner Guide](<LG-Build a RAG Chatbot with n8n (C978).md>) for the complete course narrative, and [labs/README.md](labs/README.md) for the lab index. Slides, the Learner Guide and the Lesson Plan are in [courseware/](courseware/).
 
-```bash
-bash .claude/skills/non-wsq-courseware-build/build/build_courseware.sh
+---
+
+## Course Toolkit
+
+| Category | Details |
+|----------|---------|
+| **Duration** | 1 day · 7.5 instructional hours |
+| **Delivery** | Instructor-led, hands-on practical labs |
+| **Core tools** | n8n |
+| **Practical work** | 8 connected labs with verification steps |
+| **Courseware** | PowerPoint and PDF slides, Word and PDF guides, Markdown lab instructions |
+
+---
+
+## Learning Journey
+
+```text
+START
+  Lab 1    Set Up n8n and Get Oriented with Workflows, Nodes and the Canvas
+     │
+     ▼
+  Connected Practical Labs
+  Labs 1–8
+     │
+     ▼
+FINISH
+  Lab 8   Deploy and Embed Your RAG Chatbot on a Website
 ```
 
 ---
 
-*© 2026 Tertiary Infotech Academy Pte Ltd (UEN 201200696W). Course code C978.*
+## Project Structure
+
+```text
+C978---Build-a-RAG-Chatbot-with-n8n/
+├── README.md
+├── LG-Build a RAG Chatbot with n8n (C978).md
+│
+├── labs/
+│   ├── README.md                 # Start here: complete lab index
+│   └── lab-*.md                    # 8 connected practical activities
+│
+└── courseware/
+    ├── *.pptx / *.pdf             # Trainer and learner slides
+    ├── LG-*.docx / LG-*.pdf       # Learner Guide
+    └── LP-*.docx / LP-*.pdf       # Lesson Plan
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- The accounts and software required for **n8n**. Follow the setup and access notes in each lab.
+- Review [`labs/tools.md`](labs/tools.md) before class for environment, account and safe-use requirements.
+- A modern web browser and Git for cloning the materials.
+- Synthetic or authorised data only. Do not place secrets, personal data or confidential material into an unapproved service.
+- A named human reviewer for facts, calculations, decisions and any externally released output.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/tertiarycourses/C978---Build-a-RAG-Chatbot-with-n8n.git
+cd C978---Build-a-RAG-Chatbot-with-n8n
+```
+
+### 2. Open the lab index
+
+Start with [labs/README.md](labs/README.md), then complete Labs 1–8 in order. Each lab provides the activity context, practical steps and a way to verify the result.
+
+### 3. Keep your connected outputs
+
+Store each lab output in the suggested working folder and retain the evidence or review notes requested by the lab. Later activities depend on these approved outputs.
+
+---
+
+## Contributing
+
+Contributions, corrections and improvements are welcome:
+
+1. **Fork** the repository.
+2. Create a feature branch: `git checkout -b feature/my-improvement`.
+3. Commit your changes: `git commit -m "Add my improvement"`.
+4. Push the branch: `git push origin feature/my-improvement`.
+5. Open a **Pull Request**.
+
+Found a bug or have an idea? Open an [issue](https://github.com/tertiarycourses/C978---Build-a-RAG-Chatbot-with-n8n/issues).
+
+---
+
+## License
+
+This material is provided for **educational use** as part of the commercial course **Build a RAG Chatbot with n8n (C978)**. © Tertiary Infotech Pte. Ltd. All rights reserved.
+
+---
+
+## Developed By
+
+**Tertiary Infotech Pte. Ltd.** — [Tertiary Courses](https://www.tertiarycourses.com.sg)<br>
+Course: [Build a RAG Chatbot with n8n (C978)](https://www.tertiarycourses.com.sg/build-rag-chatbot-with-n8n.html)
+
+## Acknowledgements
+
+- The teams behind n8n.
+- Course trainers and learners of C978.
+
+---
+
+<div align="center">
+
+⭐ **If these materials helped you learn Build a RAG Chatbot with n8n, star the repository!**
+
+Powered by [Tertiary Infotech Academy Pte Ltd](https://www.tertiaryinfotech.com/)
+
+[📘 Course Page](https://www.tertiarycourses.com.sg/build-rag-chatbot-with-n8n.html) · [🧪 Hands-On Labs](labs/README.md) · [📖 Learner Guide](<LG-Build a RAG Chatbot with n8n (C978).md>)
+
+</div>
