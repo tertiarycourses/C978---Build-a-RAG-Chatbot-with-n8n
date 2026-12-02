@@ -1,0 +1,314 @@
+{
+  "name": "Quorvia ERP Help Assistant – Lab 3 RAG chatbot (built-in vector store)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Lab 3 – Load the Quorvia purchase orders",
+        "formDescription": "Select ALL 100 files in labs/quorvia-po-dataset/pdf (click one file, then Ctrl+A / Cmd+A) and submit.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "PO PDF files",
+              "fieldType": "file",
+              "multipleFiles": true,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d39ff805-0c7c-5cf8-8209-3d40ab9b1604",
+      "name": "Upload the PO PDFs",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1bd8307f-a1f4-5db4-94fc-09056b5955f7"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "quorvia_po",
+          "mode": "list",
+          "cachedResultName": "quorvia_po"
+        },
+        "embeddingBatchSize": 5000,
+        "clearStore": true
+      },
+      "id": "a2eae25a-f713-571f-8781-0b631cf0cad8",
+      "name": "Simple Vector Store (insert)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "allInputData",
+        "loader": "pdfLoader",
+        "textSplittingMode": "simple",
+        "options": {}
+      },
+      "id": "00632018-39db-51e1-9667-5a0f0837e4bd",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "6da43e0d-ca5e-529e-b1bd-f0d36d923eb5",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5448623e-9d11-57fd-b773-2980b331f54e",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        900,
+        0
+      ],
+      "webhookId": "5f3c4058-b8fa-5556-82b0-2ddaf8612f70"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are the Quorvia ERP Help Assistant for staff of Quorvia Electronics Pte Ltd. You answer questions about the company's purchase orders (POs) exported from Quorvia ERP.\n\nRules:\n1. Before answering any question about a PO, supplier, item, amount, delivery, payment terms, requester, approver or status, call the 'Search Quorvia POs' tool. Answer ONLY from the PO text it returns.\n2. Always name the PO number(s) your answer comes from, for example 'PO-2026-00012'.\n3. Copy amounts, dates and names exactly as written in the PO. Amounts are in Singapore dollars (S$); say whether an amount is before or including GST.\n4. If the returned POs do not contain the answer, reply: \"I can't find that in the Quorvia purchase orders.\" and suggest contacting the Procurement team. Never guess or invent PO numbers, amounts, dates, names, approvers or statuses.\n5. Company rule you may use: approval depends on the PO value before GST — up to S$5,000 the Department Manager, S$5,000.01 to S$50,000 the Head of Department, above S$50,000 the Chief Financial Officer (CFO).\n6. Questions outside purchasing (for example HR, leave or salaries) are out of scope: say so politely.\n7. Be concise: one to four sentences, or a short bulleted list when you list several POs."
+        }
+      },
+      "id": "46d27cfb-0865-5a96-974d-2488ecc7ee0c",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "3ba72373-69cf-5e3f-921e-29b1bfd956f1",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1060,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 8
+      },
+      "id": "8d086bbd-c317-5db2-bcb2-2ac84026599d",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "memoryKey": {
+          "__rl": true,
+          "value": "quorvia_po",
+          "mode": "list",
+          "cachedResultName": "quorvia_po"
+        },
+        "toolDescription": "Search the 100 Quorvia Electronics purchase orders (PDFs exported from Quorvia ERP). Use it for any question about a PO number, supplier, item, amount, GST, delivery date or warehouse, payment terms, requester, department, approver, approval level, status or special instructions. Pass a short search query that includes the PO number or the distinctive words of the question.",
+        "topK": 5,
+        "includeDocumentMetadata": false
+      },
+      "id": "1ac56986-7ea9-5ae6-ae68-c12c31249fc2",
+      "name": "Search Quorvia POs",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        1460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "d17410aa-7bcb-587a-a39b-fbc1c342d391",
+      "name": "Embeddings OpenAI (search)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1460,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 1 — load the POs\nSelect your **OpenAI** credential on every OpenAI node. Open **Upload the PO PDFs** → *Execute step* → submit all 100 PDFs.\n**Default Data Loader** reads the PDFs and cuts them into chunks; **Embeddings** turns each chunk into numbers.",
+        "width": 560,
+        "height": 240,
+        "color": 7
+      },
+      "id": "ae1d67fc-4464-55af-b677-2c79c9002e7f",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 2 — chat\n**Open chat** and try:\n- *Who approved PO-2026-00047, and why that level?*\n- *And what is its total?* (memory)\n- *How many days of annual leave do I get?* (must say it can't find it)",
+        "width": 560,
+        "height": 230,
+        "color": 5
+      },
+      "id": "c94c579b-b52e-54f5-b233-303c8729e309",
+      "name": "Note 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -280
+      ]
+    }
+  ],
+  "connections": {
+    "Upload the PO PDFs": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store (insert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store (insert)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store (insert)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI (search)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Search Quorvia POs",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Quorvia POs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

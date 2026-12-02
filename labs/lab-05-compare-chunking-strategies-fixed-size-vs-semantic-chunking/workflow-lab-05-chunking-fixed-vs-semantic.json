@@ -1,0 +1,444 @@
+{
+  "name": "Quorvia ERP – Lab 5 chunking strategies (fixed vs semantic)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Lab 5 – Load the POs with two chunking strategies",
+        "formDescription": "Select ALL 100 files in labs/quorvia-po-dataset/pdf (click one file, then Ctrl+A / Cmd+A) and submit.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "PO PDF files",
+              "fieldType": "file",
+              "multipleFiles": true,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3fd49b3e-ec9f-5025-a448-d19c2ec33aed",
+      "name": "Upload the PO PDFs",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "3c2c44cc-e086-5a20-8348-82045771915f"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "po_fixed",
+          "mode": "list",
+          "cachedResultName": "po_fixed"
+        },
+        "embeddingBatchSize": 5000,
+        "clearStore": true
+      },
+      "id": "78f639f8-08ae-5166-8b77-c0825dd5fa8d",
+      "name": "Store A: fixed-size chunks",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "separator": "",
+        "chunkSize": 300,
+        "chunkOverlap": 0
+      },
+      "id": "3b2f54e1-3265-5deb-985b-6ca906b3b478",
+      "name": "Fixed-size splitter (300 characters)",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        520,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "allInputData",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "c81cfe6d-4086-5795-8c25-4cfa3c86445f",
+      "name": "Loader A",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "77ed0cb7-630b-5127-827d-0cd954e28c47",
+      "name": "Embeddings A",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "po_semantic",
+          "mode": "list",
+          "cachedResultName": "po_semantic"
+        },
+        "embeddingBatchSize": 5000,
+        "clearStore": true
+      },
+      "id": "b0dfd3e5-1a85-5cf1-8bcb-dbd82b633754",
+      "name": "Store B: semantic chunks",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        860,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 2000,
+        "chunkOverlap": 0,
+        "options": {}
+      },
+      "id": "ec829d55-dc82-5f47-b164-48fadca13bc3",
+      "name": "Semantic splitter (sections, 2000)",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "allInputData",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "014c91fb-8072-5f93-8ec1-f4e41954a78a",
+      "name": "Loader B",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "6c9b64d7-055f-5de1-8f06-7d85518d0274",
+      "name": "Embeddings B",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        820,
+        260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "876048e6-9645-555e-87aa-4db7e2e4133e",
+      "name": "Test a question",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f33cfdbb-e904-56c1-9c4c-97d227525057",
+              "name": "question",
+              "value": "What is the total amount including GST of the purchase order for the AOI camera upgrade on Line 3 (four camera modules)?",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "25a0355a-07e1-58c0-9104-e642c8f25ff2",
+      "name": "Test question",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "value": "po_fixed",
+          "mode": "list",
+          "cachedResultName": "po_fixed"
+        },
+        "prompt": "={{ $json.question }}",
+        "topK": 4
+      },
+      "id": "cf210938-fa85-5317-9cdf-e8acaf4820b3",
+      "name": "Search store A (top 4)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        1980,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "load",
+        "memoryKey": {
+          "__rl": true,
+          "value": "po_semantic",
+          "mode": "list",
+          "cachedResultName": "po_semantic"
+        },
+        "prompt": "={{ $json.question }}",
+        "topK": 4
+      },
+      "id": "394a5722-d14f-54ae-bd7a-adc5345bdcaa",
+      "name": "Search store B (top 4)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        2380,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "b39fa889-d701-53cb-b270-bd1d213be734",
+      "name": "Query embeddings A",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "a143240a-40eb-5619-9406-b4a5b6bc8003",
+      "name": "Query embeddings B",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2380,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 1 — load the POs twice\nSelect your **OpenAI** credential on every Embeddings node. Run **Upload the PO PDFs** and submit all 100 PDFs.\n**A** cuts every 300 characters, even mid-word.\n**B** cuts only at section and line breaks, so a chunk keeps whole sections: usually one complete PO.\nCompare how many chunks each store got.",
+        "width": 1300,
+        "height": 260,
+        "color": 7
+      },
+      "id": "ad1bad8a-1941-5dfb-b462-d00e3650c8e5",
+      "name": "Note 15",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -460
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 2 — ask both stores the same question\nOpen **Test question**, paste a question from data/eval_questions.csv (Q01 is filled in), then **Execute workflow** on *Test a question*.\nOpen both search nodes: is the right PO in the top 4, and does that chunk contain the answer? Tick HIT or MISS.",
+        "width": 1100,
+        "height": 260,
+        "color": 5
+      },
+      "id": "30f7fb13-2bf8-5080-8bef-317c853d8946",
+      "name": "Note 16",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -460
+      ]
+    }
+  ],
+  "connections": {
+    "Fixed-size splitter (300 characters)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Loader A",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Semantic splitter (sections, 2000)": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Loader B",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload the PO PDFs": {
+      "main": [
+        [
+          {
+            "node": "Store A: fixed-size chunks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Store B: semantic chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loader A": {
+      "ai_document": [
+        [
+          {
+            "node": "Store A: fixed-size chunks",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings A": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Store A: fixed-size chunks",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loader B": {
+      "ai_document": [
+        [
+          {
+            "node": "Store B: semantic chunks",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings B": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Store B: semantic chunks",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test a question": {
+      "main": [
+        [
+          {
+            "node": "Test question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test question": {
+      "main": [
+        [
+          {
+            "node": "Search store A (top 4)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search store B (top 4)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query embeddings A": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Search store A (top 4)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query embeddings B": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Search store B (top 4)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

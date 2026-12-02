@@ -11,3 +11,24 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Class seat password (local only, never pushed)
+build/class_seats_local.py
+# Class editions whose deck carries the seat password
+courseware/archive/*v1.1*
+courseware/archive/*v2.0*
+courseware/archive/*v2.1*
+build/.n8n_shot_state/
+# Class copy of the current deck (seat logins + password): built only with C978_CLASS_DECK=1
+courseware/class/
+~$*
+**/~$*
+# Superseded versions at any depth (only the current version is published)
+archive/
+# Internal agent tooling and the course summary (not courseware)
+/.claude/
+/CLAUDE.md
+# iCloud/Finder conflict copies and build temp files
+* [2-9].*
+* [2-9]
+*.tmp-build

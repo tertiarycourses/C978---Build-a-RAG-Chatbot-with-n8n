@@ -1,0 +1,86 @@
+[
+ {
+  "id": "Q01",
+  "question": "What is the total amount including GST of the purchase order for the AOI camera upgrade on Line 3 (four camera modules)?",
+  "expected_po": "PO-2026-00012",
+  "expected_answer": "S$60,960.00",
+  "focus": "chunking"
+ },
+ {
+  "id": "Q02",
+  "question": "Who approved the purchase order for the freight forwarding of finished goods to Ho Chi Minh City for the Q3 rollout?",
+  "expected_po": "PO-2026-00047",
+  "expected_answer": "Ms Evelyn Quah",
+  "focus": "chunking"
+ },
+ {
+  "id": "Q03",
+  "question": "What is the total amount including GST of the purchase order for the laptop refresh for the whole Engineering department?",
+  "expected_po": "PO-2026-00083",
+  "expected_answer": "S$71,242.40",
+  "focus": "chunking"
+ },
+ {
+  "id": "Q04",
+  "question": "What is the required delivery date on the urgent PO that replaces the failed network switches in the Tuas IT room?",
+  "expected_po": "PO-2026-00058",
+  "expected_answer": "27 July 2026",
+  "focus": "chunking"
+ },
+ {
+  "id": "Q05",
+  "question": "What are the payment terms on the purchase order for the export packaging for the project MANTA field-trial shipment?",
+  "expected_po": "PO-2026-00064",
+  "expected_answer": "30% deposit",
+  "focus": "chunking"
+ },
+ {
+  "id": "Q06",
+  "question": "How much of the PO that was partially received on GRN-2026-0912 has been received so far?",
+  "expected_po": "PO-2026-00071",
+  "expected_answer": "60%",
+  "focus": "chunking"
+ },
+ {
+  "id": "Q07",
+  "question": "Why was purchase order PO-2026-00025 cancelled?",
+  "expected_po": "PO-2026-00025",
+  "expected_answer": "duplicate",
+  "focus": "chunking"
+ },
+ {
+  "id": "Q08",
+  "question": "Which supplier is purchase order PO-2026-00007 placed with?",
+  "expected_po": "PO-2026-00007",
+  "expected_answer": "Norvane Test Instruments Pte Ltd",
+  "focus": "reranking"
+ },
+ {
+  "id": "Q09",
+  "question": "What is the total amount including GST on purchase order PO-2026-00033?",
+  "expected_po": "PO-2026-00033",
+  "expected_answer": "S$17,861.85",
+  "focus": "reranking"
+ },
+ {
+  "id": "Q10",
+  "question": "What is the required delivery date for purchase order PO-2026-00052?",
+  "expected_po": "PO-2026-00052",
+  "expected_answer": "12 July 2026",
+  "focus": "reranking"
+ },
+ {
+  "id": "Q11",
+  "question": "Who approved purchase order PO-2026-00076?",
+  "expected_po": "PO-2026-00076",
+  "expected_answer": "Ms Karen Toh",
+  "focus": "reranking"
+ },
+ {
+  "id": "Q12",
+  "question": "Who requested purchase order PO-2026-00091?",
+  "expected_po": "PO-2026-00091",
+  "expected_answer": "Lim Jia Hui",
+  "focus": "reranking"
+ }
+]

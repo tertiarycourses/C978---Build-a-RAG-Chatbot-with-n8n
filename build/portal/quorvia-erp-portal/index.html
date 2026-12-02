@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quorvia ERP Portal | Purchase Orders and Help Assistant</title>
+    <meta
+      name="description"
+      content="Quorvia ERP staff portal (fictitious, for training): browse purchase orders and ask the Quorvia ERP Help Assistant."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Quorvia ERP Portal home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" focusable="false">
+            <circle cx="15" cy="15" r="9" fill="none" stroke="currentColor" stroke-width="3.2" />
+            <path d="M19.5 19.5 L26 26" stroke="#c99a2e" stroke-width="3.6" stroke-linecap="round" />
+            <circle cx="15" cy="15" r="2.6" fill="#c99a2e" />
+          </svg>
+        </span>
+        <span>Quorvia ERP Portal</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#orders">Purchase Orders</a>
+        <a href="#assistant">Help Assistant</a>
+        <a href="#about">About</a>
+        <!-- Learner setup: n8n webhook URLs + approver email (saved in this browser). -->
+        <div class="setup-menu">
+          <button
+            class="setup-trigger"
+            id="setupToggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="setupPanel"
+          >
+            <span class="setup-gear" aria-hidden="true">⚙</span>
+            <span>Setup</span>
+            <span class="setup-badge" id="setupBadge" hidden></span>
+          </button>
+
+          <div class="setup-panel" id="setupPanel" role="dialog" aria-label="n8n connection setup" hidden>
+            <div class="setup-head">
+              <h2>n8n Connection</h2>
+              <button class="setup-close" id="setupClose" type="button" aria-label="Close setup">×</button>
+            </div>
+
+            <div class="setup-field">
+              <label for="chatWebhook">Chat Webhook URL (Labs 2, 4, 7 and 8)</label>
+              <span class="setup-hint">Production URL from your n8n <strong>Webhook</strong> node</span>
+              <div class="setup-row">
+                <input
+                  id="chatWebhook"
+                  type="url"
+                  inputmode="url"
+                  spellcheck="false"
+                  autocomplete="off"
+                  placeholder="https://your-n8n/webhook/quorvia-erp-assistant"
+                />
+                <button class="setup-test" id="testChat" type="button">Test</button>
+              </div>
+              <p class="setup-status" id="chatStatus" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="setup-field">
+              <label for="approverEmail">Approver email</label>
+              <span class="setup-hint">Lab 8 sends approval requests here (use your own email in class)</span>
+              <div class="setup-row">
+                <input
+                  id="approverEmail"
+                  type="email"
+                  inputmode="email"
+                  spellcheck="false"
+                  autocomplete="off"
+                  placeholder="you@example.com"
+                />
+              </div>
+              <p class="setup-status" id="approverStatus" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="setup-actions">
+              <button class="button primary" id="setupSave" type="button">Save settings</button>
+              <button class="setup-clear" id="setupClear" type="button">Clear</button>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-content">
+          <p class="eyebrow">Quorvia ERP staff portal</p>
+          <h1>Ask about any purchase order</h1>
+          <p class="hero-copy">
+            The Quorvia ERP Help Assistant answers from the company's purchase
+            order records: supplier, amount, approver, delivery date and status,
+            in plain language.
+          </p>
+          <div class="hero-actions">
+            <button class="button primary" id="heroAsk" type="button">Open Help Assistant</button>
+            <a class="button secondary" href="#orders">Browse Purchase Orders</a>
+          </div>
+          <div class="trust-strip" id="statStrip" aria-label="Purchase order statistics">
+            <span id="statCount">Purchase orders</span>
+            <span id="statSuppliers">Suppliers</span>
+            <span id="statValue">Total value</span>
+          </div>
+        </div>
+        <aside class="hero-panel" aria-label="Purchase order highlights">
+          <div class="metric">
+            <strong id="metricOpen">0</strong>
+            <span>approved or partly received</span>
+          </div>
+          <div class="metric">
+            <strong id="metricPending">0</strong>
+            <span>pending approval</span>
+          </div>
+          <div class="hero-note">
+            <span class="status-dot" id="connectionDot"></span>
+            <span id="connectionNote">Help Assistant not connected yet. Click Setup and paste your n8n Production URL.</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="section" id="orders">
+        <div class="section-heading">
+          <p class="eyebrow">Purchase orders</p>
+          <h2>Every purchase order raised in Quorvia ERP this year.</h2>
+          <p class="section-copy">
+            Search by PO number, supplier, purpose or requester. Open the PDF,
+            or click <strong>Ask</strong> to have the Help Assistant summarise it.
+          </p>
+        </div>
+
+        <div class="po-card">
+          <div class="po-toolbar">
+            <div class="field grow">
+              <label for="poSearch">Search</label>
+              <input
+                id="poSearch"
+                type="search"
+                spellcheck="false"
+                autocomplete="off"
+                placeholder="PO number, supplier, purpose or requester"
+              />
+            </div>
+            <div class="field">
+              <label for="poStatus">Status</label>
+              <select id="poStatus">
+                <option value="">All statuses</option>
+              </select>
+            </div>
+            <p class="po-count" id="poCount" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="table-wrap" tabindex="0" aria-label="Purchase orders table (scrolls)">
+            <table class="po-table">
+              <thead>
+                <tr>
+                  <th scope="col">PO number</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Department</th>
+                  <th scope="col">Supplier</th>
+                  <th scope="col">Purpose</th>
+                  <th scope="col" class="num">Total incl. GST</th>
+                  <th scope="col">Status</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="poBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section soft" id="assistant">
+        <div class="section-heading">
+          <p class="eyebrow">How the assistant works</p>
+          <h2>Answers grounded in the purchase orders, actions approved by people.</h2>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-icon">01</span>
+            <h3>Search the PO knowledge base</h3>
+            <p>
+              All 100 purchase orders sit in a vector store. Your question is
+              matched by meaning, not keywords, to the most relevant passages.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">02</span>
+            <h3>Rerank and answer</h3>
+            <p>
+              Cohere reranks the best chunks, then the AI Agent answers from
+              them and cites the purchase order it used.
+            </p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-icon">03</span>
+            <h3>Human in the loop</h3>
+            <p>
+              Actions are drafted by an agent and sent only after a person
+              approves them. Nothing goes out on the agent's say-so.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide-section" id="about">
+        <div class="guide-content">
+          <p class="eyebrow">About this portal</p>
+          <h2>A training portal for a fictitious company</h2>
+          <p>
+            Quorvia Electronics Pte Ltd is a fictitious Singapore electronics
+            manufacturer and distributor. Its ERP, "Quorvia ERP", and this
+            portal exist only for a hands-on lab.
+          </p>
+        </div>
+        <div class="guide-card">
+          <ul>
+            <li>The company, staff, suppliers and all purchase orders are fictitious.</li>
+            <li>Any resemblance to a real organisation or person is coincidental.</li>
+            <li>Made for Tertiary Infotech Academy course C978 "Build a RAG Chatbot with n8n".</li>
+            <li>The chat widget talks to the learner's own n8n workflow through its webhook.</li>
+          </ul>
+          <button class="button primary" id="aboutAsk" type="button">Try the Help Assistant</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Quorvia ERP Portal</p>
+      <p>
+        Fictitious company and data, for training only. Not a real ERP system.
+      </p>
+      <p class="powered-by">Made for Tertiary Infotech Academy course C978</p>
+    </footer>
+
+    <section class="chat-widget" aria-label="Quorvia ERP Help Assistant chatbot">
+      <button
+        class="chat-toggle"
+        id="chatToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="chatWindow"
+      >
+        <span class="chat-toggle-icon" aria-hidden="true">Chat</span>
+        <span>Ask ERP Assistant</span>
+      </button>
+      <div class="chat-window" id="chatWindow" hidden>
+        <div class="chat-header">
+          <div>
+            <h2>Quorvia ERP Help Assistant</h2>
+            <p>Purchase order questions</p>
+          </div>
+          <button class="chat-close" id="chatClose" type="button" aria-label="Close chat">×</button>
+        </div>
+        <div class="chat-history" id="chatHistory" aria-live="polite">
+          <div class="chat-message bot">Hi, I'm the Quorvia ERP Help Assistant. Ask me a question. Once your workflow is connected to the purchase orders (Lab 4 on), I can tell you a PO's supplier, amount, approver, delivery date or status; in Lab 8 I can also draft an email to a supplier, which a person approves before it is sent.</div>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <label class="sr-only" for="chatInput">Your question</label>
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Ask about a purchase order..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="chatSend">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <script src="po-data.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

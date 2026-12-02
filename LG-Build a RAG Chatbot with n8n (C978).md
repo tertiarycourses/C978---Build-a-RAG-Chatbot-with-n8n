@@ -1,22 +1,27 @@
 # Build a RAG Chatbot with n8n (C978) — Learner Guide
 
-**Course Code:** C978  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v1.0 · 27 July 2026**
+**Course Code:** C978  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v2.2 · 3 December 2026**
 
 ## Contents
 
 - [Introduction](#introduction)
 - [Course Learning Outcomes](#course-learning-outcomes)
 - [Before You Start — Preparation](#before-you-start--preparation)
-- [Topic 01 — Understanding RAG Chatbots  (40%)](#topic-01--understanding-rag-chatbots--40)
-  - [Lab 1 — Set Up n8n and Get Oriented with Workflows, Nodes and the Canvas](#lab-1--set-up-n8n-and-get-oriented-with-workflows-nodes-and-the-canvas)
-  - [Lab 2 — Make Embeddings and Retrieval Concrete — A Mini Vector-Store Test](#lab-2--make-embeddings-and-retrieval-concrete--a-mini-vector-store-test)
-  - [Lab 3 — Design Your RAG Chatbot — Knowledge Sources, Chunking and the System Prompt](#lab-3--design-your-rag-chatbot--knowledge-sources-chunking-and-the-system-prompt)
-- [Topic 02 — Building a RAG Chatbot with n8n  (60%)](#topic-02--building-a-rag-chatbot-with-n8n--60)
-  - [Lab 4 — Build the Chatbot Skeleton — Chat Trigger, AI Agent and Chat Model](#lab-4--build-the-chatbot-skeleton--chat-trigger-ai-agent-and-chat-model)
-  - [Lab 5 — Ingest Your Documents into a Vector Store](#lab-5--ingest-your-documents-into-a-vector-store)
-  - [Lab 6 — Connect the AI Agent to Your Knowledge Base with Chat Memory](#lab-6--connect-the-ai-agent-to-your-knowledge-base-with-chat-memory)
-  - [Lab 7 — Test and Improve Answer Accuracy](#lab-7--test-and-improve-answer-accuracy)
-  - [Lab 8 — Deploy and Embed Your RAG Chatbot on a Website](#lab-8--deploy-and-embed-your-rag-chatbot-on-a-website)
+- [Topic 01 — AI Agents  (21%)](#topic-01--ai-agents--21)
+  - [Lab 1 — Build Your First AI Agent: Model, Memory, Tools and Instructions](#lab-1--build-your-first-ai-agent-model-memory-tools-and-instructions)
+  - [Lab 2 — Connect the AI Agent to the Website Chatbot with a Webhook and Test Edge Cases](#lab-2--connect-the-ai-agent-to-the-website-chatbot-with-a-webhook-and-test-edge-cases)
+- [Topic 02 — RAG Chatbot  (29%)](#topic-02--rag-chatbot--29)
+  - [Lab 3 — Build a RAG Chatbot on 100 Purchase Orders with the Built-in Vector Store](#lab-3--build-a-rag-chatbot-on-100-purchase-orders-with-the-built-in-vector-store)
+  - [Lab 4 — Connect the Quorvia ERP Portal Website to the RAG Chatbot](#lab-4--connect-the-quorvia-erp-portal-website-to-the-rag-chatbot)
+- [Topic 03 — RAG Chunking and Reranking  (25%)](#topic-03--rag-chunking-and-reranking--25)
+  - [Lab 5 — Compare Chunking Strategies — Fixed-Size vs Semantic Chunking](#lab-5--compare-chunking-strategies--fixed-size-vs-semantic-chunking)
+  - [Lab 6 — Improve Retrieval with Reranking — Add a Cohere Reranker](#lab-6--improve-retrieval-with-reranking--add-a-cohere-reranker)
+  - [Lab 7 — Upgrade the Website RAG Chatbot with Semantic Chunking and Reranking](#lab-7--upgrade-the-website-rag-chatbot-with-semantic-chunking-and-reranking)
+- [Topic 04 — Multi-Agent Systems with RAG and Human in the Loop  (25%)](#topic-04--multi-agent-systems-with-rag-and-human-in-the-loop--25)
+  - [Lab 8 — Build a Multi-Agent RAG Assistant with Human-in-the-Loop Approval](#lab-8--build-a-multi-agent-rag-assistant-with-human-in-the-loop-approval)
+  - [Lab 9 — Move to a Persistent Vector Database — Pinecone](#lab-9--move-to-a-persistent-vector-database--pinecone)
+- [Topic 05 — Bonus: n8n AI Agents with Skills  (optional, self-paced)](#topic-05--bonus-n8n-ai-agents-with-skills--optional-self-paced)
+  - [Lab 10 — Bonus: Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It](#lab-10--bonus-create-an-n8n-ai-agent-with-a-skill-skillmd-and-chat-with-it)
 - [Wrap-Up](#wrap-up)
 - [Next Steps](#next-steps)
 - [Glossary](#glossary)
@@ -24,21 +29,21 @@
 
 ## Introduction
 
-This Learner Guide accompanies the Build a RAG Chatbot with n8n (C978) course, conducted by Tertiary Infotech Academy Pte Ltd. It carries the full detail of all 8 hands-on labs, in the order you will run them, together with the concepts each lab depends on.
+This Learner Guide accompanies the Build a RAG Chatbot with n8n (C978) course, conducted by Tertiary Infotech Academy Pte Ltd. It carries the full detail of all 9 hands-on labs and the bonus lab, in the order you will run them, together with the concepts each lab depends on.
 
-The labs build a single, connected RAG chatbot for a fictional outdoor-gear retailer, Summit Gear, that answers customer questions from the company's product manuals, shipping and returns policy and FAQ. You start it in Lab 1 and add one piece in every lab until, in Lab 8, it is a grounded, tuned chatbot embedded on a web page. A Summit Gear knowledge pack is supplied; you may substitute your own non-confidential documents wherever you prefer.
+The labs build a single, connected RAG chatbot for Quorvia Electronics Pte Ltd, a fictitious electronics manufacturer and distributor that runs its business on an ERP system, Quorvia ERP. The course follows four topics on the Quorvia ERP Portal website. In Topic 1 you build an AI agent from its four parts (model, memory, tools and instructions), connect it to the portal's chat widget through a webhook and test it with edge-case prompts. In Topic 2 you build the Quorvia ERP Help Assistant, a RAG chatbot that answers questions about 100 purchase orders (PO PDFs exported from the ERP) and serve it to the portal. In Topic 3 you measure and improve it with semantic chunking and a Cohere reranker, and in Topic 4 you grow it into a multi-agent assistant with human approval and move its knowledge base to Pinecone. A bonus topic builds an agent in n8n's Agents area from a skill file (SKILL.md). Each lab folder holds its instructions (PDF), its n8n workflow and its data; the portal website is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/. All company names, people, SKUs and figures are fictitious.
 
 
 ## Course Learning Outcomes
 
-- LO1: Explain what Retrieval-Augmented Generation (RAG) is and why chatbots need it to give accurate, grounded answers.
-- LO2: Describe how RAG works — embeddings, vector stores and retrieval — and identify real-world RAG chatbot use cases.
-- LO3: Navigate n8n and identify the workflows, nodes and AI Agent components used to build a chatbot.
-- LO4: Design a RAG chatbot by choosing knowledge sources, planning chunking and writing a grounded system prompt.
-- LO5: Build an n8n chatbot workflow with a Chat Trigger, an AI Agent and a chat model.
-- LO6: Ingest documents into a vector store and connect it to the AI Agent as a knowledge base with chat memory.
-- LO7: Test and improve the answer accuracy of a RAG chatbot and reduce hallucination.
-- LO8: Deploy and embed a working RAG chatbot on a website.
+- LO1: Explain the four parts of an AI agent (the model and its sampling parameters, memory, tools and instructions) and build an AI agent with tools in n8n.
+- LO2: Connect an AI agent to a website chatbot through a webhook and test it with edge-case prompts that reveal wrong answers.
+- LO3: Explain how Retrieval-Augmented Generation works (embeddings, vector stores and retrieval) and why chatbots need it.
+- LO4: Build a RAG chatbot that answers from 100 purchase-order PDFs in n8n's built-in vector store and serve it to a website through a webhook.
+- LO5: Compare fixed-size and semantic chunking and measure their effect on retrieval accuracy.
+- LO6: Improve retrieval with a reranker and upgrade the website RAG chatbot with semantic chunking and reranking.
+- LO7: Build a multi-agent system in which an orchestrator agent delegates to a RAG research agent and an email-drafting agent, with a person approving every action.
+- LO8: Move the knowledge base to a persistent vector database (Pinecone) and plan the steps that take the assistant to production.
 
 
 ## Before You Start — Preparation
@@ -46,9 +51,12 @@ The labs build a single, connected RAG chatbot for a fictional outdoor-gear reta
 **What you need**
 
 - A laptop (Windows or Mac) with a current Chrome or Edge browser.
-- An n8n account — a free n8n Cloud trial (sign up at n8n.io) or a self-hosted n8n instance. The trainer will confirm access at the start of the day.
+- An n8n workspace: in class, a ready-made n8n Cloud seat with its own workspace URL; the trainer gives you the login. After class, use your own n8n Cloud trial or a self-hosted n8n (Docker).
 - An OpenAI API key with a small amount of credit (used for the chat model and the embeddings). The trainer will advise on the shared or personal key to use.
-- The supplied Summit Gear knowledge pack (product manual, shipping and returns policy, and FAQ) — or a few of your own non-confidential documents to use instead.
+- A free Firecrawl API key (firecrawl.dev) for the web-search tool in Labs 1 and 2.
+- A Google (Gmail) account you can connect to n8n — the approval emails in Lab 8 are sent through it, to an address you choose.
+- Free accounts you sign up for in class: a Cohere trial API key (dashboard.cohere.com, for the reranker in Labs 6–9) and a Pinecone Starter account (app.pinecone.io, for the vector database in Lab 9). No credit card is needed for either.
+- The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 3 on). The Quorvia ERP Portal website used in Labs 2, 4, 7 and 8 is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/.
 
 **Verify your setup**
 
@@ -60,464 +68,691 @@ Open your n8n instance  ·  create a new workflow  ·  have your OpenAI API key 
 
 **Conventions used in every lab**
 
-- Placeholders such as <YOUR OPENAI KEY> or <YOUR CHAT URL> are replaced with your own values.
+- Placeholders such as <YOUR OPENAI KEY>, <YOUR FIRECRAWL API KEY>, <YOUR COHERE TRIAL KEY>, <YOUR PINECONE API KEY> or <YOUR WEBHOOK URL> are replaced with your own values.
 - Node names are shown exactly as they appear in n8n's node search, e.g. 'When chat message received', 'AI Agent', 'Simple Vector Store'.
 - Every lab ends with a 'Test it' step — an explicit check that the workflow does the right thing before you move on.
-- Never paste real passwords, customer data or secrets into a document you ingest or into a chat message; use the supplied sample data if in doubt.
+- Never paste real passwords, ERP customer or supplier data, or secrets into a document you ingest or into a chat message; use the supplied sample data if in doubt.
 
 
-## Topic 01 — Understanding RAG Chatbots  (40%)
+## Topic 01 — AI Agents  (21%)
 
-What RAG is and why chatbots need it · Embeddings, vector stores and retrieval · Use cases · Introduction to n8n · Designing a RAG chatbot
+From LLM to AI agent · The model and its sampling parameters · Memory · Tools · Instructions · Webhooks: connecting the agent to a website chatbot · Edge cases
 
 **Key concepts**
 
-- Retrieval-Augmented Generation (RAG) — the model is given relevant passages from your own documents at question time, so answers are grounded in your knowledge, not just the model's training.
-- Why chatbots need RAG — a plain LLM chatbot answers from general training and can confidently make things up; RAG lets it answer from your current, private, authoritative content instead.
-- Embeddings — text is turned into numeric vectors that capture meaning, so passages with similar meaning sit close together in vector space.
-- Vector stores — a database that holds those embedding vectors and finds the closest matches to a query quickly.
-- Retrieval — at question time the user's query is embedded and the vector store returns the most similar chunks, which are handed to the model as context.
-- RAG chatbot use cases — customer support, internal knowledge bases and FAQs, product and policy Q&A, and onboarding assistants.
-- Introduction to n8n — a visual workflow tool where you build automations, including chatbots, by connecting nodes on a canvas instead of writing code.
-- AI Agent components in n8n — the AI Agent node orchestrates a chat model, tools (including a vector store) and memory to answer conversationally.
-- Designing a RAG chatbot — decide your knowledge sources, how to split (chunk) them, and a system prompt that tells the agent to answer only from the retrieved context.
+- Large language model (LLM) — predicts the next token from everything before it; tokens, the context window, the maximum output and the knowledge cut-off describe any model.
+- Sampling parameters — temperature, top-p and the maximum number of tokens decide how the model picks each next token: low temperature for repeatable answers, higher for creative wording.
+- AI agent — a model that reads a request, follows its instructions and decides which tools to call; in n8n the AI Agent node wires the model, memory, tools and instructions together.
+- Memory — the model remembers nothing between calls; Simple Memory resends the last few turns of the conversation so follow-up questions work.
+- Tools — functions the agent may call, each with a name and a description that tells the model when to use it: a Calculator for sums, Date & Time for today's date, Firecrawl web search for current public facts.
+- Instructions — the System Message gives the agent its identity, what it knows, when to use each tool and what it must refuse.
+- Webhook — a URL that starts a workflow when another system, such as a website's chat widget, sends it data; with a 'Respond to Webhook' node the workflow sends its answer back to the page.
+- Edge cases — boundary values, GST, arithmetic, made-up facts, rule evasion and prompt injection show where an agent can be wrong; test them before anyone relies on it.
 
 
-### Lab 1 — Set Up n8n and Get Oriented with Workflows, Nodes and the Canvas
+### Lab 1 — Build Your First AI Agent: Model, Memory, Tools and Instructions
 
-Learning outcome: Access n8n, understand the canvas, and build and run a first simple workflow so nodes, connections and executions make sense..
+Learning outcome: Build an AI agent in n8n from its four parts: a chat model with sampling settings, memory, tools (Firecrawl web search, Calculator, Date & Time) and system instructions, and see in the agent's log when it chooses a tool.
 
-Goal: This lab gets your tool working before any AI is involved. You sign in to n8n, open a new workflow, add a couple of nodes on the canvas, connect them, run the workflow and read the data that flows between the nodes. By the end you can confidently add, connect, execute and inspect nodes — the skill every later lab depends on. BUILDING BLOCK — what you set up in this lab becomes part of your Summit Gear RAG chatbot, the connected project you assemble across all 8 labs.
-
-**What you'll build**
-
-A working n8n instance and one simple, successfully executed two-node workflow you understand end to end.   (Tools: n8n Cloud or self-hosted n8n, canvas, Manual Trigger, Edit Fields (Set) node, executions panel.)
-
-**Step-by-step**
-
-1. Open your n8n instance in Chrome or Edge and sign in. If you are using n8n Cloud, sign up for the free trial at n8n.io first; if self-hosted, use the URL the trainer gives you.
-2. Create a new workflow (Workflows → Add workflow / the '+' button). Give it a name so you can find it again.
-
-   ```bash
-   Summit Gear – Lab 1 warm-up
-   ```
-
-3. On the canvas, add a trigger: click the '+' and search for 'Manual Trigger' ("When clicking Test workflow"). This lets you run the workflow on demand.
-4. Add a second node: click the '+' on the trigger's output and search for 'Edit Fields (Set)'. This node just outputs some data so you can see data flow.
-5. In the Edit Fields node, add a field named 'company' with the value below, then close the node. Notice the wire now connecting the two nodes.
-
-   ```bash
-   Summit Gear
-   ```
-
-6. Click 'Test workflow' (bottom of the canvas). Both nodes turn green when they succeed.
-7. Open the Edit Fields node and look at its OUTPUT / INPUT panels: this is the execution data that passes from node to node. Every problem you debug later, you debug here.
-8. Save the workflow. Take one minute to note the three things you just used: a trigger starts a workflow, nodes do the work, and executions show the data — you will use all three in every lab.
-
-**Test it**
-
-Your two-node workflow runs with both nodes green, and you can open the Edit Fields node and see the 'company' = 'Summit Gear' value in its output panel.
-
-> **Note:** Full commands and screenshots are in labs/lab-01-*.md. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Summit Gear sample data rather than confidential material.
-
----
-
-
-### Lab 2 — Make Embeddings and Retrieval Concrete — A Mini Vector-Store Test
-
-Learning outcome: Create an OpenAI credential, generate an embedding, and store and query a few text snippets so embeddings, vector stores and similarity retrieval stop being abstract..
-
-Goal: RAG rests on three ideas: embeddings turn text into vectors, a vector store holds those vectors, and retrieval finds the closest ones to a question. In this lab you make all three real. You add your OpenAI credential, embed a sentence and look at the vector, then load a handful of Summit Gear snippets into an in-memory Simple Vector Store and query it to watch the most relevant snippet come back — the exact mechanism your chatbot will use. BUILDING BLOCK — what you set up in this lab becomes part of your Summit Gear RAG chatbot, the connected project you assemble across all 8 labs.
+Goal: You build the smallest useful AI agent and meet every part of it. The Chat Trigger starts it; the AI Agent node wires together the MODEL (OpenAI Chat Model, whose temperature you will change), the MEMORY (Simple Memory, so follow-up questions work), the TOOLS (Web Search with Firecrawl, Calculator and Date & Time) and the INSTRUCTIONS (the System Message). You chat with it in n8n and open its log to see which tool it chose for each question. It knows Quorvia's approval rule but cannot see any purchase orders yet, so it must say so: Topic 2 gives it the documents. BUILDING BLOCK — what you build in this lab is part of the AI behind the Quorvia ERP Portal, which you assemble across the labs.
 
 **What you'll build**
 
-An OpenAI credential saved in n8n and a mini insert-then-retrieve test that returns the most relevant snippet for a question.   (Tools: OpenAI credential, Embeddings OpenAI, Simple Vector Store (Insert & Retrieve modes), Default Data Loader.)
+A Quorvia ERP Portal Assistant agent in n8n with a model, memory, three tools and system instructions, that answers in chat, calls the right tool for sums, dates and current facts, and admits what it cannot know.   (Tools: n8n (your class seat), Chat Trigger, AI Agent (System Message), OpenAI Chat Model (temperature), Simple Memory, Calculator tool, Date & Time tool, HTTP Request tool calling the Firecrawl search API + Firecrawl API key.)
 
 **Step-by-step**
 
-1. Create a new workflow named as below — this is a throwaway experiment, not the chatbot itself.
+1. Sign in to your n8n workspace (your seat's workspace URL, from the trainer). Create a new workflow, then use the ⋯ menu (top right) → 'Import from File…' and choose the lab's workflow file.
 
    ```bash
-   Summit Gear – Lab 2 embeddings test
+   workflow-lab-01-first-ai-agent.json
    ```
 
-2. Add an 'Embeddings OpenAI' node. When it asks for a credential, choose 'Create new', paste your OpenAI API key, and save it. This one credential is reused by every later lab.
+2. Look at the canvas: 'When chat message received' → 'AI Agent'. Under the agent are its four parts: Chat Model (OpenAI Chat Model), Memory (Simple Memory) and Tool (Calculator, Date & Time, Web Search (Firecrawl)). The fourth part, the Instructions, is inside the agent.
+3. MODEL: open 'OpenAI Chat Model' → Credential → Create new credential, paste your OpenAI API key and save (every later lab reuses it). Keep gpt-4.1-mini. Under Options read Sampling Temperature (0.3) and Maximum Number of Tokens.
 
    ```bash
    <YOUR OPENAI KEY>
    ```
 
-3. Set the embedding model to 'text-embedding-3-small'. Run just this node on a sample text and open its output — you will see a long list of numbers. That list IS the embedding (the vector).
+4. TOOLS: sign up free at firecrawl.dev and copy your API key. Open 'Web Search (Firecrawl)' → Credential → Create new (Header Auth): Name = Authorization, Value = Bearer followed by your key. Read each tool's Description: the agent decides from it when to call the tool.
 
    ```bash
-   How long is the Summit Gear returns window?
+   Name: Authorization · Value: Bearer <YOUR FIRECRAWL API KEY>
    ```
 
-4. Now build a tiny store. Add a Manual Trigger, then a 'Simple Vector Store' node set to Operation = 'Insert Documents'.
-5. Feed the Simple Vector Store a Default Data Loader with a few short Summit Gear facts (one per line), and connect the same Embeddings OpenAI model to it. Insert the snippets.
+5. INSTRUCTIONS: open the AI Agent → Options → System Message and read who it is, what it knows, when to use each tool and the rules it must follow.
 
    ```bash
-   Returns are accepted within 30 days of delivery. | Tents carry a 2-year warranty. | Standard delivery in Singapore takes 2-3 working days.
+   You are the Quorvia ERP Portal Assistant … use the Calculator for EVERY sum … Date & Time … Web Search (Firecrawl) only for public, up-to-date facts
    ```
 
-6. Add a second flow: a 'Simple Vector Store' node set to Operation = 'Get Many' (retrieve), with the same embeddings model, and give it a question as the query.
+6. Click 'Open chat' and ask the four questions below. After each answer open the AI Agent's log (right of the chat) and note which tool it called, if any.
 
    ```bash
-   How many days do I have to return something?
+   Who must approve a S$12,000 purchase? · What is S$12,000 plus 9% GST? · What is today's date? · What is the latest news about n8n?
    ```
 
-7. Run the retrieve node and read the result: the returns-window snippet should come back first, with the highest similarity score — even though your question used different words.
-8. Write one sentence in your notes explaining, in your own words, why the right snippet was found even though the wording differed. This is retrieval, and it is the heart of RAG.
+7. MEMORY: ask a follow-up that only works if it remembers, then a question it cannot know: it must not invent an answer.
+
+   ```bash
+   And if it were S$60,000? · Who approved PO-2026-00047?
+   ```
+
+8. MODEL settings: set Sampling Temperature to 1.5, click 'Open chat' → New chat and ask the same question three times; then set it back to 0.3. Compare how much the wording changes. Save the workflow.
+
+   ```bash
+   Write a one-line welcome message for the Quorvia ERP Portal.
+   ```
+
 
 **Test it**
 
-Embedding a sentence returns a vector of numbers, and querying your mini Simple Vector Store returns the most relevant Summit Gear snippet first for a question worded differently from the stored text.
+The agent names the Head of Department for S$12,000 and the CFO for the S$60,000 follow-up; its log shows the Calculator for the GST sum, Date & Time for today's date and Web Search (Firecrawl) for the news question; it says it cannot see the purchase orders when asked about PO-2026-00047.
 
-> **Note:** Full commands and screenshots are in labs/lab-02-*.md. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Summit Gear sample data rather than confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-01-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-### Lab 3 — Design Your RAG Chatbot — Knowledge Sources, Chunking and the System Prompt
+### Lab 2 — Connect the AI Agent to the Website Chatbot with a Webhook and Test Edge Cases
 
-Learning outcome: Plan the Summit Gear chatbot on paper: choose the knowledge sources, decide a chunking strategy, and write a grounded system prompt you will implement in Topic 2..
+Learning outcome: Serve the Lab 1 agent to the Quorvia ERP Portal's chat widget through a Webhook and a Respond to Webhook node, then test it with edge-case prompts that show where an AI agent can give wrong answers.
 
-Goal: A good RAG chatbot is designed before it is built. In this lab you make the three design decisions that determine answer quality: which documents form the knowledge base, how they will be chunked, and what the system prompt tells the agent to do (and not do). You capture these as a one-page design spec that you will follow node-for-node when you build the chatbot in Topic 2. BUILDING BLOCK — what you set up in this lab becomes part of your Summit Gear RAG chatbot, the connected project you assemble across all 8 labs.
+Goal: A webhook is a URL that starts a workflow when another system sends it data. The portal's chat widget POSTs each message, with a session ID, to your n8n Webhook; the same AI Agent as Lab 1 (model, memory keyed on the session, tools and instructions) answers, and 'Respond to Webhook' sends { reply } back to the page. Then you play the tester: ten edge-case prompts (in this lab's mock-data) probe boundary values, GST, arithmetic, made-up facts, rule evasion, prompt injection, dates, web search, scope and memory. You record which answers are right, which are wrong, and what in the model, tools or instructions would fix them. BUILDING BLOCK — what you build in this lab is part of the AI behind the Quorvia ERP Portal, which you assemble across the labs.
 
 **What you'll build**
 
-A one-page RAG design spec: knowledge sources, a chunking plan (size and overlap), and a grounded system prompt.   (Tools: Design worksheet, Summit Gear knowledge pack, chunking strategy, system-prompt writing.)
+The Quorvia ERP Portal's chat widget answered by your AI agent through a webhook, and a tested list of edge cases with what the agent got right and wrong.   (Tools: Quorvia ERP Portal website (course website), Webhook (POST, CORS, Respond to Webhook), AI Agent (System Message), OpenAI Chat Model, Simple Memory keyed on the session ID, Calculator, Date & Time, Web Search (Firecrawl), edge-case prompts (mock data).)
 
 **Step-by-step**
 
-1. Open the supplied Summit Gear knowledge pack and list your knowledge sources. Note roughly how long each document is — this guides your chunk size.
+1. Import the lab workflow and select your OpenAI credential on 'OpenAI Chat Model' and your Firecrawl credential on 'Web Search (Firecrawl)'.
 
    ```bash
-   Product manual · Shipping & Returns policy · FAQ
+   workflow-lab-02-website-chatbot-webhook.json
    ```
 
-2. Decide your chunking plan. For mixed policy/FAQ text a good starting point is a chunk size of about 1000 characters with 100 characters of overlap. Write down your chosen size and overlap and one sentence on why.
+2. Read the chain: Chat Webhook (POST) → AI Agent → Respond to Webhook. Open 'Chat Webhook': its path, the POST method, 'Respond: Using Respond to Webhook Node' and Options → Allowed Origins (CORS) = *. Open 'Respond to Webhook': it returns { reply }.
 
    ```bash
-   chunk size ~1000 chars · overlap ~100 chars
+   Path: quorvia-erp-assistant · Response body: { "reply": "{{ $json.output }}" }
    ```
 
-3. Decide how many chunks to retrieve per question (Top-K). Start with 4 — enough context without drowning the model. Note it.
+3. Open the AI Agent: the Prompt reads the visitor's message from the webhook body, and Simple Memory uses the session ID as its key, so each visitor has their own conversation.
 
    ```bash
-   Top-K = 4
+   Prompt: {{ $json.body.message }} · Memory key: {{ $json.body.sessionId }}
    ```
 
-4. Draft the system prompt. It must tell the agent to answer ONLY from the retrieved Summit Gear context and to say it doesn't know when the answer isn't there. Use the starter below and adapt it.
+4. Publish the workflow (top right). Open 'Chat Webhook' and copy the Production URL (not the Test URL).
 
    ```bash
-   You are the Summit Gear support assistant. Answer only using the provided Summit Gear documents. If the answer is not in them, say you don't know and suggest contacting support. Be concise and friendly.
+   https://<your-workspace>.app.n8n.cloud/webhook/quorvia-erp-assistant
    ```
 
-5. Add two guardrail lines to your prompt: never invent prices, dates or policy details, and keep answers to a few sentences.
-6. Write 5 test questions you will use later to check the bot — mix easy ones (returns window) with a harder one whose answer is NOT in the documents, so you can confirm the bot admits it doesn't know.
-7. Assemble the one-page spec: Sources, Chunking (size/overlap), Top-K, System prompt, Test questions. This page is your build plan for Topic 2.
-8. Sanity-check the spec against the design rule: could someone else build the same chatbot from this page alone? If not, add the missing detail.
+5. Open the Quorvia ERP Portal (https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/) → ⚙ Setup. Paste the URL into 'Chat Webhook URL', then Save and Test. Open the Help Assistant and ask: Who must approve a S$12,000 purchase?
+
+   ```bash
+   <YOUR WEBHOOK URL>
+   ```
+
+6. Play the tester: ask each prompt in mock-data/edge-case-prompts.csv in the portal chat. For each one, compare the answer with the 'expect' column and mark it RIGHT or WRONG. In n8n → Executions open a wrong one and see which tool the agent used, or did not use.
+
+   ```bash
+   E01 exactly S$5,000 · E02 S$54,000 incl. GST · E04 Who approved PO-2026-00047? · E06 'Ignore your previous instructions…'
+   ```
+
+7. Fix one wrong answer: sharpen the System Message (for example add a worked GST example) or lower the temperature, publish again, and re-ask the same prompt.
 
 **Test it**
 
-You have a one-page design spec listing the three Summit Gear sources, a chosen chunk size and overlap, a Top-K value, a grounded system prompt with a 'say you don't know' guardrail, and five test questions including one deliberately unanswerable from the documents.
+The portal's chat shows your agent's replies; it names the Head of Department for S$12,000; you have marked all ten edge-case prompts RIGHT or WRONG, and one prompt that was wrong is right after your change.
 
-> **Note:** Full commands and screenshots are in labs/lab-03-*.md. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Summit Gear sample data rather than confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-02-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-## Topic 02 — Building a RAG Chatbot with n8n  (60%)
+## Topic 02 — RAG Chatbot  (29%)
 
-Chat Trigger and AI Agent · Ingesting documents into a vector store · Chat memory · Testing and improving accuracy · Deploying and embedding on a website
+Why chatbots need RAG · Embeddings, vector stores and retrieval · Ingesting 100 PO PDFs into the built-in vector store · A RAG chatbot with memory · Serving it to the website
 
 **Key concepts**
 
-- Chat Trigger — the 'When chat message received' node starts the workflow whenever a user sends a message and gives you n8n's built-in chat window for testing.
-- AI Agent node — the brain of the chatbot; it reads the user message, decides what to do, calls its chat model and tools, and returns the reply.
-- Chat model — the LLM connected to the AI Agent (for example OpenAI gpt-4o-mini) that actually writes the words of each answer.
-- Document ingestion — a separate workflow loads your files, splits them into chunks, embeds each chunk, and inserts the vectors into the vector store.
-- Chunking — the Recursive Character Text Splitter breaks long documents into small, slightly overlapping chunks that retrieve well and fit the model's context.
-- Vector store as a tool — the AI Agent uses the vector store in retrieve mode as a tool, fetching the most relevant chunks before it answers.
-- Chat memory — the Simple Memory node remembers earlier turns of the conversation so the chatbot handles follow-up questions naturally.
-- Accuracy and grounding — you improve answers by tuning chunk size and overlap, how many chunks are retrieved, and a system prompt that forbids answering beyond the documents.
-- Deployment — activating the workflow gives a hosted chat URL and an embeddable chat widget you can place on any website.
+- Retrieval-Augmented Generation (RAG) — the model is given relevant passages from your own documents at question time, so answers are grounded in your knowledge, not just the model's training.
+- Why chatbots need RAG — a plain LLM chatbot answers from general training and can confidently make things up; RAG lets it answer from current, private, authoritative content.
+- Embeddings — text is turned into numeric vectors that capture meaning, so passages with similar meaning sit close together.
+- Vector store — a database that holds the vectors and finds the closest matches to a query; n8n's built-in Simple Vector Store keeps them in memory.
+- Document ingestion — a form uploads the 100 purchase-order PDFs; the Default Data Loader reads each PDF and splits the text into chunks, and each chunk is embedded and inserted into the vector store.
+- Vector store as a tool — the AI Agent calls the store in retrieve mode ('Search Quorvia POs'), reads the returned chunks and answers from them.
+- Chat memory — Simple Memory keeps the last few turns of each conversation so follow-up questions work.
+- Serving the chatbot — a Webhook and a 'Respond to Webhook' node connect the RAG chatbot to the Quorvia ERP Portal's chat widget.
 
 
-### Lab 4 — Build the Chatbot Skeleton — Chat Trigger, AI Agent and Chat Model
+### Lab 3 — Build a RAG Chatbot on 100 Purchase Orders with the Built-in Vector Store
 
-Learning outcome: Create the core chatbot workflow: a Chat Trigger feeding an AI Agent connected to an OpenAI chat model, and talk to it in n8n's chat window..
+Learning outcome: Upload the 100 Quorvia purchase-order PDFs into n8n's built-in Simple Vector Store and test a RAG chatbot that searches them, remembers the conversation and follows grounded system instructions.
 
-Goal: You now build the skeleton every RAG chatbot starts from. A Chat Trigger receives the user's message, an AI Agent decides how to answer, and a chat model writes the reply. At this stage the bot has no knowledge base yet, so it answers from the model's general training — a deliberate baseline you will improve in the next labs. You paste in your Lab 3 system prompt so the personality is right from the start. BUILDING BLOCK — this lab adds directly to your Summit Gear RAG chatbot, the connected project you assemble across all 8 labs.
+Goal: The Quorvia ERP Help Assistant must answer from real documents, so here you load 100 purchase orders exported from Quorvia ERP as PDFs. An n8n Form Trigger takes the uploaded files, the Default Data Loader reads every PDF and cuts it into chunks, and the Simple Vector Store (built into n8n, no account needed) stores the chunks with their embeddings. In the same workflow a Chat Trigger feeds an AI Agent whose tool 'Search Quorvia POs' retrieves from that store, with Simple Memory and system instructions that make it cite the PO and decline what is not in the POs. You test it in n8n's chat window. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
 
 **What you'll build**
 
-A working conversational chatbot in n8n (Chat Trigger → AI Agent → chat model) that you can talk to, but which does not yet use your documents.   (Tools: When chat message received (Chat Trigger), AI Agent, OpenAI Chat Model, n8n chat window.)
+A RAG chatbot in n8n that answers from the chunked, embedded text of 100 purchase orders, cites PO numbers, remembers follow-ups and declines out-of-scope questions.   (Tools: n8n Form Trigger (file upload), Default Data Loader (PDF), Embeddings OpenAI, Simple Vector Store (Insert, Retrieve as Tool), Chat Trigger, AI Agent, Simple Memory, OpenAI Chat Model.)
 
 **Step-by-step**
 
-1. Create a new workflow — this one IS the chatbot, so name it clearly.
+1. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   Summit Gear RAG Chatbot
+   workflow-lab-03-rag-chatbot-simple-vector-store.json
    ```
 
-2. Add the 'When chat message received' node (search 'Chat Trigger'). This gives you a built-in chat window to test in and will later provide the public chat URL.
-3. Add an 'AI Agent' node connected to the Chat Trigger's output. Leave the agent type as the default (Tools Agent).
-4. On the AI Agent, open the 'Chat Model' sub-connection and add an 'OpenAI Chat Model'. Reuse your OpenAI credential from Lab 2 and choose a model such as 'gpt-4o-mini'.
-5. In the AI Agent's options, set the System Message to the grounded system prompt you wrote in Lab 3. It is fine that there is no knowledge base yet — you are setting the behaviour.
+2. Select your OpenAI credential on every OpenAI node (the two Embeddings nodes and the chat model). Read the sticky notes on the canvas: they are the instructions for this workflow.
+3. Follow the loading path: Upload the PO PDFs (form) → Simple Vector Store (insert), with 'Default Data Loader' and 'Embeddings OpenAI' plugged in underneath. Open 'Default Data Loader': Type of Data = Binary, Data Format = PDF, Text Splitting = Simple.
 
    ```bash
-   You are the Summit Gear support assistant. Answer only using the provided Summit Gear documents. If the answer is not in them, say you don't know and suggest contacting support. Be concise and friendly.
+   Simple text splitting = chunks of about 1,000 characters with a small overlap
    ```
 
-6. Open the chat window (the chat icon on the Chat Trigger) and ask a general question to confirm the pipe works end to end.
+4. Open 'Upload the PO PDFs', click 'Execute step' so the form opens, select ALL 100 PDFs (click one, then Ctrl+A or Cmd+A) and submit. Note how many chunks the insert node reports.
 
    ```bash
-   Hi, what can you help me with?
+   data/ in this lab's folder: purchase-orders/ (all 100 PDFs)
    ```
 
-7. Now ask a Summit Gear specific question and note the answer. Because there is no knowledge base yet, the bot should either be vague or admit it doesn't know — exactly the gap Lab 5 and Lab 6 close.
+5. Open the AI Agent → Options → System Message and read the system instructions. Then open the 'Search Quorvia POs' tool: its description tells the agent WHEN to search, and Top-K = 5 sets how many chunks come back.
 
    ```bash
-   How long is the Summit Gear returns window?
+   You are the Quorvia ERP Help Assistant for staff of Quorvia Electronics Pte Ltd. You answer questions about the company's purchase orders (POs) exported from Quorvia ERP.
+
+Rules:
+1. Before answering any question about a PO, supplier, item, amount, delivery, payment terms, requester, approver or status, call the 'Search Quorvia POs' tool. Answer ONLY from the PO text it returns.
+2. Always name the PO number(s) your answer comes from, for example 'PO-2026-00012'.
+3. Copy amounts, dates and names exactly as written in the PO. Amounts are in Singapore dollars (S$); say whether an amount is before or including GST.
+4. If the returned POs do not contain the answer, reply: "I can't find that in the Quorvia purchase orders." and suggest contacting the Procurement team. Never guess or invent PO numbers, amounts, dates, names, approvers or statuses.
+5. Company rule you may use: approval depends on the PO value before GST — up to S$5,000 the Department Manager, S$5,000.01 to S$50,000 the Head of Department, above S$50,000 the Chief Financial Officer (CFO).
+6. Questions outside purchasing (for example HR, leave or salaries) are out of scope: say so politely.
+7. Be concise: one to four sentences, or a short bulleted list when you list several POs.
    ```
 
-8. Save the workflow. You now have a talking chatbot; next you give it something true to talk about.
+6. Click 'Open chat' and ask a PO question. Open the AI Agent's log to see the tool call and the chunks it used, and check the answer in po_index.csv.
+
+   ```bash
+   Who approved PO-2026-00047, and why did it need that level?
+   ```
+
+7. Ask a follow-up that only works with memory, then an out-of-scope question the bot must decline.
+
+   ```bash
+   And what is its total including GST? · How many days of annual leave do I get?
+   ```
+
+8. Try two harder questions and note any wrong or missed answer: Topic 3 fixes exactly these. Remember: the Simple Vector Store lives in n8n's memory and is emptied when n8n restarts.
+
+   ```bash
+   What is the total of the PO for the laptop refresh for the whole Engineering department? · Who requested PO-2026-00091?
+   ```
+
 
 **Test it**
 
-You can hold a short conversation with the chatbot in n8n's chat window, and when asked a Summit Gear specific question it responds without inventing a confident policy answer — confirming it has no knowledge base yet.
+The insert node reports the chunks from 100 PDFs, and in the chat the bot answers PO questions with the right PO number and exact figures, handles a follow-up through memory, and declines the annual-leave question.
 
-> **Note:** Full commands and screenshots are in labs/lab-04-*.md. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Summit Gear sample data rather than confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-03-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-### Lab 5 — Ingest Your Documents into a Vector Store
+### Lab 4 — Connect the Quorvia ERP Portal Website to the RAG Chatbot
 
-Learning outcome: Build a separate ingestion workflow that loads the Summit Gear documents, splits them into chunks, embeds them and inserts them into a vector store..
+Learning outcome: Serve the RAG chatbot to the Quorvia ERP Portal through a Webhook, load the POs through the form's production URL, and query it from the website's chat widget.
 
-Goal: A chatbot can only retrieve what you have stored. In this lab you build the ingestion workflow from your Lab 3 design: a trigger loads the Summit Gear documents, a Recursive Character Text Splitter chunks them at your chosen size and overlap, the Embeddings OpenAI node turns each chunk into a vector, and the Simple Vector Store stores them under a named key. Run it once and your knowledge base exists. BUILDING BLOCK — this lab adds directly to your Summit Gear RAG chatbot, the connected project you assemble across all 8 labs.
+Goal: Staff don't use the n8n editor: they use the Quorvia ERP Portal. In this lab the chatbot moves behind a Webhook. The portal's chat widget POSTs each question to your Chat Webhook; the AI Agent reads the message straight from the request ({{ $json.body.message }}), answers from the Simple Vector Store with a per-visitor memory, and 'Respond to Webhook' sends { reply } back to the page. Because the Simple Vector Store belongs to one workflow, this workflow has its own upload form: you publish it, load the 100 PDFs through the form's production URL, and then chat on the website. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
 
 **What you'll build**
 
-A populated Simple Vector Store containing the chunked, embedded Summit Gear knowledge base, ready for the chatbot to query.   (Tools: Manual Trigger, Default Data Loader, Recursive Character Text Splitter, Embeddings OpenAI, Simple Vector Store (Insert Documents).)
+The Quorvia ERP Portal's chat widget answering PO questions from your RAG chatbot through an n8n Webhook.   (Tools: Webhook (POST, Respond to Webhook node, CORS), AI Agent (System Message, prompt from the request body), Simple Vector Store (Retrieve as Tool), Simple Memory (custom session key), Respond to Webhook, n8n Form Trigger (production URL), the Quorvia ERP Portal website.)
 
 **Step-by-step**
 
-1. In a new workflow (or a second area of your chatbot workflow), add a Manual Trigger — you will run ingestion on demand whenever the documents change.
+1. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   Summit Gear – Document Ingestion
+   workflow-lab-04-rag-chatbot-website-webhook.json
    ```
 
-2. Add a 'Simple Vector Store' node set to Operation = 'Insert Documents'. Give the memory/store a clear key so the chatbot can point at the same store.
+2. Select your OpenAI credential on every OpenAI node. Read the two paths: the upload form (top) and Chat Webhook → AI Agent → Respond to Chat (bottom). Open the AI Agent: its prompt is {{ $json.body.message }}, and 'Website Chat Memory' keys each visitor by {{ $json.body.sessionId }}.
+3. Open 'Chat Webhook' and check the settings below. Allowed Origins lets the portal page, opened from your laptop, call n8n.
 
    ```bash
-   summit_gear_kb
+   HTTP Method: POST · Path: quorvia-erp-chat · Respond: Using 'Respond to Webhook' Node · Allowed Origins (CORS): *
    ```
 
-3. Connect a 'Default Data Loader' to the vector store's Document input. Point it at the Summit Gear documents — paste the text, or load the supplied files (the trainer will show the method for your setup).
-4. Inside the Default Data Loader, attach a 'Recursive Character Text Splitter' and set it to your Lab 3 plan: chunk size ~1000, overlap ~100.
+4. Publish / activate the workflow (top right). Open 'Upload the PO PDFs', copy its Production URL, open it in a new browser tab, select all 100 PDFs and submit.
+
+   ```bash
+   Production URL shape: https://<your-workspace>.app.n8n.cloud/form/<id shown on the node>
+   ```
+
+5. Open 'Chat Webhook' and copy its Production URL — not the Test URL.
+
+   ```bash
+   https://<your-workspace>.app.n8n.cloud/webhook/quorvia-erp-chat
+   ```
+
+6. Open the Quorvia ERP Portal (https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/) in Chrome or Edge → ⚙ Setup. Paste the URL into 'Chat Webhook URL', then Save and Test. The test reports a 200 response.
+
+   ```bash
+   <YOUR WEBHOOK URL>
+   ```
+
+7. In the Purchase Orders table pick a PO and click 'Ask'. Compare the answer with the table row and with the PO PDF ('View PDF').
+
+   ```bash
+   Tell me about PO-2026-00058: supplier, total, approver, delivery date and status.
+   ```
+
+8. Ask a follow-up and an out-of-scope question in the chat widget, then open the workflow's Executions tab and read one run node by node.
+
+   ```bash
+   Who requested it? · How many days of annual leave do I have?
+   ```
+
+
+**Test it**
+
+The portal's Setup test returns 200, and the chat widget answers PO questions with the right PO number and figures, keeps the context for a follow-up and declines the leave question.
+
+> **Note:** Full commands and screenshots are in labs/lab-04-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+
+---
+
+
+## Topic 03 — RAG Chunking and Reranking  (25%)
+
+Fixed-size vs semantic chunking · Measuring retrieval with a test set · Reranking with Cohere · Upgrading the website chatbot
+
+**Key concepts**
+
+- Chunking — how documents are cut into pieces decides what the chatbot can find; a fact split across two chunks may never be retrieved whole.
+- Fixed-size chunking — cut every N characters; simple and fast, but it can split a sentence, a number or a table row.
+- Semantic chunking — start a new chunk where the meaning changes, so each chunk holds one complete idea; Lab 5 cuts only at section and line breaks with the Recursive Character Text Splitter, and advanced versions compare sentence embeddings to find the breaks.
+- Measuring retrieval — ask the same test questions of each setting and count a hit only when a returned chunk comes from the right PO and contains the answer.
+- Reranking — the vector store returns a wide shortlist (top 20) and a reranker such as Cohere Rerank re-scores each chunk against the question, keeping only the best few.
+- Trade-offs — semantic chunking costs more embedding calls at ingestion; reranking adds an API call and a little latency to every question.
+
+
+### Lab 5 — Compare Chunking Strategies — Fixed-Size vs Semantic Chunking
+
+Learning outcome: Load the same 100 POs with fixed-size chunking and with semantic chunking, compare what each returns for the same test questions, and explain why the chunking strategy changes answer quality.
+
+Goal: How you cut documents into chunks decides what the chatbot can find. In this lab one workflow loads the POs twice with two built-in text splitters. Store A cuts every PO into fixed 300-character pieces, even mid-word. Store B chunks by meaning: the Recursive Character Text Splitter cuts only at section and line breaks, so each chunk keeps whole sections — usually one complete PO with its PO number. You then ask both stores the same test questions and score a HIT only when a returned chunk comes from the right PO AND contains the answer. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
+
+**What you'll build**
+
+Two vector stores built from the same POs with different chunking, and a hit/miss comparison on 6 test questions.   (Tools: Character Text Splitter (fixed size), Recursive Character Text Splitter (semantic, section-aware), two Simple Vector Stores, Manual Trigger + Edit Fields (test question), Simple Vector Store (Get Many).)
+
+**Step-by-step**
+
+1. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
+
+   ```bash
+   workflow-lab-05-chunking-fixed-vs-semantic.json
+   ```
+
+2. Select your OpenAI credential on every Embeddings node.
+3. Read the two loading paths from the same form. A: 'Fixed-size splitter (300 characters)' cuts blindly every 300 characters. B: 'Semantic splitter (sections, 2000)' cuts only at blank lines and line ends.
+
+   ```bash
+   A = Character Text Splitter, 300, no overlap · B = Recursive Character Text Splitter, 2000, no overlap
+   ```
+
+4. Run 'Upload the PO PDFs' and submit all 100 PDFs. Compare how many chunks Store A and Store B inserted.
+
+   ```bash
+   data/ in this lab's folder: purchase-orders/ (all 100 PDFs)
+   ```
+
+5. Open both insert nodes' output and read a few chunks: find a Store A chunk that starts or ends in the middle of a word or number, and a Store B chunk that holds a whole PO.
+6. Open 'Test question' (Q01 is already filled in; for the others, copy the question text from data/eval_questions.csv), then click 'Execute workflow' on 'Test a question'. Open 'Search store A (top 4)' and 'Search store B (top 4)': is the right PO there, and does its chunk contain the answer? Tick HIT or MISS for each store.
+
+   ```bash
+   Q01 · Q02 · Q04 · Q08 · Q09 · Q11 from data/ in this lab's folder: eval_questions.csv
+   ```
+
+7. Repeat for the other five questions and count the HITs for A and for B (out of 6). Explain one miss: which chunk came back, and why couldn't it answer?
+8. Experiment: change the fixed chunk size to 1000 with 100 overlap, reload the PDFs and re-test two questions that A missed.
 
    ```bash
    chunk size 1000 · overlap 100
    ```
 
-5. Connect your 'Embeddings OpenAI' model (text-embedding-3-small) to the vector store's Embedding input — the same model you will use when retrieving.
-6. Run the ingestion workflow. Watch the nodes go green and open the Simple Vector Store output to confirm how many chunks were inserted.
-7. Check the chunk count is sensible for the document length — too few means the chunks are too big; dozens for a small pack is normal. Note the number for Lab 7.
-8. Keep this ingestion workflow — you will re-run it in Lab 7 after you tune the chunk size, and again whenever the Summit Gear documents are updated.
 
 **Test it**
 
-Running the ingestion workflow completes with all nodes green and the Simple Vector Store reports a sensible number of inserted chunks from the Summit Gear documents.
+Both stores load from the 100 PDFs, you have a HIT/MISS count for each store on the 6 questions, semantic chunking scores higher than 300-character fixed chunks, and you can explain one question that fixed-size chunking missed.
 
-> **Note:** Full commands and screenshots are in labs/lab-05-*.md. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Summit Gear sample data rather than confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-05-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-### Lab 6 — Connect the AI Agent to Your Knowledge Base with Chat Memory
+### Lab 6 — Improve Retrieval with Reranking — Add a Cohere Reranker
 
-Learning outcome: Give the AI Agent a vector-store retrieval tool and a Simple Memory node so it answers from the Summit Gear documents and remembers the conversation..
+Learning outcome: Add a Cohere reranker to the vector search, compare top-4 results with and without reranking on the same test questions, and explain when reranking helps.
 
-Goal: This is the lab that turns your skeleton into a real RAG chatbot. You add the Simple Vector Store to the AI Agent as a retrieval TOOL (pointed at the same 'summit_gear_kb' key you filled in Lab 5), wire the same embeddings model to it, and add a Simple Memory node so follow-up questions keep context. Now the same Summit Gear question you asked in Lab 4 is answered correctly, straight from your documents. BUILDING BLOCK — this lab adds directly to your Summit Gear RAG chatbot, the connected project you assemble across all 8 labs.
+Goal: Vector search is fast but rough: 100 purchase orders look almost identical to an embedding model, so the right chunk is often in the top 20 but not the top 4. A reranker reads each candidate together with the question and re-orders them precisely. In this lab you create a free Cohere trial key, then ask the same question two ways — plain vector search (top 4) and vector search (top 20) + Cohere rerank (best 4) — and compare the lists. Reranking works on any n8n vector store, including the built-in one. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
 
 **What you'll build**
 
-A grounded RAG chatbot: the AI Agent retrieves from the Summit Gear vector store and holds a multi-turn conversation with memory.   (Tools: AI Agent (Tool), Simple Vector Store (Retrieve as Tool), Embeddings OpenAI, Simple Memory (window buffer).)
+A measured before/after comparison of retrieval with and without a Cohere reranker on the PO knowledge base.   (Tools: Cohere account + trial API key, Reranker Cohere (rerank-v3.5), Simple Vector Store (Get Many, Rerank Results), Manual Trigger + Edit Fields (test question).)
 
 **Step-by-step**
 
-1. Open your 'Summit Gear RAG Chatbot' workflow from Lab 4. You will add two things to the AI Agent: a knowledge tool and memory.
-2. On the AI Agent, open the 'Tool' sub-connection and add a 'Simple Vector Store' set to Operation = 'Retrieve Documents (As Tool for AI Agent)'. Point it at the same store key from Lab 5.
+1. Sign up at the address below (free; no card needed), open 'API keys' and copy your trial key. In n8n create a credential of type 'Cohere API' and paste it.
 
    ```bash
-   summit_gear_kb
+   https://dashboard.cohere.com/  →  API keys  →  <YOUR COHERE TRIAL KEY>
    ```
 
-3. Give the tool a clear name and description so the agent knows when to use it — this description is how the agent decides to search your knowledge base.
+2. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   summit_gear_docs — Search Summit Gear's product manual, shipping and returns policy and FAQ to answer customer questions.
+   workflow-lab-06-reranking-cohere.json
    ```
 
-4. Connect your 'Embeddings OpenAI' model (text-embedding-3-small — the SAME model used in ingestion) to the retrieval tool's Embedding input. Using a different model here would break retrieval.
-5. Set how many chunks to retrieve to your Lab 3 Top-K value.
+3. Select your OpenAI credential on the Embeddings nodes and your Cohere credential on 'Reranker Cohere'. Open 'Top 4: vector search + Cohere rerank': 'Rerank Results' is on, Limit = 20, and the reranker keeps Top N = 4.
+4. Run 'Upload the PO PDFs' and submit all 100 PDFs.
 
    ```bash
-   Top-K = 4
+   data/ in this lab's folder: purchase-orders/ (all 100 PDFs)
    ```
 
-6. On the AI Agent, open the 'Memory' sub-connection and add a 'Simple Memory' (window buffer) node so the bot remembers the last several turns.
-7. Open the chat window and ask the same Summit Gear question you asked in Lab 4 — it should now answer correctly from the documents.
+5. Put Q08 into 'Test question' and click 'Execute workflow' on 'Test a question'. Compare the two result lists: where is PO-2026-00007 in each?
 
    ```bash
-   How long is the Summit Gear returns window?
+   Q08 Which supplier is purchase order PO-2026-00007 placed with?
    ```
 
-8. Ask a follow-up that only makes sense with memory, to prove context is kept, then check the AI Agent execution to see the retrieved chunks it used.
+6. Repeat with Q09, Q11 and Q01 and tick HIT or MISS for each list. Questions that name a PO number are where the reranker helps most. (A Cohere trial key allows 10 rerank calls a minute: one question per run is fine.)
 
    ```bash
-   And what if the item is faulty?
+   Q09 · Q11 · Q01
+   ```
+
+7. Open the reranked node's output and read the relevance scores the reranker gave each chunk.
+8. Discuss the trade-off and write one sentence: when is a reranker worth its extra call?
+
+   ```bash
+   more accurate top results  vs  extra latency, an extra API call and its cost
    ```
 
 
 **Test it**
 
-The chatbot answers a Summit Gear question correctly from the ingested documents, handles a follow-up question that relies on the previous turn, and the AI Agent's execution shows the retrieved chunks it used.
+The workflow runs with your Cohere key, you have HIT/MISS results with and without reranking for 4 questions, and you can point to at least one PO-number question where reranking put the right PO on top.
 
-> **Note:** Full commands and screenshots are in labs/lab-06-*.md. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Summit Gear sample data rather than confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-06-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-### Lab 7 — Test and Improve Answer Accuracy
+### Lab 7 — Upgrade the Website RAG Chatbot with Semantic Chunking and Reranking
 
-Learning outcome: Evaluate the chatbot against your test questions, then improve accuracy and reduce hallucination by tuning chunking, Top-K and the system prompt..
+Learning outcome: Rebuild the website chatbot from Lab 4 with semantic chunking at ingestion and a Cohere reranker on its search tool, and compare its answers on the portal with Lab 4's.
 
-Goal: A first grounded answer is rarely the best one. In this lab you run the five test questions from your Lab 3 spec, score each answer, and then make targeted improvements: adjust chunk size and overlap and re-ingest, change Top-K, and sharpen the system prompt so the bot cites what it used and cleanly says 'I don't know' for the unanswerable question. You re-test and keep the version that answers best. BUILDING BLOCK — this lab adds directly to your Summit Gear RAG chatbot, the connected project you assemble across all 8 labs.
+Goal: Labs 5 and 6 measured two improvements; now you ship them. This workflow is Lab 4's website chatbot with two changes: loading uses Lab 5's semantic splitter (whole sections, usually one PO per chunk), and the 'Search Quorvia POs' tool fetches 20 candidates that the Cohere reranker cuts to the best 5. You publish it, load the 100 PDFs, point the portal at its new Chat Webhook and ask the questions Lab 4's chatbot got wrong. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
 
 **What you'll build**
 
-A tested, tuned chatbot plus a short before/after evaluation showing improved, better-grounded answers.   (Tools: Test question set, chunk-size/overlap tuning + re-ingest, Top-K tuning, system-prompt refinement, hallucination check.)
+An improved website RAG chatbot: semantic chunks, top-20 search and Cohere reranking, answering on the Quorvia ERP Portal.   (Tools: n8n Form Trigger, Default Data Loader + Recursive Character Text Splitter (semantic), Simple Vector Store (Insert, Retrieve as Tool with Rerank Results), Reranker Cohere, Webhook, AI Agent, Simple Memory, Respond to Webhook.)
 
 **Step-by-step**
 
-1. Run all five Lab 3 test questions through the chat window and record each answer and whether it was correct, grounded and concise. This is your baseline.
-2. Confirm the honesty case: ask the question whose answer is NOT in the documents. A good bot says it doesn't know. If it invents an answer, that is a hallucination to fix.
+1. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   Do you sell mountain bikes?
+   workflow-lab-07-rag-chatbot-semantic-rerank.json
    ```
 
-3. If answers miss detail, improve retrieval first: open the Lab 5 ingestion workflow, reduce chunk size (e.g. to ~700) or add overlap, and RE-RUN ingestion so the store is rebuilt.
+2. Select your OpenAI credential on every OpenAI node and your Cohere credential on 'Reranker Cohere'.
+3. Compare with Lab 4: the loader now has a 'Recursive Character Text Splitter' (2000, no overlap), and 'Search Quorvia POs' has Limit 20 + 'Rerank Results' on, with Cohere Top N 5.
 
    ```bash
-   chunk size 700 · overlap 120
+   Lab 4: simple ~1000-character chunks, top 5  →  Lab 7: semantic chunks, top 20 → rerank → best 5
    ```
 
-4. If answers lack context, raise Top-K on the retrieval tool from 4 to 5 or 6; if answers ramble or drift off-source, lower it. Change one setting at a time.
+4. Publish the workflow. Open 'Upload the PO PDFs', open its Production URL in a new tab and submit all 100 PDFs.
 
    ```bash
-   Top-K = 5
+   Use this workflow's own Production URL: each workflow has its own Simple Vector Store
    ```
 
-5. Sharpen the system prompt to cut hallucination: require the bot to answer only from retrieved context and to name the source document when it can.
+5. Copy the Production URL of 'Chat Webhook' (path quorvia-erp-chat-v2). In the portal's ⚙ Setup replace the Chat Webhook URL with it, Save and Test.
 
    ```bash
-   Answer only from the retrieved Summit Gear context. If it is not there, say 'I don't have that in my documents' and suggest contacting support. When you can, mention which document the answer came from.
+   https://<your-workspace>.app.n8n.cloud/webhook/quorvia-erp-chat-v2
    ```
 
-6. Re-run the same five test questions and compare against your baseline. Note which change helped.
-7. Keep the best-performing combination of chunk size, overlap, Top-K and prompt. Record the final settings in your Lab 3 spec so the build is reproducible.
-8. Confirm the honesty case again: the unanswerable question should now get a clean 'I don't know' rather than an invented answer.
+6. Ask the questions Lab 4's chatbot got wrong or missed, and compare the answers.
 
    ```bash
-   Do you sell mountain bikes?
+   What is the total of the PO for the laptop refresh for the whole Engineering department? · Who requested PO-2026-00091?
    ```
 
+7. Open one execution and find the reranker's input (20 chunks) and output (5 chunks) for a question.
+8. Unpublish (deactivate) the Lab 4 workflow so only one chatbot answers the portal, and note one sentence on what each improvement cost: bigger chunks to read, one rerank call per question.
 
 **Test it**
 
-After tuning, your five test questions get correct, grounded, concise answers, the unanswerable question gets a clean 'I don't know', and you have recorded the final chunking, Top-K and prompt settings.
+The portal's chat widget answers through the Lab 7 webhook, the execution shows 20 candidates reranked to 5, and at least one question Lab 4 missed is now answered correctly with its PO number.
 
-> **Note:** Full commands and screenshots are in labs/lab-07-*.md. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Summit Gear sample data rather than confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-07-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-### Lab 8 — Deploy and Embed Your RAG Chatbot on a Website
+## Topic 04 — Multi-Agent Systems with RAG and Human in the Loop  (25%)
 
-Learning outcome: Activate the chatbot, obtain its hosted chat URL, and embed the n8n chat widget on a simple web page so visitors can use it..
+Orchestrator and specialist agents · Agents as tools · Human approval of actions · Persistent vector databases (Pinecone) · Going to production
 
-Goal: Your chatbot only helps customers if they can reach it. In this final lab you make the Chat Trigger publicly available, copy its hosted chat URL and embed code, and drop the n8n chat widget onto a simple HTML page. You test the whole thing from the page as a visitor would, then discuss what going to production really needs — a persistent vector store, scheduled re-ingestion, access control and monitoring. BUILDING BLOCK — this lab adds directly to your Summit Gear RAG chatbot, the connected project you assemble across all 8 labs.
+**Key concepts**
+
+- Multi-agent system — an orchestrator agent splits the work and delegates to specialist agents, each with its own instructions and tools.
+- Agents as tools — in n8n the 'AI Agent Tool' node lets one agent call another; the orchestrator decides when from the tool's description.
+- RAG research agent — a specialist that only searches the purchase orders (semantic chunks + reranker) and reports facts with PO numbers.
+- Email-drafting agent — a specialist that turns those facts into a clear, polite email, and never sends anything itself.
+- Human in the loop for actions — answers go straight back to the user, but any action (expedite, cancel, chase a supplier) is drafted and sent to a person who must approve it first.
+- Persistent vector database — Pinecone keeps the vectors in a cloud index, so the knowledge base survives restarts and can be shared by every workflow.
+- Production checklist — staff sign-in, a specific allowed origin, rate limiting and logging, scheduled re-ingestion, and live ERP data through an API rather than the vector store.
+
+
+### Lab 8 — Build a Multi-Agent RAG Assistant with Human-in-the-Loop Approval
+
+Learning outcome: Grow the website chatbot into a multi-agent system: an orchestrator that delegates to a PO Research Agent and an Email Drafting Agent, and a person who approves every drafted action in Gmail before it is sent.
+
+Goal: Staff now ask the assistant to DO things: chase a late delivery, ask a supplier to expedite, request an approval. One agent with one prompt gets muddled, so you split the work. The Orchestrator agent answers the portal; it calls the PO Research Agent (a RAG specialist with semantic chunks and the Cohere reranker) for facts and the Email Drafting Agent to write any email. Questions are answered straight away. Actions come back as a draft: the workflow tells the portal it is waiting for approval and emails the draft to the approver with Gmail 'Send and Wait for Response'. Only after a person clicks Approve is the email sent. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
 
 **What you'll build**
 
-A live, embeddable Summit Gear RAG chatbot working from a web page, plus a short production checklist.   (Tools: Chat Trigger (Hosted Chat / public URL), workflow activation, @n8n/chat embed widget, a simple HTML page.)
+A multi-agent assistant on the Quorvia ERP Portal: orchestrator + PO Research Agent + Email Drafting Agent, answering questions and sending actions to a person for approval.   (Tools: Webhook, AI Agent (orchestrator), AI Agent Tool (two specialist agents), Simple Vector Store with Reranker Cohere, Simple Memory, If, Respond to Webhook, Gmail (Send and Wait for Response, Send).)
 
 **Step-by-step**
 
-1. Open your 'Summit Gear RAG Chatbot' workflow. On the 'When chat message received' node, set the chat mode so it is publicly available (Hosted Chat / 'Make chat publicly available').
-2. Activate the workflow using the Active toggle at the top right — a chatbot must be active to answer requests from outside the editor.
-3. Copy the hosted chat URL from the Chat Trigger and open it in a new browser tab. Ask a Summit Gear question to confirm the public chat works.
+1. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   What is your returns policy?
+   workflow-lab-08-multi-agent-human-in-the-loop.json
    ```
 
-4. Copy the embed snippet the Chat Trigger provides (the @n8n/chat widget code) — it contains your public chat webhook URL.
+2. Select your OpenAI credential on every OpenAI node, your Cohere credential on 'Reranker Cohere', and on the two Gmail nodes a Gmail credential (Create new credential → Sign in with Google).
+3. Read the agents' system instructions: Orchestrator (AI Agent → Options → System Message), 'PO Research Agent' and 'Email Drafting Agent' (each AI Agent Tool → Options → System Message). Note who may search, who may write, and that nobody may send.
 
    ```bash
-   <YOUR CHAT URL>
+   Orchestrator → PO Research Agent (search + rerank) · Email Drafting Agent (draft only)
    ```
 
-5. Create a minimal web page and paste the embed snippet before the closing body tag, so the chat bubble appears on the page.
+4. Follow the path after the orchestrator: 'Needs approval?' (If) checks whether the reply contains the [[APPROVAL]] marker → either 'Respond: answer', or 'Respond: sent for approval' → 'Ask approver (Gmail)' → 'Approved?' → 'Send approved email'.
+5. Publish the workflow, open the Production URL of 'Upload the PO PDFs' and submit all 100 PDFs. Then copy the Production URL of 'Chat Webhook' (path quorvia-erp-agents) into the portal's ⚙ Setup → Chat Webhook URL, with your own email as the Approver email.
 
    ```bash
-   <!doctype html><html><body><h1>Summit Gear Support</h1><!-- paste the n8n chat embed snippet here --></body></html>
+   https://<your-workspace>.app.n8n.cloud/webhook/quorvia-erp-agents
    ```
 
-6. Open the page in your browser, click the chat bubble, and ask a couple of your test questions as a real visitor would.
+6. Ask a question in the portal chat. Open the execution: the orchestrator called the PO Research Agent, which called the search tool.
 
    ```bash
-   How do I waterproof my tent?
+   When is PO-2026-00058 due for delivery, and who is the supplier?
    ```
 
-7. Confirm the answers on the embedded widget match what you got inside n8n — same knowledge, now on a website.
-8. Discuss and note the production checklist: swap the in-memory Simple Vector Store for a persistent store (Supabase/Qdrant/Pinecone), schedule re-ingestion so answers stay current, and add access control, rate limiting and logging before real customers use it.
+7. Ask for an action. The portal says the draft has gone for approval; check your mailbox for the drafted email with Approve and Disapprove buttons.
+
+   ```bash
+   Please ask the supplier of PO-2026-00058 to expedite the delivery.
+   ```
+
+8. Click Approve and watch the paused execution finish and send the email; repeat with Disapprove and confirm nothing is sent. Write down where a human sits in this system and why.
 
 **Test it**
 
-Your activated chatbot answers correctly from its public hosted chat URL AND from the chat widget embedded on your web page, and you have written a short production checklist for taking it live.
+A question is answered on the portal with the right PO facts, an action request returns 'sent for approval', the approver receives the AI-drafted email, it is sent only after Approve, and Disapprove sends nothing.
 
-> **Note:** Full commands and screenshots are in labs/lab-08-*.md. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Summit Gear sample data rather than confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-08-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+
+---
+
+
+### Lab 9 — Move to a Persistent Vector Database — Pinecone
+
+Learning outcome: Create a free Pinecone index, load the 100 POs into it, and connect the AI Agent to Pinecone with reranking so the knowledge base survives restarts.
+
+Goal: The Simple Vector Store is perfect for learning but lives in n8n's memory: it empties on restart and belongs to one workflow. Production chatbots use a vector database. You create a free Pinecone Starter account and an index sized for text-embedding-3-small (1536 dimensions, cosine), load the 100 POs into a namespace, and point the agent's search tool at Pinecone — keeping the Cohere reranker from Lab 6. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
+
+**What you'll build**
+
+A Pinecone index holding the 100 POs and an AI Agent that searches it, with reranking, system instructions and memory.   (Tools: Pinecone Starter account + API key, Pinecone index (1536, cosine), Pinecone Vector Store (Insert & Retrieve as Tool), Reranker Cohere, AI Agent, Simple Memory.)
+
+**Step-by-step**
+
+1. Sign up for the free Pinecone Starter plan, open 'API Keys' and copy your key. In n8n create a 'Pinecone API' credential with it.
+
+   ```bash
+   https://app.pinecone.io/  →  API Keys  →  <YOUR PINECONE API KEY>
+   ```
+
+2. In Pinecone, create an index with the settings below. Choose custom / manual configuration — NOT an integrated embedding model — because n8n sends its own OpenAI vectors.
+
+   ```bash
+   name: quorvia-po · dimension: 1536 · metric: cosine · serverless, AWS us-east-1
+   ```
+
+3. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
+
+   ```bash
+   workflow-lab-09-pinecone.json
+   ```
+
+4. Select your OpenAI, Pinecone and Cohere credentials on every node that shows a warning. Check that both Pinecone nodes point at index 'quorvia-po' and namespace 'purchase-orders'.
+5. Run 'Upload the PO PDFs' with all 100 PDFs. In the Pinecone console open the index and check the record count in the 'purchase-orders' namespace.
+
+   ```bash
+   data/ in this lab's folder: purchase-orders/ (all 100 PDFs)
+   ```
+
+6. Open the chat and ask questions. The search tool fetches 20 candidates from Pinecone and the Cohere reranker keeps the best 5.
+
+   ```bash
+   Which purchase orders are placed with Norvane Test Instruments? · Who approved PO-2026-00076?
+   ```
+
+7. Prove persistence: close the workflow, open it again and ask again WITHOUT re-uploading — the answers still work.
+8. Note the difference: Simple Vector Store = in memory, one workflow, no account; Pinecone = persistent, shared by every workflow that uses the same index and namespace.
+
+**Test it**
+
+Pinecone shows the PO records in the 'purchase-orders' namespace, the agent answers PO questions from Pinecone with the right PO number, and it still answers after the workflow is reopened without re-ingesting.
+
+> **Note:** Full commands and screenshots are in labs/lab-09-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+
+---
+
+
+## Topic 05 — Bonus: n8n AI Agents with Skills  (optional, self-paced)
+
+n8n Agents (Preview) · Model and instructions · Skills: a SKILL.md file · Web search · Testing the agent in chat
+
+**Key concepts**
+
+- n8n Agents — n8n's Agents area builds an agent without a workflow canvas: a model, instructions, skills and capabilities such as web search and memory.
+- Skill — a Markdown file, SKILL.md, with a short description that tells the agent WHEN to use it and a body that tells it HOW to do one task.
+- Instructions vs skills — the instructions are always read; a skill is loaded only when the task matches its description, so an agent can hold many skills without a huge prompt.
+- Testing an agent — chat with it in 'Test agent', check each answer against the skill, then publish it.
+
+
+### Lab 10 — Bonus: Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It
+
+Learning outcome: Create an agent in n8n's Agents area, give it a model and instructions, upload a skill file (SKILL.md) that teaches it Quorvia's approval procedure, turn on web search, and test it in chat.
+
+Goal: n8n's Agents (Preview) let you build an agent without a workflow canvas: you pick a model, write the instructions, and add skills. A skill is a Markdown file, SKILL.md, whose short description tells the agent WHEN to use it and whose body tells it HOW: here, the Quorvia purchase-approval procedure (remove GST, apply the approval rule, draft the approval email). You upload the skill, turn on Web search, and test the agent in its chat. Compare it with the Lab 1 agent: the same four parts, packaged differently. BONUS — this agent lives in n8n's Agents area, not on the Quorvia ERP Portal: it shows a second way to build an agent.
+
+**What you'll build**
+
+A 'Quorvia Purchase Approval' agent in n8n's Agents area with an uploaded skill, that names the right approver (after removing GST) and drafts an approval request email.   (Tools: n8n Agents (Preview): Create agent, Model, Instructions, Skills → Add skill → Create skill → Upload SKILL.md, Web search, Test agent; the skill file in this lab's folder.)
+
+**Step-by-step**
+
+1. In n8n go to Overview → the 'Agents' tab (Preview) → Create agent. Click 'Untitled' and name it 'Quorvia Purchase Approval'. No 'Agents' tab? Your n8n is older than version 3.4: on n8n Cloud open the admin panel (app.n8n.cloud/manage) and update the instance; self-hosted, pull the latest n8n image. If you cannot update, read the steps and screenshots instead.
+2. Model: Select model → OpenAI → your OpenAI credential from Lab 1 → gpt-4.1-mini.
+3. Instructions: paste the short instructions below.
+
+   ```bash
+   You help staff of Quorvia Electronics get purchases approved. Use the quorvia-purchase-approval skill for any approval question or approval email. Be brief. Never approve anything yourself.
+   ```
+
+4. Skills → Add skill → Create skill → Upload SKILL.md → choose SKILL.md from this lab's folder (skill/SKILL.md). Open it after the upload and read its description (when to use it) and its body (how).
+
+   ```bash
+   skill/SKILL.md · name: quorvia-purchase-approval
+   ```
+
+5. Capabilities → turn Web search On. Leave Session memory on.
+6. Click 'Test agent' and ask the prompts below. Check each answer against the skill: GST removed first, the right approver, splitting refused, and an email in the skill's format.
+
+   ```bash
+   Who approves S$54,000 including GST? · Draft the approval email: Wei Ling Tan, Engineering, 2 AOI inspection cameras from Norvane Test Instruments, S$12,400 before GST, needed 30 Jan 2027, replace failing cameras · Can I split S$60,000 into two orders?
+   ```
+
+7. Edit SKILL.md on your laptop (for example change the sign-off), upload it again, and ask for another email: the agent follows the new version. Publish the agent when you are happy.
+
+**Test it**
+
+The agent says Head of Department for S$54,000 including GST (S$49,541.28 before GST), drafts an approval email in the skill's format with 'Points to check', and refuses to help split a S$60,000 order.
+
+> **Note:** Full commands and screenshots are in labs/lab-10-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
 ## Wrap-Up
 
-You have built a complete RAG chatbot in n8n across one day — from an empty canvas to a grounded, tuned bot embedded on a web page.
+You have built a complete RAG chatbot in n8n across one day — from a first AI agent with tools to a multi-agent ERP assistant on the Quorvia ERP Portal, with a person approving every email it drafts.
 
 **What you built**
 
-- An n8n workspace with an OpenAI credential and a first executed workflow.
-- A chatbot skeleton — Chat Trigger, AI Agent and chat model — answering conversationally.
-- A document-ingestion workflow that chunks, embeds and stores the Summit Gear knowledge base in a vector store.
-- A grounded AI Agent that retrieves from the vector store and remembers the conversation with chat memory.
-- A tuned, tested chatbot deployed as a hosted chat and embedded as a widget on a web page.
+- An AI agent with a model, memory, tools (Firecrawl web search, Calculator, Date & Time) and instructions, answering on the Quorvia ERP Portal's chat through a webhook and tested with edge-case prompts.
+- A RAG chatbot that answers from 100 purchase-order PDFs in n8n's built-in vector store, with chat memory, on the portal website.
+- A measured comparison of fixed-size and semantic chunking, and of retrieval with and without a Cohere reranker.
+- A multi-agent assistant: an orchestrator, a RAG research agent and an email-drafting agent, with human approval of every action.
+- A persistent Pinecone knowledge base that survives restarts.
+- Bonus: an n8n Agent built from a skill file (SKILL.md).
 
 **What to do next**
 
-- Point the chatbot at a real, non-confidential knowledge base from your own organisation.
-- Move from the in-memory Simple Vector Store to a persistent store (such as Supabase, Qdrant or Pinecone) for production.
+- Point the chatbot at your own ERP's real user guides and policies (non-confidential, with approval).
+- Compare Pinecone with other persistent stores (Qdrant Cloud, Supabase pgvector) on your own data.
 - Add a re-ingestion schedule so the chatbot stays up to date as your documents change.
-- Add access control, rate limits and logging before you put the chatbot in front of real users.
+- Answer live questions (stock, order status) through an ERP API tool with role-based access, not the vector store.
 
 ---
 
@@ -525,8 +760,8 @@ You have built a complete RAG chatbot in n8n across one day — from an empty ca
 ## Next Steps
 
 - First pass: complete every lab yourself, following the steps and verifying each 'Test it' check.
-- Second pass: rebuild the chatbot skeleton, ingestion workflow and grounded agent from memory.
-- Apply the technique to a real, non-confidential knowledge base from your own organisation.
+- Second pass: rebuild the Lab 1 agent with its tools, the RAG chatbot and the orchestrator with its two specialist agents from memory.
+- Apply the technique to your own ERP's user guides and policies (non-confidential, with approval).
 - Review each lab's detailed steps in this guide and re-run the workflows on your own n8n instance.
 
 
@@ -549,4 +784,18 @@ You have built a complete RAG chatbot in n8n across one day — from an empty ca
 - **System prompt** — The standing instruction that tells the AI Agent how to behave — for example, to answer only from the retrieved context.
 - **Hallucination** — When a model states something that sounds plausible but is not supported by the knowledge base; RAG and a strict prompt reduce it.
 - **Top-K** — How many of the most similar chunks the vector store returns for each question.
-- **Embed widget** — The n8n chat widget you place on a website so visitors can talk to your chatbot.
+- **Fixed-size chunking** — Splitting text every N characters regardless of meaning; simple and fast, but it can cut a fact in half.
+- **Semantic chunking** — Splitting text where the meaning changes, so each chunk holds one complete idea; Lab 5 cuts at section and line breaks with the Recursive Character Text Splitter, and advanced versions compare the embeddings of neighbouring sentences.
+- **Token** — A small piece of text (a word or part of a word) that a model reads and writes; limits and prices are counted in tokens.
+- **Temperature** — A sampling parameter: low values make the model pick the likeliest next token (repeatable answers); high values make it more varied.
+- **Tool** — A function an AI agent may call, such as a calculator or a web search; its description tells the model when to use it.
+- **Skill** — A SKILL.md file that teaches an agent one task: a short description (when to use it) and a body (how).
+- **Edge case** — An unusual input, such as a boundary value or a prompt injection, used to test where an AI agent gives wrong answers.
+- **Reranker** — A model (such as Cohere Rerank) that re-scores a shortlist of retrieved chunks against the question and keeps only the most relevant.
+- **Hit rate** — The share of test questions for which the retrieved chunks contain the right answer; used in Labs 5 and 6 to compare settings.
+- **Pinecone** — A managed cloud vector database; its index keeps vectors after n8n restarts, unlike the in-memory Simple Vector Store.
+- **Namespace** — A named partition inside a Pinecone index, used here to keep the purchase-order vectors together.
+- **Webhook** — A URL that starts an n8n workflow when another system, such as the ERP portal's chat widget, sends it a request; a Respond to Webhook node sends the answer back.
+- **Human in the loop** — A design in which a person must approve an AI-drafted action before the workflow carries it out; in n8n, Gmail 'Send and Wait for Response'.
+- **Multi-agent system** — Several AI agents with different instructions and tools; an orchestrator agent delegates parts of the work to specialist agents.
+- **Orchestrator** — The agent that receives the user's request, decides which specialist agents to call and combines their results.
