@@ -80,9 +80,9 @@ SYSTEM_DRAFT = (
 
 PO_STORE_KEY = "quorvia_po"
 PINECONE_INDEX = "quorvia-po"
-from course_data import SITE_URL
+from course_data import SITE_URL, LOCAL_SITE
 DATA = "data/ in this lab's folder: "          # each RAG lab carries data/purchase-orders/ (100 PDFs) + po_index.csv
-PORTAL = "the Quorvia ERP Portal (" + SITE_URL + ")"
+PORTAL = "the Quorvia ERP Portal (" + SITE_URL + ", or the local copy " + LOCAL_SITE + ")"
 
 # Importable n8n workflow file(s) in each lab folder.
 WORKFLOW_FILES = {

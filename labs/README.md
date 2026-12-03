@@ -1,6 +1,6 @@
 # Labs — Build a RAG Chatbot with n8n (C978)
 
-**Course Code:** C978  |  **Version v2.2 · 3 December 2026**
+**Course Code:** C978  |  **Version v2.3 · 3 December 2026**
 
 The labs follow the course's four topics (plus a bonus topic) and all use the fictitious electronics company **Quorvia Electronics Pte Ltd**, its ERP system **Quorvia ERP** and the **Quorvia ERP Portal** website. There is **no assessment**: each lab checks itself with a 'Test it' step.
 
@@ -27,7 +27,7 @@ Every lab folder holds its **instructions (PDF)**, its finished **n8n workflow (
 
 ## Quorvia ERP Portal website
 
-One website serves every lab that calls n8n through a webhook (Labs 2, 4, 7 and 8): **<https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/>** (source: [`docs/`](../docs/)). Click **Setup**, paste the Production URL of your n8n Chat Webhook (and, for Lab 8, your own email as the Approver email). Settings stay in your browser only.
+One website serves every lab that calls n8n through a webhook (Labs 2, 4, 7 and 8): **<https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/>**. A local copy is in [`quorvia-erp-portal/`](quorvia-erp-portal/): open `quorvia-erp-portal/index.html` in Chrome or Edge. Browsing it and its own copy of the 100 PO PDFs works offline; the chat needs internet to reach your n8n webhook. The two copies keep separate Setup settings. Both call your n8n webhooks in the same way. Click **Setup**, paste the Production URL of your n8n Chat Webhook (and, for Lab 8, your own email as the Approver email). Settings stay in your browser only.
 
 ## Purchase-order dataset
 

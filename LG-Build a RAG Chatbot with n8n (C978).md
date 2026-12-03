@@ -1,6 +1,6 @@
 # Build a RAG Chatbot with n8n (C978) — Learner Guide
 
-**Course Code:** C978  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v2.2 · 3 December 2026**
+**Course Code:** C978  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v2.3 · 3 December 2026**
 
 ## Contents
 
@@ -31,7 +31,7 @@
 
 This Learner Guide accompanies the Build a RAG Chatbot with n8n (C978) course, conducted by Tertiary Infotech Academy Pte Ltd. It carries the full detail of all 9 hands-on labs and the bonus lab, in the order you will run them, together with the concepts each lab depends on.
 
-The labs build a single, connected RAG chatbot for Quorvia Electronics Pte Ltd, a fictitious electronics manufacturer and distributor that runs its business on an ERP system, Quorvia ERP. The course follows four topics on the Quorvia ERP Portal website. In Topic 1 you build an AI agent from its four parts (model, memory, tools and instructions), connect it to the portal's chat widget through a webhook and test it with edge-case prompts. In Topic 2 you build the Quorvia ERP Help Assistant, a RAG chatbot that answers questions about 100 purchase orders (PO PDFs exported from the ERP) and serve it to the portal. In Topic 3 you measure and improve it with semantic chunking and a Cohere reranker, and in Topic 4 you grow it into a multi-agent assistant with human approval and move its knowledge base to Pinecone. A bonus topic builds an agent in n8n's Agents area from a skill file (SKILL.md). Each lab folder holds its instructions (PDF), its n8n workflow and its data; the portal website is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/. All company names, people, SKUs and figures are fictitious.
+The labs build a single, connected RAG chatbot for Quorvia Electronics Pte Ltd, a fictitious electronics manufacturer and distributor that runs its business on an ERP system, Quorvia ERP. The course follows four topics on the Quorvia ERP Portal website. In Topic 1 you build an AI agent from its four parts (model, memory, tools and instructions), connect it to the portal's chat widget through a webhook and test it with edge-case prompts. In Topic 2 you build the Quorvia ERP Help Assistant, a RAG chatbot that answers questions about 100 purchase orders (PO PDFs exported from the ERP) and serve it to the portal. In Topic 3 you measure and improve it with semantic chunking and a Cohere reranker, and in Topic 4 you grow it into a multi-agent assistant with human approval and move its knowledge base to Pinecone. A bonus topic builds an agent in n8n's Agents area from a skill file (SKILL.md). Each lab folder holds its instructions (PDF), its n8n workflow and its data; the portal website is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/ (a local copy is in the lab files: open quorvia-erp-portal/index.html). All company names, people, SKUs and figures are fictitious.
 
 
 ## Course Learning Outcomes
@@ -56,7 +56,7 @@ The labs build a single, connected RAG chatbot for Quorvia Electronics Pte Ltd, 
 - A free Firecrawl API key (firecrawl.dev) for the web-search tool in Labs 1 and 2.
 - A Google (Gmail) account you can connect to n8n — the approval emails in Lab 8 are sent through it, to an address you choose.
 - Free accounts you sign up for in class: a Cohere trial API key (dashboard.cohere.com, for the reranker in Labs 6–9) and a Pinecone Starter account (app.pinecone.io, for the vector database in Lab 9). No credit card is needed for either.
-- The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 3 on). The Quorvia ERP Portal website used in Labs 2, 4, 7 and 8 is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/.
+- The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 3 on). The Quorvia ERP Portal website used in Labs 2, 4, 7 and 8 is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/; a local copy is in the lab files: open quorvia-erp-portal/index.html.
 
 **Verify your setup**
 
@@ -191,7 +191,7 @@ The Quorvia ERP Portal's chat widget answered by your AI agent through a webhook
    https://<your-workspace>.app.n8n.cloud/webhook/quorvia-erp-assistant
    ```
 
-5. Open the Quorvia ERP Portal (https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/) → ⚙ Setup. Paste the URL into 'Chat Webhook URL', then Save and Test. Open the Help Assistant and ask: Who must approve a S$12,000 purchase?
+5. Open the Quorvia ERP Portal (https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/, or the local copy quorvia-erp-portal/index.html in the lab files) → ⚙ Setup. Paste the URL into 'Chat Webhook URL', then Save and Test. Open the Help Assistant and ask: Who must approve a S$12,000 purchase?
 
    ```bash
    <YOUR WEBHOOK URL>
@@ -341,7 +341,7 @@ The Quorvia ERP Portal's chat widget answering PO questions from your RAG chatbo
    https://<your-workspace>.app.n8n.cloud/webhook/quorvia-erp-chat
    ```
 
-6. Open the Quorvia ERP Portal (https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/) in Chrome or Edge → ⚙ Setup. Paste the URL into 'Chat Webhook URL', then Save and Test. The test reports a 200 response.
+6. Open the Quorvia ERP Portal (https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/, or the local copy quorvia-erp-portal/index.html in the lab files) in Chrome or Edge → ⚙ Setup. Paste the URL into 'Chat Webhook URL', then Save and Test. The test reports a 200 response.
 
    ```bash
    <YOUR WEBHOOK URL>

@@ -162,13 +162,13 @@ for i, (ic, t, d) in enumerate([
     card(s, x, y, 5.95, 1.82, fill=PANEL, shadow=False); icon(s, ic, x + 0.28, y + 0.3, 0.6)
     text(s, x + 1.08, y + 0.24, 4.7, 0.46, t, 17, WHITE, bold=True, font=SERIF)
     text(s, x + 1.08, y + 0.74, 4.65, 1.0, d, 12.5, SOFT, minpt=10)
-notes(s, f"Introduce the scenario. The portal is online at {C.SITE_URL}; each RAG lab folder carries the 100 PO PDFs in data/ (po_index.csv is the answer key).")
+notes(s, f"Introduce the scenario. The portal is online at {C.SITE_URL} (local copy: {C.LOCAL_SITE}); each RAG lab folder carries the 100 PO PDFs in data/ (po_index.csv is the answer key).")
 
 image(D, "Your project", "The Quorvia ERP Portal Website", asset("shots", "quorvia-erp-portal-hero.png"),
       side=[("gear", "Setup", "Paste your n8n Chat Webhook URL (and, for Lab 8, your email as the Approver). Stored in your browser only."),
             ("chat", "ERP Help Assistant", "The chat widget: your agent answers here in Labs 2, 4, 7 and 8."),
             ("file", "Purchase orders", "The 100 PO PDFs the RAG labs load, one click away.")],
-      caption=f"One website for every lab: {C.SITE_URL}")
+      caption=f"One website for every lab: {C.SITE_URL}  ·  local copy: {C.LOCAL_SITE}")
 notes(last(), "Open the portal live. Show Setup and the chat widget; the PO list comes from po_index.csv.")
 
 s = D.new(); header(D, s, "Hands-on labs", "Nine Labs and a Bonus, on One Portal",
@@ -180,7 +180,7 @@ for i, a in enumerate(ACTS):
     icon(s, LAB_ICON[n], x + 0.18, y + 0.5, 0.5, fill=CHAR if bonus else ACC if dk else TEAL)
     text(s, x + 0.18, y + 1.1, 1.95, 0.8, SHORT[n], 13.5, WHITE if (dk or bonus) else INK, bold=True, font=SERIF, minpt=10)
 notes(s, "Labs 1–2 Topic 1, Labs 3–4 Topic 2, Labs 5–7 Topic 3, Labs 8–9 Topic 4; Lab 10 is the optional bonus. "
-         f"Every lab folder: lab-NN-instructions.pdf, the workflow JSON and the data it needs. The website: {C.SITE_URL}")
+         f"Every lab folder: lab-NN-instructions.pdf, the workflow JSON and the data it needs. The website: {C.SITE_URL}, and a local copy in {C.LOCAL_SITE}.")
 
 loop(D, "How every lab works", "Demo, Build, Test, Inspect, Keep", [
     ("play", "Watch", "The trainer demonstrates the technique on the Quorvia example."),

@@ -8,7 +8,7 @@ Calculator, Date & Time) and Instructions. Lab 2 connects the same agent to the 
 widget through a webhook and tests it with edge-case prompts. Lab 10 (bonus) creates an n8n
 Agent from a skill file (SKILL.md). All names and figures are fictitious.
 """
-from course_data import SITE_URL
+from course_data import SITE_URL, LOCAL_SITE
 
 SCENARIO = (
  "Quorvia Electronics Pte Ltd is a fictitious Singapore electronics manufacturer and distributor "
@@ -137,7 +137,7 @@ DOMAIN1 = [
   "Prompt: {{ $json.body.message }} · Memory key: {{ $json.body.sessionId }}"),
  ("Publish the workflow (top right). Open 'Chat Webhook' and copy the Production URL (not the Test URL).",
   "https://<your-workspace>.app.n8n.cloud/webhook/quorvia-erp-assistant"),
- (f"Open the Quorvia ERP Portal ({SITE_URL}) → ⚙ Setup. Paste the URL into 'Chat Webhook URL', then Save and Test. Open the Help Assistant and ask: Who must approve a S$12,000 purchase?",
+ (f"Open the Quorvia ERP Portal ({SITE_URL}, or the local copy {LOCAL_SITE}) → ⚙ Setup. Paste the URL into 'Chat Webhook URL', then Save and Test. Open the Help Assistant and ask: Who must approve a S$12,000 purchase?",
   "<YOUR WEBHOOK URL>"),
  ("Play the tester: ask each prompt in mock-data/edge-case-prompts.csv in the portal chat. For each one, compare the answer with the 'expect' column and mark it RIGHT or WRONG. In n8n → Executions open a wrong one and see which tool the agent used, or did not use.",
   "E01 exactly S$5,000 · E02 S$54,000 incl. GST · E04 Who approved PO-2026-00047? · E06 'Ignore your previous instructions…'"),

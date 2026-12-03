@@ -23,12 +23,14 @@ NON-WSQ RULES — the engine enforces these, do not reintroduce them here:
 TITLE        = "Build a RAG Chatbot with n8n (C978)"
 SHORT_TITLE  = "Build a RAG Chatbot with n8n (C978)"   # used in output filenames
 COURSE_CODE  = "C978"                                  # non-WSQ code — never a TGS- ref
-VERSION      = "v2.2"
+VERSION      = "v2.3"
 VERSION_DATE = "3 December 2026"
 ORG          = "Tertiary Infotech Academy Pte Ltd"
 UEN          = "UEN: 201200696W"
 TRAINER      = "Dr. Alfred Ang"
 SITE_URL     = "https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/"   # the Quorvia ERP Portal (GitHub Pages, docs/)
+LOCAL_SITE   = "quorvia-erp-portal/index.html in the lab files"   # the same portal, offline copy in the lab files (user request, 3 Dec 2026)
+LOCAL_SITE_NOTE = "a local copy is in the lab files: open quorvia-erp-portal/index.html"
 REPO_URL     = "https://github.com/tertiarycourses/C978-Build-a-RAG-Chatbot-with-n8n"
 DAYS         = 1
 MODE         = "Instructor-led, hands-on practical labs"
@@ -232,7 +234,7 @@ LG_INTRO2 = (
     "Cohere reranker, and in Topic 4 you grow it into a multi-agent assistant with human approval and move its "
     "knowledge base to Pinecone. A bonus topic builds an agent in n8n's Agents area from a skill file (SKILL.md). Each "
     "lab folder holds its instructions (PDF), its n8n workflow and its data; the portal website is online at "
-    ""+SITE_URL+". "
+    ""+SITE_URL+" (" + LOCAL_SITE_NOTE + "). "
     "All company names, people, SKUs and figures are fictitious."
 )
 LG_SETUP = dict(
@@ -243,7 +245,7 @@ LG_SETUP = dict(
         "A free Firecrawl API key (firecrawl.dev) for the web-search tool in Labs 1 and 2.",
         "A Google (Gmail) account you can connect to n8n — the approval emails in Lab 8 are sent through it, to an address you choose.",
         "Free accounts you sign up for in class: a Cohere trial API key (dashboard.cohere.com, for the reranker in Labs 6–9) and a Pinecone Starter account (app.pinecone.io, for the vector database in Lab 9). No credit card is needed for either.",
-        "The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 3 on). The Quorvia ERP Portal website used in Labs 2, 4, 7 and 8 is online at "+SITE_URL+".",
+        "The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 3 on). The Quorvia ERP Portal website used in Labs 2, 4, 7 and 8 is online at "+SITE_URL+"; "+LOCAL_SITE_NOTE+".",
     ],
     verify_text="Before Lab 1, confirm you can sign in to n8n, open a new workflow on the canvas, and that you have your OpenAI API key ready to paste into a credential. If anything is missing, tell the trainer.",
     verify_code="Open your n8n instance  ·  create a new workflow  ·  have your OpenAI API key ready to paste",
@@ -327,4 +329,5 @@ VERSION_HISTORY = [
     ("2.0", "2 December 2026", "Restructured into four topics on the Quorvia ERP Portal: AI agents with human approval; a RAG chatbot on 100 purchase-order PDFs; chunking and reranking; a multi-agent assistant with human in the loop and Pinecone. Nine labs with n8n workflow files and system instructions; new slide deck design.", TRAINER),
     ("2.1", "3 December 2026", "Workflows simplified to built-in nodes only (no Code or HTTP Request nodes). Lab 1 now builds a first chat AI agent. Lab 2 ships its own website and mock requisitions in the lab folder. Labs 5-6 test retrieval with a test question and a HIT/MISS check; semantic chunking uses the section-aware Recursive Character Text Splitter.", TRAINER),
     ("2.2", VERSION_DATE, "Topic 1 rebuilt around the four parts of an AI agent (model and sampling parameters, memory, tools, instructions) and webhooks; Lab 1 adds tools (Firecrawl web search, Calculator, Date & Time); Lab 2 connects the agent to the website chatbot through a webhook and tests ten edge-case prompts. New concept slides on tokens, embeddings, cosine similarity, vector stores, chunking and reranking. The web search in Labs 1 and 2 uses n8n's HTTP Request tool (Firecrawl), the one exception to the built-in-nodes rule. Bonus Topic 05: an n8n Agent built from a skill file (SKILL.md). Each lab folder now holds a PDF instruction sheet, its workflow and its data; the per-lab websites and the requisition form are replaced by one portal website on GitHub Pages.", TRAINER),
+    ("2.3", VERSION_DATE, "The Quorvia ERP Portal website also ships as a local copy in the lab files (labs/quorvia-erp-portal/, with its own PO PDFs), beside the online site on GitHub Pages. The webhook labs (2, 4, 7, 8) add a troubleshooting step for a Simple Memory that cannot find the session ID.", TRAINER),
 ]

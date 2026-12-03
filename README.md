@@ -32,6 +32,8 @@ The labs share one website, the **Quorvia ERP Portal**, published with GitHub Pa
 
 Open it, click **⚙ Setup**, paste your n8n **Chat Webhook** Production URL (Labs 2, 4, 7 and 8) and, for Lab 8, your own email as the approver. The settings stay in your browser. The site also lists the 100 purchase orders and links each PDF.
 
+**Local copy:** the same website is in [`labs/quorvia-erp-portal/`](labs/quorvia-erp-portal/) with its own copy of the PO PDFs. Open its `index.html` in Chrome or Edge. Browsing works offline; the chat needs internet to reach your n8n webhook. The local copy and the online site keep separate Setup settings.
+
 ---
 
 ## Lab Activities
@@ -59,7 +61,7 @@ The labs follow one case company, the fictitious **Quorvia Electronics Pte Ltd**
 
 ## About
 
-This repository contains the lab and courseware package for **Build a RAG Chatbot with n8n** (**C978**) by Tertiary Courses / Tertiary Infotech, version 2.2. The day has four topics and an optional bonus:
+This repository contains the lab and courseware package for **Build a RAG Chatbot with n8n** (**C978**) by Tertiary Courses / Tertiary Infotech, version 2.3. The day has four topics and an optional bonus:
 
 1. **AI Agents:** the four parts of an agent (model and sampling parameters, memory, tools, instructions), a webhook that connects it to a website chat, and edge cases.
 2. **RAG Chatbot:** tokens, embeddings, cosine similarity and vector stores; 100 purchase-order PDFs in n8n's built-in vector store, served to the website.
@@ -74,7 +76,7 @@ This repository contains the lab and courseware package for **Build a RAG Chatbo
 - Build and serve a RAG chatbot, then measure and improve its retrieval with chunking and reranking.
 - Combine several agents with human-in-the-loop approval, and move the knowledge base to Pinecone.
 
-> 📖 **Full walkthrough:** see the [Learner Guide](<LG-Build a RAG Chatbot with n8n (C978).md>) and the [lab index](labs/README.md). The slides ([PDF](courseware/Build%20a%20RAG%20Chatbot%20with%20n8n%20%28C978%29-v2.2.pdf)), Learner Guide and Lesson Plan are in [courseware/](courseware/).
+> 📖 **Full walkthrough:** see the [Learner Guide](<LG-Build a RAG Chatbot with n8n (C978).md>) and the [lab index](labs/README.md). The slides ([PDF](courseware/Build%20a%20RAG%20Chatbot%20with%20n8n%20%28C978%29-v2.3.pdf)), Learner Guide and Lesson Plan are in [courseware/](courseware/).
 
 ---
 
@@ -112,6 +114,7 @@ C978-Build-a-RAG-Chatbot-with-n8n/
 ├── labs/
 │   ├── README.md                       # lab index
 │   ├── lab-01-… to lab-10-…/           # lab-NN-instructions.pdf + workflow JSON + data/ or mock-data/ or skill/
+│   ├── quorvia-erp-portal/             # local copy of the lab website (open index.html)
 │   ├── quorvia-po-dataset/             # 100 PO PDFs, po_index.csv, eval questions
 │   ├── quorvia-erp-knowledge-pack/
 │   └── tools.md                        # accounts and keys you need
@@ -140,7 +143,7 @@ Start with [labs/README.md](labs/README.md), then complete Labs 1–9 in order. 
 
 ### 3. Open the website
 
-Open https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/, click **⚙ Setup** and paste your n8n webhook URL.
+Open https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/, click **⚙ Setup** and paste your n8n webhook URL. Or open the local copy, `labs/quorvia-erp-portal/index.html`.
 
 ---
 
@@ -160,7 +163,7 @@ Found a bug or have an idea? Open an [issue](https://github.com/tertiarycourses/
 
 ## What is published here
 
-This public repository holds the learner package of version 2.2: the slides (PPTX and PDF), the Lesson Plan and Learner Guide (DOCX and PDF), the Learner Guide in Markdown, every lab folder, the sample data and the lab website. Superseded versions, class-only material (the class n8n seat logins) and API keys are never published; every key in the labs is a placeholder such as `<YOUR OPENAI KEY>`.
+This public repository holds the learner package of version 2.3: the slides (PPTX and PDF), the Lesson Plan and Learner Guide (DOCX and PDF), the Learner Guide in Markdown, every lab folder, the sample data and the lab website (online, and as a local copy in `labs/quorvia-erp-portal/`). Superseded versions, class-only material (the class n8n seat logins) and API keys are never published; every key in the labs is a placeholder such as `<YOUR OPENAI KEY>`.
 
 ---
 

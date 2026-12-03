@@ -4,7 +4,8 @@ data_domainN.py) that drives the deck, LP and LG, so the labs never drift.
 
 Each lab folder (user rule, 3 Dec 2026) holds: lab-NN-instructions.pdf (no Markdown file), the n8n
 workflow JSON, and its data (data/ for the RAG labs, mock-data/ for Lab 2, skill/ for Lab 10).
-The Quorvia ERP Portal is ONE central website: docs/ (GitHub Pages, course_data.SITE_URL).
+The Quorvia ERP Portal is ONE website, published twice from build/portal/: docs/ (GitHub Pages,
+course_data.SITE_URL) and labs/quorvia-erp-portal/ (the local copy in the lab files, with its own pdf/).
 labs/README.md (index) and labs/tools.md stay at the labs/ level."""
 import glob, importlib, os, re, sys
 
@@ -54,7 +55,13 @@ def minutes():
 
 
 PORTAL = "quorvia-erp-portal"
-PORTAL_LINK = f"the course website, {C.SITE_URL}"
+PORTAL_LINK = f"the course website, {C.SITE_URL} ({C.LOCAL_SITE_NOTE})"
+MEMORY_500 = ("The chat answers 500 and the execution says 'No session ID found'.",
+              "The memory node is looking for a chat trigger. Open the memory node → Session ID = Define below, "
+              "Key = {{ $json.body.sessionId }}, then publish again.")
+SWITCHED = ("The chat says Setup is incomplete, or answers from an older lab.",
+            "The online site and the local copy keep separate Setup settings. Open ⚙ Setup on the copy you are using "
+            "and paste this lab's Production URL again.")
 WEB_LABS = (2, 4, 7, 8)          # labs whose workflow the website calls (central site, docs/)
 RAG_LABS = (3, 4, 5, 6, 7, 8, 9)  # labs that load the 100 PO PDFs: each ships data/purchase-orders/
 GOOGLE = "A Google account (personal Gmail is fine) for the Gmail node: n8n sends the approval email from it."
@@ -74,11 +81,12 @@ EXTRA = {
   reflect="LO1: what do the model, the memory, the tools and the instructions each add to an AI agent, and what does the temperature change?"),
  2: dict(
   prereq=["Completed Lab 1: your OpenAI and Firecrawl credentials work.",
-          f"The Quorvia ERP Portal website: {C.SITE_URL} (open it in Chrome or Edge).",
+          f"The Quorvia ERP Portal website in Chrome or Edge: {C.SITE_URL} ({C.LOCAL_SITE_NOTE}).",
           "The edge-case prompts in this lab's mock-data/edge-case-prompts.csv."],
   trouble=[("The portal's Setup Test says 404.", "Publish the workflow and paste the Production URL (…/webhook/quorvia-erp-assistant), not the Test URL (…/webhook-test/…)."),
            ("The portal says it could not reach the webhook.", "Usually CORS: in 'Chat Webhook' → Options set Allowed Origins (CORS) to *, save and publish again. Check the URL has no spaces."),
            ("The chat answers 500.", "Open the workflow's Executions tab and read the red node; usually a credential needs to be re-selected after import."),
+           MEMORY_500,
            ("Two browser tabs share one conversation.", "They share the portal's session ID (stored in the browser). Open a private window for a fresh session.")],
   challenge="Write two edge-case prompts of your own that the agent gets wrong, then change ONE thing (System Message, temperature or a tool description) and retest all ten prompts: did your fix break anything else?",
   reflect="LO2: which edge cases did the tools fix, which needed better instructions, and which can only be caught by testing?"),
@@ -90,10 +98,14 @@ EXTRA = {
   challenge="Ask for every PO with one supplier (for example Norvane Test Instruments) and check the list against po_index.csv. What limits how many POs the agent can list?",
   reflect="LO3/LO4: walk through what happens, node by node, between a staff question and the answer: retrieval, augmentation, generation."),
  4: dict(
+  prereq=["Completed Lab 3: you have seen the RAG chatbot answer from the 100 POs.",
+          "Your OpenAI credential in n8n.",
+          f"The Quorvia ERP Portal website: {PORTAL_LINK}."],
   trouble=[("Setup's Test says 404.", "Publish the workflow and use the Production URL (…/webhook/quorvia-erp-chat), not the Test URL."),
            ("The chat says it could not reach the webhook.", "In 'Chat Webhook' set Allowed Origins (CORS) to *, save and publish again."),
            ("The chat answers 'I can't find that' for everything.", "The store is empty: open the Production URL of 'Upload the PO PDFs' and submit all 100 PDFs again. Uploads made from the editor's Test URL go to a different run."),
-           ("The chat answers 500.", "Open the Executions tab, read the red node; usually a credential needs to be re-selected after import.")],
+           ("The chat answers 500.", "Open the Executions tab, read the red node; usually a credential needs to be re-selected after import."),
+           MEMORY_500],
   challenge="Ask the three questions in Test it, then ask two of your own that the bot gets wrong or only half right. Keep them: you will fix them in Topic 3.",
   reflect="LO4: what does the Webhook + Respond to Webhook pair give you that n8n's built-in chat window does not?"),
  5: dict(
@@ -117,7 +129,8 @@ EXTRA = {
           f"The Quorvia ERP Portal website: {PORTAL_LINK}."],
   trouble=[("The portal still gives the Lab 4 answers.", "Paste the NEW Production URL (…/webhook/quorvia-erp-chat-v2) into the portal Setup and save; unpublish the Lab 4 workflow if you like."),
            ("Cohere returns 429.", "Ask one question at a time; the trial key allows 10 rerank calls a minute."),
-           ("Answers are empty after re-import.", "Upload the 100 PDFs again through this workflow's own form: each workflow has its own Simple Vector Store.")],
+           ("Answers are empty after re-import.", "Upload the 100 PDFs again through this workflow's own form: each workflow has its own Simple Vector Store."),
+           MEMORY_500, SWITCHED],
   challenge="Ask the questions Lab 4 got wrong. For each, open the execution and compare the 5 chunks the reranker kept with what Lab 4 retrieved.",
   reflect="LO5/LO6: which of your Lab 4 failures did semantic chunking fix, and which did reranking fix?"),
  8: dict(
@@ -127,7 +140,8 @@ EXTRA = {
   trouble=[("Every message comes back as an answer, never an approval.", "Ask for an action ('Draft an email to the supplier of PO-2026-00058 asking them to confirm the delivery date'). Check the Orchestrator's System Message still has the [[APPROVAL]] rule."),
            ("The approval reply shows no email address.", "It reads 'sent it to  for approval' and the execution stops at 'Ask approver (Gmail)': the Approver email in the portal Setup is empty. Open ⚙ Setup, enter your own email as Approver email, save, and send the request again."),
            ("The Orchestrator answers PO questions itself.", "Read the tool descriptions on 'PO Research Agent' and 'Email Drafting Agent': the Orchestrator chooses from them. Rule 1 of its System Message tells it to always ask the PO Research Agent."),
-           ("Nothing is sent after you click Approve.", "Open the execution: it waits on 'Ask approver (Gmail)' until you click. Check 'Approved?' reads {{ $json.data.approved }}.")],
+           ("Nothing is sent after you click Approve.", "Open the execution: it waits on 'Ask approver (Gmail)' until you click. Check 'Approved?' reads {{ $json.data.approved }}."),
+           MEMORY_500, SWITCHED],
   challenge="Add a third specialist: a 'Policy Agent' with its own System Message that answers approval-limit questions from the knowledge pack, and add one line to the Orchestrator's rules about when to use it.",
   reflect="LO7: what does splitting the work into an orchestrator and specialists give you, and where exactly does the human stay in control?"),
  9: dict(
@@ -189,6 +203,29 @@ def build_site():
     write_if_changed(os.path.join(site, ".nojekyll"), "")
     prune(site, {"index.html", "style.css", "script.js", "po-data.js", "pdf", ".nojekyll"})
     print(f"Synced docs/ (course website for GitHub Pages): {w} PDF(s) written, {r} removed")
+    # the same website in the lab files (user request, 3 Dec 2026): self-contained, so it works from a downloaded folder
+    local = os.path.join(LABS, PORTAL)
+    copy_portal(local, pdf_base="pdf/")
+    w, r = sync_tree(os.path.join(LABS, DATASET, "pdf"), os.path.join(local, "pdf"))
+    write_if_changed(os.path.join(local, "README.md"), PORTAL_README)
+    prune(local, {"index.html", "style.css", "script.js", "po-data.js", "pdf", "README.md"})
+    print(f"Synced labs/{PORTAL}/ (local copy of the website): {w} PDF(s) written, {r} removed")
+
+
+PORTAL_README = f"""# Quorvia ERP Portal — local copy
+
+The course website for Labs 2, 4, 7 and 8, the same as the online site: {C.SITE_URL}
+
+**Open `index.html` in Chrome or Edge** (double-click it, or drag it into the browser). Nothing to install.
+
+- **⚙ Setup**: paste the Production URL of your n8n Chat Webhook (and, for Lab 8, your own email as the Approver email), then Save and Test.
+  Settings are stored in this browser only; the local copy and the online site keep separate settings.
+- **Purchase Orders**: the 100 fictitious PO PDFs are in `pdf/`.
+- The chat calls your n8n webhook directly, so it needs internet access and a published workflow whose
+  Chat Webhook allows any origin (Allowed Origins (CORS) = *), as the lab workflows do.
+
+Every company, person, supplier and figure is fictitious. {C.TITLE} · Version {C.VERSION}.
+"""
 
 
 def lab_data(n, d):
@@ -234,8 +271,11 @@ def lab_markdown(a, mins, t):
     if n in RAG_LABS: files.append("`data/purchase-orders/` — the 100 Quorvia purchase-order PDFs to upload; `data/po_index.csv` — the answer key")
     if n in (5, 6): files.append("`data/eval_questions.csv` — the test questions with the right PO and answer")
     if n == 10: files.append("`skill/SKILL.md` — the skill you upload to the agent")
-    if n in WEB_LABS: files.append(f"The Quorvia ERP Portal website is online: <{C.SITE_URL}>")
-    L += [f"- {f}" for f in files] + ["", "## Prerequisites", ""]
+    L += [f"- {f}" for f in files] + [""]
+    if n in WEB_LABS:
+        L += ["**Also in the lab files:** the Quorvia ERP Portal website, online at "
+              f"<{C.SITE_URL}>, with a local copy in the `{PORTAL}` folder (open its `index.html`).", ""]
+    L += ["## Prerequisites", ""]
     prereq = ex.get("prereq") or [f"Completed Lab {n-1}: this lab builds directly on it.",
                                   "Your n8n workspace open and signed in.",
                                   "Your OpenAI credential available (created in Lab 1)."]
@@ -289,7 +329,7 @@ def main():
         index_rows.append(f"| {tl} | {n:02d} | [{a['title']}]({folder}/lab-{n:02d}-instructions.pdf) | {mins[n]} min |")
     for x in os.listdir(LABS):                                    # retired lab folders (renamed labs) and duplicates
         p = os.path.join(LABS, x)
-        if (re.match(r"lab-\d\d-", x) and x not in keep) or x in (PORTAL, "README 2.md", "tools 2.md"):
+        if (re.match(r"lab-\d\d-", x) and x not in keep) or x in ("README 2.md", "tools 2.md"):
             shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
             print("Removed", os.path.relpath(p, REPO))
     render_many(jobs, f"{C.TITLE} · Version {C.VERSION} · {C.ORG}")
@@ -307,8 +347,10 @@ def main():
            "- **Bonus Topic 5 (Lab 10):** an agent in n8n's Agents area built from a skill file (SKILL.md).", "",
            "| Topic | Lab | Title (instructions PDF) | Time |", "|---|---:|---|---:|", *index_rows, "",
            "## Quorvia ERP Portal website", "",
-           f"One website serves every lab that calls n8n through a webhook (Labs 2, 4, 7 and 8): **<{C.SITE_URL}>** "
-           "(source: [`docs/`](../docs/)). Click **Setup**, paste the Production URL of your n8n Chat Webhook "
+           f"One website serves every lab that calls n8n through a webhook (Labs 2, 4, 7 and 8): **<{C.SITE_URL}>**. "
+           f"A local copy is in [`{PORTAL}/`]({PORTAL}/): open `{PORTAL}/index.html` in Chrome or Edge. Browsing it and "
+           "its own copy of the 100 PO PDFs works offline; the chat needs internet to reach your n8n webhook. The two copies keep "
+           "separate Setup settings. Both call your n8n webhooks in the same way. Click **Setup**, paste the Production URL of your n8n Chat Webhook "
            "(and, for Lab 8, your own email as the Approver email). Settings stay in your browser only.", "",
            "## Purchase-order dataset", "",
            f"[`{DATASET}/`]({DATASET}/) holds the master copy of the 100 fictitious purchase orders (`pdf/`), their index "
@@ -365,7 +407,7 @@ for reranking and Pinecone as the persistent vector database. There is nothing t
 ## Sample data
 
 - [`{DATASET}/`]({DATASET}/): 100 purchase-order PDFs, `po_index.csv` and 12 evaluation questions (each RAG lab carries a copy in `data/`).
-- The Quorvia ERP Portal website: {C.SITE_URL}
+- The Quorvia ERP Portal website: {C.SITE_URL}; local copy: [`{PORTAL}/index.html`]({PORTAL}/index.html)
 - [`{PACK}/`]({PACK}/): the Quorvia ERP user guide, policies and approval matrix, and helpdesk FAQ.
 
 Every company, person, supplier, SKU and figure is invented for this course.

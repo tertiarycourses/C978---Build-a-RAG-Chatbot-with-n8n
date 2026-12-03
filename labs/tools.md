@@ -1,6 +1,6 @@
 # Tools — Build a RAG Chatbot with n8n (C978)
 
-**Course Code:** C978  |  **Version v2.2 · 3 December 2026**
+**Course Code:** C978  |  **Version v2.3 · 3 December 2026**
 
 Everything in this course runs in the browser. You build the chatbot on the n8n
 canvas, use OpenAI for the chat model and the embeddings, Firecrawl for web search, Cohere
@@ -44,7 +44,7 @@ for reranking and Pinecone as the persistent vector database. There is nothing t
 ## Sample data
 
 - [`quorvia-po-dataset/`](quorvia-po-dataset/): 100 purchase-order PDFs, `po_index.csv` and 12 evaluation questions (each RAG lab carries a copy in `data/`).
-- The Quorvia ERP Portal website: https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/
+- The Quorvia ERP Portal website: https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/; local copy: [`quorvia-erp-portal/index.html`](quorvia-erp-portal/index.html)
 - [`quorvia-erp-knowledge-pack/`](quorvia-erp-knowledge-pack/): the Quorvia ERP user guide, policies and approval matrix, and helpdesk FAQ.
 
 Every company, person, supplier, SKU and figure is invented for this course.

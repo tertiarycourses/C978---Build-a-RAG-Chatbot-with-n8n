@@ -32,3 +32,6 @@ archive/
 * [2-9].*
 * [2-9]
 *.tmp-build
+
+# LMS Lesson spec + snapshots: holds the quiz answers (lms-lesson-quiz)
+build/lms/
