@@ -1,0 +1,109 @@
+{
+  "name": "Quorvia – Lab 1 enquiry form to email",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Quorvia Electronics – Enquiry Form",
+        "formDescription": "Send us your enquiry and we will reply within one working day.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone",
+              "fieldType": "text",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you! We have received your enquiry."
+            }
+          }
+        }
+      },
+      "id": "5d5d2f8e-ce7f-5ddc-be14-499ea7714b01",
+      "name": "Enquiry Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a3644e22-ff88-54e2-b074-679e561a7184"
+    },
+    {
+      "parameters": {
+        "sendTo": "<YOUR EMAIL>",
+        "subject": "=New enquiry from {{ $json.Name }}",
+        "emailType": "text",
+        "message": "=New enquiry from the Quorvia enquiry form\n\nName: {{ $json.Name }}\nEmail: {{ $json.Email }}\nPhone: {{ $json.Phone }}\n\nMessage:\n{{ $json.Message }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "cef89ed7-bb08-54ec-867e-7eaeb9c68f83",
+      "name": "Send the enquiry by email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        0
+      ],
+      "webhookId": "d47a8997-acf9-5fc8-9295-de5dc6592ca4"
+    },
+    {
+      "parameters": {
+        "content": "## Lab 1 — a form that emails you\n**Enquiry Form** (Form Trigger) → **Send the enquiry by email** (Gmail).\n1. On the Gmail node: create your **Gmail** credential (Sign in with Google) and replace `<YOUR EMAIL>` with your address.\n2. **Execute workflow**, fill in the test form, check your inbox.\n3. **Publish**, copy the form's **Production URL**, and ask ChatGPT for a QR code poster of it. Scan it with your phone.",
+        "width": 720,
+        "height": 280,
+        "color": 7
+      },
+      "id": "479b4c60-f13a-54ac-a42f-d68439e34d00",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -330
+      ]
+    }
+  ],
+  "connections": {
+    "Enquiry Form": {
+      "main": [
+        [
+          {
+            "node": "Send the enquiry by email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

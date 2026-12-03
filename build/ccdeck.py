@@ -489,11 +489,14 @@ def lab_intro(D, lab, kicker, labels=("Agents", "Human role"), keys=("agents", "
     text(s, 7.35, top + 0.18, 5.1, 0.4, "You will deliver", 16, INK, bold=True, font=SERIF)
     text(s, 7.35, top + 0.6, 5.15, 2.02, "\n".join("✓  " + d for d in lab["deliverables"]), 12.5, MUTED, minpt=9.5, lh=1.12)
     card(s, 7.1, top + 2.85, 5.6, 1.45, fill=WHITE)
+    # fit the three lines into the 1.32 in box: ~250 chars fit at 11.5 pt; shrink by area, never below 8.5 pt
+    n = len(lab[keys[0]]) + len(lab[keys[1]]) + 40
+    sz = 11.5 if n <= 250 else max(8.5, round(11.5 * (250 / n) ** 0.5, 1))
     rich(s, 7.35, top + 2.93, 5.15, 1.32, [
-        [(labels[0] + "  ", dict(color=ACC, bold=True, size=11.5)), (lab[keys[0]], dict(color=MUTED, size=11.5))],
-        [(labels[1] + "  ", dict(color=ACC, bold=True, size=11.5)), (lab[keys[1]], dict(color=MUTED, size=11.5))],
-        [("Time  ", dict(color=ACC, bold=True, size=11.5)), (f"{lab['minutes']} min  ·  {lab['paradigm']}", dict(color=MUTED, size=11.5))],
-    ], size=11.5, space=2)
+        [(labels[0] + "  ", dict(color=ACC, bold=True, size=sz)), (lab[keys[0]], dict(color=MUTED, size=sz))],
+        [(labels[1] + "  ", dict(color=ACC, bold=True, size=sz)), (lab[keys[1]], dict(color=MUTED, size=sz))],
+        [("Time  ", dict(color=ACC, bold=True, size=sz)), (f"{lab['minutes']} min  ·  {lab['paradigm']}", dict(color=MUTED, size=sz))],
+    ], size=sz, space=2)
     return s
 
 def lab_flow(D, lab, kicker, who=("HUMAN", "AGENT"), sub="Perception → reasoning → action, with you at the checkpoints."):

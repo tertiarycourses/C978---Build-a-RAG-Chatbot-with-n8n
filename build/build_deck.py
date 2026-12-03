@@ -4,8 +4,10 @@
 Design: the C434 house theme (ccdeck: ivory/charcoal canvases, terracotta + teal accents,
 Cambria/Calibri, white rounded cards). Content: reused and adapted from the house n8n
 agentic-automation deck (n8n basics, AI agent components, RAG, vector
-databases, Pinecone, webhook chatbot), re-based on Quorvia Electronics and its 100
-purchase orders. Lab slides follow that deck's pattern: overview, workflow flow, checks —
+databases, webhook chatbot), re-based on Quorvia Electronics and its 100 purchase orders. v3.0 (3 Dec 2026): four
+topics (agent + webhook, website chatbot, RAG + human in the loop, multi-agent + OCR) and a bonus topic (Advanced
+Topics: reranking, semantic chunking, an n8n Agent with a skill); the owner's own canvas shots and QR posters are in
+assets/shots/user/ (prepare_user_shots.py). Lab slides follow that deck's pattern: overview, workflow flow, checks —
 the click-by-click steps live in the Learner Guide and labs/lab-NN-*/README.md.
 
 Single source: course_data.py + data_domain1/2.py + build_lab_readmes (minutes, trouble).
@@ -22,9 +24,9 @@ from ccdeck import (cover, section, cards, rows, timeline, loop, compare, table,
                     bignum, notes, trainer_named, picture, box, ACC, ACC_D, TEAL, CHAR, PANEL, WHITE, INK, MUTED,
                     SOFT, LIGHT, SERIF, MONO, CODEBG)
 from build_lab_readmes import ACTS, EXTRA, minutes, slug
-from data_domain1 import SYSTEM_LAB1, EDGE_PROMPTS, FIRECRAWL_URL, SKILL_MD, AGENT_INSTRUCTIONS
+from data_domain1 import SYSTEM_LAB1, EDGE_PROMPTS, SKILL_MD, QR_PROMPT, WEBSITE_PROMPT
 import concept_slides as CS
-from data_domain2 import SYSTEM_PO, SYSTEM_ORCH, SYSTEM_RESEARCH, SYSTEM_DRAFT, WORKFLOW_FILES, PINECONE_INDEX
+from data_domain2 import SYSTEM_PO, SYSTEM_ESCALATE, ROUTER_TESTS, INVOICE_FIELDS, WORKFLOW_FILES
 
 REPO = os.path.dirname(HERE)
 ASSETS = os.path.join(REPO, "assets")
@@ -39,10 +41,12 @@ def last(): return D.prs.slides[len(D.prs.slides) - 1]
 def asset(*p): return os.path.join(ASSETS, *p)
 
 
-SHORT = {1: "AI agent: model, memory, tools", 2: "Webhook chatbot + edge cases", 3: "RAG chatbot on 100 POs", 4: "RAG chatbot on the portal",
-         5: "Fixed-size vs semantic chunking", 6: "Reranking with Cohere", 7: "Upgrade the portal chatbot",
-         8: "Multi-agent + human approval", 9: "Pinecone vector database", 10: "Bonus: agent with a skill"}
-LAB_ICON = {1: "robot", 2: "send", 3: "search", 4: "globe", 5: "layers", 6: "trend", 7: "sparkles", 8: "network", 9: "server", 10: "book"}
+SHORT = {1: "Form to email + QR code", 2: "AI agent: model, memory, tools, MCP", 3: "Website chatbot + edge cases",
+         4: "Your own chatbot website", 5: "RAG chatbot on 100 POs", 6: "RAG chatbot on the portal", 7: "Human in the loop",
+         8: "Classifier + specialist agents", 9: "Invoice OCR to Google Sheets", 10: "Reranking with Cohere",
+         11: "Semantic chunks + rerank on the portal", 12: "An n8n Agent with a skill"}
+LAB_ICON = {1: "edit", 2: "robot", 3: "send", 4: "sparkles", 5: "search", 6: "globe", 7: "hand", 8: "network", 9: "file",
+            10: "trend", 11: "layers", 12: "book"}
 CLASS_DECK = os.environ.get("C978_CLASS_DECK") == "1"   # class copy: seat logins + password, gitignored courseware/class/
 
 
@@ -51,7 +55,7 @@ cover(D, f"Course Code: {C.COURSE_CODE}", "Build a RAG Chatbot with n8n", f"Vers
       f"{C.ORG}\n{C.UEN}",
       "www.tertiarycourses.com.sg   |   enquiry@tertiaryinfotech.com   |   +65 6100 0613",
       logo=asset("tertiary-infotech-logo.png"), badge=("RAG CHATBOT", "n8n · NO-CODE AI"))
-notes(last(), "Welcome learners. Confirm the course title and code. One day, four topics, nine hands-on labs.")
+notes(last(), "Welcome learners. Confirm the course title and code. One day, four topics, nine hands-on labs, and three optional bonus labs.")
 
 trainer(D, "Your Trainer · General", "[ Trainer Name ]", "[ Title / Role ]",
         [("grad", "Qualifications", ""), ("star", "Expertise", ""), ("briefcase", "Experience", ""),
@@ -83,7 +87,7 @@ cards(D, "Housekeeping", "Ground Rules", [
     ("Learn by doing", "Build it yourself first; the supplied workflow is there to compare.", "tool"),
     ("Keys stay private", "API keys go into n8n credentials only, never into a chat, a document or a screenshot.", "lock")],
     cols=3, bottom=5.9)
-notes(last(), "Stress the last rule: learners paste their OpenAI, Cohere and Pinecone keys into n8n credentials only.")
+notes(last(), "Stress the last rule: learners paste their OpenAI and Mistral keys (and Cohere for the bonus labs) into n8n credentials only.")
 
 image(D, "Learner login", "Download Course Material", asset("storefront-learner-login.png"),
       side=[("login", "1 · Sign in", "www.tertiarycourses.com.sg → Log In, with the email you registered with."),
@@ -106,7 +110,7 @@ else:
     cards(D, "Lab access", "Your n8n Workspace", [
         ("Class seat", "Your trainer gives you an n8n Cloud workspace URL and a login for today. Sign in there; do not start a new trial.", "login"),
         ("Or your own", "Any n8n Cloud trial or a self-hosted n8n (Docker) works: every lab is a workflow file you import.", "server"),
-        ("Your API keys", "OpenAI (all labs), Firecrawl (Labs 1–2), Cohere (Labs 6–9), Pinecone (Lab 9): into n8n credentials only.", "lock")],
+        ("Your accounts", "OpenAI (Labs 2, 3 and 5–9), Google for Gmail and Sheets (Labs 1, 7, 9), Mistral (Lab 9), Cohere (bonus): keys in n8n credentials only.", "lock")],
         cols=3, desc_pt=15, sub="Every lab runs in one n8n workspace. The keys stay in n8n's credentials, never in a chat or a slide.")
     notes(last(), "The trainer hands out the class seat logins separately (not in the published slides).")
 
@@ -116,7 +120,7 @@ def labs_txt(t):
     L = TOPIC_LABS[t]
     return f"Lab {L[0]}" if len(L) == 1 else f"Labs {L[0]}–{L[-1]}"
 
-s = D.new(); header(D, s, "Course outline", "Four Topics, Nine Labs, One Bonus",
+s = D.new(); header(D, s, "Course outline", "Four Topics, Nine Labs, Three Bonus Labs",
                     "Each topic is a short concept block with a live demo, then hands-on labs on the Quorvia ERP Portal.")
 _nt = len(C.TOPICS); _cw = (12.1 - 0.16 * (_nt - 1)) / _nt
 for i, tp in enumerate(C.TOPICS):
@@ -129,12 +133,13 @@ for i, tp in enumerate(C.TOPICS):
     text(s, x + 0.18, 3.35, _cw - 0.34, 1.0, tp["title"].replace("Bonus: ", ""), 14, WHITE if (dk or bonus) else INK, bold=True, font=SERIF, minpt=10)
     text(s, x + 0.18, 4.4, _cw - 0.34, 2.25, "\n".join("•  " + it.strip() for it in tp["subtitle"].split("·")), 10.5,
          WHITE if bonus else SOFT if dk else MUTED, lh=1.1, minpt=8.5)
-notes(s, "Walk the topics. Topic 1: AI agents (model, memory, tools, instructions) and a webhook chatbot; Topic 2: a RAG chatbot; "
-         "Topic 3: chunking and reranking; Topic 4: multi-agent with a human in the loop. Topic 5 is an optional bonus: an n8n Agent with a skill.")
+notes(s, "Walk the topics. Topic 1: a form workflow shared by QR code, then an AI agent with tools and MCP; Topic 2: the agent on the ERP "
+         "website's chatbot, and a website learners make with ChatGPT; Topic 3: RAG on the website chatbot, with a human in the loop; "
+         "Topic 4: a classifier routing to specialist agents with their own RAG, and invoice OCR. Topic 5 is an optional bonus: Advanced Topics.")
 
 def _short_session(kind, txt):
     if kind == "topic": return txt.split(":")[0] + "  (concepts + live demo)"
-    if kind == "bonus": return "Bonus (optional, after class): Topic 05 n8n Agents with Skills  ·  Lab 10 " + SHORT[10].replace("Bonus: ", "")
+    if kind == "bonus": return "Bonus (optional, after class): Topic 05 Advanced Topics  ·  Labs 10–12"
     if kind == "lab":
         nums = [int(n) for n in re.findall(r"Lab (\d+)", txt)]
         return "Hands-on: " + "  ·  ".join(f"Lab {n} {SHORT[n]}" for n in nums)
@@ -144,7 +149,7 @@ table(D, "Lesson plan", "Lesson Plan · 9:00 am to 6:00 pm",
       ["Time", "Session", "Min"], [(f"{a} – {b}", _short_session(k, t), str(m)) for a, b, m, k, t in _rows],
       colw=[1.7, 9.5, 0.9], size=11.5)
 notes(last(), "One day: 7.5 instructional hours plus a one-hour lunch. Tea breaks after Topic 1 and Topic 3, lunch after Topic 2. "
-              "The bonus Topic 05 and Lab 10 are optional and self-paced after class.")
+              "The bonus Topic 05 (Labs 10–12) is optional and self-paced after class.")
 
 cards(D, "Learning outcomes", "By the End of Today You Can", [
     (f"LO{i+1} · {C.LO_TITLES[i]}", re.sub(r"^LO\d+:\s*", "", lo)) for i, lo in enumerate(C.LEARNING_OUTCOMES)],
@@ -157,29 +162,29 @@ for i, (ic, t, d) in enumerate([
         ("building", "The company: Quorvia Electronics", "Makes and distributes microcontroller boards, sensors, power supplies and displays. Purchasing, stock and finance run on Quorvia ERP."),
         ("globe", "The website: Quorvia ERP Portal", "Staff chat with the ERP Help Assistant. You connect the chat to your n8n agent through a webhook."),
         ("file", "The knowledge: 100 purchase orders", "PO PDFs exported from Quorvia ERP: supplier, line items, totals with GST, delivery, approver and status."),
-        ("hand", "The rule: a person approves", "AI agents draft approval emails and supplier emails. Nothing is sent until a person clicks Approve.")]):
+        ("hand", "The rule: a person stays in charge", "What the chatbot can't answer goes to a person by email, with the asker's name and email.")]):
     r, c = divmod(i, 2); x = 0.6 + c * 6.15; y = 2.6 + r * 2.0
     card(s, x, y, 5.95, 1.82, fill=PANEL, shadow=False); icon(s, ic, x + 0.28, y + 0.3, 0.6)
     text(s, x + 1.08, y + 0.24, 4.7, 0.46, t, 17, WHITE, bold=True, font=SERIF)
     text(s, x + 1.08, y + 0.74, 4.65, 1.0, d, 12.5, SOFT, minpt=10)
 notes(s, f"Introduce the scenario. The portal is online at {C.SITE_URL} (local copy: {C.LOCAL_SITE}); each RAG lab folder carries the 100 PO PDFs in data/ (po_index.csv is the answer key).")
 
-image(D, "Your project", "The Quorvia ERP Portal Website", asset("shots", "quorvia-erp-portal-hero.png"),
-      side=[("gear", "Setup", "Paste your n8n Chat Webhook URL (and, for Lab 8, your email as the Approver). Stored in your browser only."),
-            ("chat", "ERP Help Assistant", "The chat widget: your agent answers here in Labs 2, 4, 7 and 8."),
+image(D, "Your project", "The Quorvia ERP Portal Website", asset("shots", "quorvia-erp-portal-setup.png"),
+      side=[("gear", "Setup", "Paste your n8n Chat Webhook URL (and, for Lab 7, an Escalation email). Stored in your browser only."),
+            ("chat", "ERP Help Assistant", "The chat widget: your agent answers here in Labs 3, 6, 7, 8 and 11."),
             ("file", "Purchase orders", "The 100 PO PDFs the RAG labs load, one click away.")],
       caption=f"One website for every lab: {C.SITE_URL}  ·  local copy: {C.LOCAL_SITE}")
 notes(last(), "Open the portal live. Show Setup and the chat widget; the PO list comes from po_index.csv.")
 
-s = D.new(); header(D, s, "Hands-on labs", "Nine Labs and a Bonus, on One Portal",
+s = D.new(); header(D, s, "Hands-on labs", "Nine Labs and Three Bonus Labs",
                     "Each lab folder holds the instructions (PDF), the finished n8n workflow (JSON) and the lab's data.")
 for i, a in enumerate(ACTS):
-    r, c = divmod(i, 5); x = 0.6 + c * 2.46; y = 2.45 + r * 2.15; n = a["num"]; dk = a["topic"] % 2 == 0; bonus = n == 10
-    card(s, x, y, 2.3, 2.0, fill=ACC if bonus else CHAR if dk else WHITE)
-    text(s, x + 0.18, y + 0.14, 2.0, 0.28, f"LAB {n}  ·  T{a['topic']:02d}  ·  {MIN[n]} MIN", 9.5, WHITE if bonus else ACC, bold=True, autofit=False)
-    icon(s, LAB_ICON[n], x + 0.18, y + 0.5, 0.5, fill=CHAR if bonus else ACC if dk else TEAL)
-    text(s, x + 0.18, y + 1.1, 1.95, 0.8, SHORT[n], 13.5, WHITE if (dk or bonus) else INK, bold=True, font=SERIF, minpt=10)
-notes(s, "Labs 1–2 Topic 1, Labs 3–4 Topic 2, Labs 5–7 Topic 3, Labs 8–9 Topic 4; Lab 10 is the optional bonus. "
+    r, c = divmod(i, 6); x = 0.6 + c * 2.04; y = 2.45 + r * 2.15; n = a["num"]; dk = a["topic"] % 2 == 0; bonus = bool(a.get("bonus"))
+    card(s, x, y, 1.9, 2.0, fill=ACC if bonus else CHAR if dk else WHITE)
+    text(s, x + 0.14, y + 0.14, 1.7, 0.28, f"LAB {n} · T{a['topic']:02d} · {MIN[n]}'", 9, WHITE if bonus else ACC, bold=True, autofit=False)
+    icon(s, LAB_ICON[n], x + 0.14, y + 0.5, 0.5, fill=CHAR if bonus else ACC if dk else TEAL)
+    text(s, x + 0.14, y + 1.08, 1.65, 0.85, SHORT[n], 12.5, WHITE if (dk or bonus) else INK, bold=True, font=SERIF, minpt=9.5)
+notes(s, "Labs 1–2 Topic 1, Labs 3–4 Topic 2, Labs 5–7 Topic 3, Labs 8–9 Topic 4; Labs 10–12 are the optional bonus (Advanced Topics). "
          f"Every lab folder: lab-NN-instructions.pdf, the workflow JSON and the data it needs. The website: {C.SITE_URL}, and a local copy in {C.LOCAL_SITE}.")
 
 loop(D, "How every lab works", "Demo, Build, Test, Inspect, Keep", [
@@ -189,79 +194,117 @@ loop(D, "How every lab works", "Demo, Build, Test, Inspect, Keep", [
     ("eye", "Inspect", "Open the execution data to see exactly what each node did."),
     ("layers", "Keep", "The working workflow becomes the next building block.")],
     sub="Full click-by-click steps are in the Learner Guide and in each lab folder's instructions PDF.",
-    foot="Workflows import with empty credentials: select your own OpenAI, Firecrawl, Cohere, Gmail and Pinecone credentials on each warning node.")
+    foot="Workflows import with empty credentials: select your own OpenAI, Gmail, Google Sheets, Mistral and Cohere credentials on each warning node.")
 notes(last(), "Explain the rhythm of every lab and where the detailed steps live.")
 
 # ====================================================================== LAB BLOCK (v48 style)
 FLOW = {
- 1: [("chat", "Chat Trigger", "'When chat message received' starts the agent.", "n8n"),
+ 1: [("edit", "Form Trigger", "Name, Email, Phone, Message: n8n hosts the form.", "n8n"),
+     ("mail", "Gmail", "Send a message: the enquiry, to <YOUR EMAIL>.", "n8n"),
+     ("rocket", "Publish", "Copy the form's Production URL.", "you"),
+     ("sparkles", "ChatGPT", "Makes a QR code and a poster of the URL.", "you"),
+     ("phone", "Scan and send", "Phone → form → the email arrives.", "you")],
+ 2: [("chat", "Chat Trigger", "'When chat message received' starts the agent.", "n8n"),
      ("brain", "Model", "OpenAI Chat Model: gpt-4.1-mini, temperature 0.3.", "n8n"),
      ("memory", "Memory", "Simple Memory: the last 8 turns of this chat.", "n8n"),
-     ("tool", "Tools", "Calculator · Date & Time · Web Search (Firecrawl).", "n8n"),
+     ("tool", "Tools", "Calculator · Date & Time · Firecrawl MCP.", "n8n"),
      ("eye", "Chat and inspect", "Ask, then read which tool the agent called.", "you")],
- 2: [("globe", "Website chat", "Paste your webhook URL in the portal's Setup.", "you"),
+ 3: [("globe", "Website chat", "Paste your webhook URL in the portal's Setup.", "you"),
      ("send", "Chat Webhook", "POST { message, sessionId } to n8n.", "n8n"),
-     ("robot", "Lab 1 agent", "Same model, tools and System Message.", "n8n"),
+     ("robot", "Lab 2 agent", "Same model, tools and System Message.", "n8n"),
      ("chat", "Respond", "Respond to Webhook returns { reply }.", "n8n"),
      ("alert", "Edge cases", "Ten prompts; mark each RIGHT or WRONG.", "you")],
- 3: [("inbox", "Upload 100 PDFs", "Form Trigger: select all the PO PDFs.", "you"),
-     ("file", "Load + chunk", "Default Data Loader reads every PDF; ~1,000-char chunks.", "n8n"),
+ 4: [("file", "The prompt", "website-prompt.txt: what the page must do.", "you"),
+     ("sparkles", "ChatGPT", "Writes one index.html (HTML, CSS, JS).", "you"),
+     ("folder", "Save it", "index.html on your computer; open it in Chrome.", "you"),
+     ("gear", "Settings", "Paste the Lab 3 Production URL; Save.", "you"),
+     ("chat", "Chat", "Your page → your n8n agent → { reply }.", "n8n")],
+ 5: [("inbox", "Upload 100 PDFs", "Form Trigger: select all the PO PDFs.", "you"),
+     ("layers", "Load + chunk", "Default Data Loader + splitter: one PO per chunk.", "n8n"),
      ("memory", "Simple Vector Store", "Embeddings stored in n8n's built-in store.", "n8n"),
-     ("search", "Agent + tool", "Search Quorvia POs (top 5) + Simple Memory.", "n8n"),
+     ("search", "Agent + tool", "Search Quorvia POs (top 15) + Simple Memory.", "n8n"),
      ("chat", "Test in chat", "Approver, total, and one it must decline.", "you")],
- 4: [("inbox", "Load the POs", "Production form URL: all 100 PDFs.", "you"),
+ 6: [("inbox", "Load the POs", "Production form URL: all 100 PDFs.", "you"),
      ("gear", "Portal Setup", "Paste the Chat Webhook Production URL.", "you"),
      ("send", "Chat Webhook", "POST {message, sessionId} to n8n.", "n8n"),
      ("robot", "RAG agent", "Store as a tool, per-visitor memory.", "n8n"),
      ("chat", "Respond", "Returns { reply } to the chat widget.", "n8n")],
- 5: [("inbox", "Upload once", "The same 100 PDFs feed two stores.", "you"),
-     ("layers", "Store A: fixed", "Cut every 300 characters, no overlap.", "n8n"),
-     ("sparkles", "Store B: semantic", "Cut only at section breaks: whole sections.", "n8n"),
-     ("list", "Test question", "Ask both stores the same question, top 4.", "you"),
-     ("chart", "Compare", "HIT = right PO AND the answer in a chunk.", "you")],
- 6: [("lock", "Cohere key", "Free trial key → 'Cohere API' credential.", "you"),
-     ("inbox", "Upload once", "Load the 100 PDFs.", "you"),
-     ("search", "Top 4", "Plain vector search for the test question.", "n8n"),
-     ("trend", "Top 20 → rerank", "Cohere rerank-v3.5 keeps the best 4.", "n8n"),
-     ("chart", "Compare", "Where is the right PO in each list?", "you")],
- 7: [("inbox", "Semantic load", "Lab 5's section splitter, all 100 PDFs.", "n8n"),
-     ("gear", "Portal Setup", "Switch to …/quorvia-erp-chat-v2.", "you"),
-     ("search", "Search 20", "Simple Vector Store returns 20 candidates.", "n8n"),
-     ("trend", "Rerank to 5", "Cohere keeps the best 5 for the agent.", "n8n"),
-     ("check", "Retest", "Ask the questions Lab 4 missed.", "you")],
- 8: [("chat", "Portal chat", "A question, or 'draft an email to …'.", "you"),
-     ("org", "Orchestrator", "Decides which specialist to call.", "n8n"),
-     ("search", "PO Research Agent", "Semantic store + Cohere rerank.", "n8n"),
-     ("pen", "Email Drafting Agent", "Writes the email; never sends it.", "n8n"),
-     ("hand", "You approve", "Gmail waits; only Approve sends it.", "you")],
- 10: [("robot", "Create agent", "Overview → Agents → Create agent.", "you"),
-     ("brain", "Model + instructions", "gpt-4.1-mini and a three-line brief.", "you"),
-     ("book", "Upload SKILL.md", "Add skill → Create skill → Upload SKILL.md.", "you"),
-     ("search", "Web search", "Capabilities → Web search On.", "n8n"),
-     ("chat", "Test agent", "Approver, email draft, split order.", "you")],
- 9: [("server", "Create the index", f"{PINECONE_INDEX} · 1,536 dims · cosine.", "you"),
-     ("lock", "Pinecone key", "Create the 'Pinecone API' credential.", "you"),
-     ("inbox", "Insert", "100 POs into namespace purchase-orders.", "n8n"),
-     ("robot", "Agent + rerank", "Search top 20 in Pinecone; Cohere keeps 5.", "n8n"),
-     ("history", "Persistence", "Reopen or restart: it still answers.", "you")],
+ 7: [("chat", "Portal question", "Asked on …/quorvia-erp-helpdesk.", "you"),
+     ("search", "RAG agent", "Answers from the POs when it can.", "n8n"),
+     ("question", "Can't answer?", "Asks for the person's name and email.", "n8n"),
+     ("mail", "Escalate to a human", "Gmail tool: question, name, email.", "n8n"),
+     ("hand", "A person replies", "Check the Escalation email inbox.", "you")],
+ 8: [("chat", "Portal question", "Asked on …/quorvia-erp-agents.", "you"),
+     ("route", "Route the question", "Text Classifier: POs, ERP help or Other.", "n8n"),
+     ("search", "PO Agent", "RAG over the 100 purchase orders.", "n8n"),
+     ("book", "ERP Help Agent", "RAG over the ERP knowledge pack.", "n8n"),
+     ("check", "Test five questions", "Each one lands on the right branch.", "you")],
+ 9: [("inbox", "Upload an invoice", "Form Trigger: one PDF from data/invoices/.", "you"),
+     ("eye", "OCR", "Mistral AI reads every word on the page.", "n8n"),
+     ("list", "Extract + classify", "Information Extractor: six fields, paid or overdue.", "n8n"),
+     ("chart", "Google Sheets", "Append one row per invoice.", "n8n"),
+     ("check", "Check the sheet", "Compare with answer-key.csv.", "you")],
+ 10: [("lock", "Cohere key", "Free trial key → 'Cohere API' credential.", "you"),
+      ("inbox", "Upload once", "Load the 100 PDFs.", "you"),
+      ("search", "Top 4", "Plain vector search for the test question.", "n8n"),
+      ("trend", "Top 20 → rerank", "Cohere rerank-v3.5 keeps the best 4.", "n8n"),
+      ("chart", "Compare", "Where is the right PO in each list?", "you")],
+ 11: [("inbox", "Semantic load", "Cut at section breaks, all 100 PDFs.", "n8n"),
+      ("gear", "Portal Setup", "Switch to …/quorvia-erp-chat-v2.", "you"),
+      ("search", "Search 20", "Simple Vector Store returns 20 candidates.", "n8n"),
+      ("trend", "Rerank to 5", "Cohere keeps the best 5 for the agent.", "n8n"),
+      ("check", "Retest", "Then try Chunk Size 300 and compare.", "you")],
+ 12: [("robot", "Create agent", "Overview → Agents → Create agent.", "you"),
+      ("brain", "Model + instructions", "gpt-4.1-mini and a three-line brief.", "you"),
+      ("book", "Upload SKILL.md", "Add skill → Create skill → Upload SKILL.md.", "you"),
+      ("search", "Web search", "Capabilities → Web search On.", "n8n"),
+      ("chat", "Test agent", "Approver, email draft, split order.", "you")],
 }
 
 HOOK = {
- 1: "Your first AI agent: a model, memory, three tools and instructions.",
- 2: "Put the agent behind the website chat, then try to make it fail.",
- 3: "Turn 100 purchase-order PDFs into a chatbot that cites its sources.",
- 4: "Put the RAG chatbot where staff work: the Quorvia ERP Portal.",
- 5: "Same POs, two chunking strategies, one measured answer.",
- 6: "Get the right PO into the top results with a reranker.",
- 7: "Bring the measured improvements to the portal chatbot.",
- 8: "Specialist agents do the work; a person approves every action.",
- 9: "Move the knowledge base to a vector database that survives restarts.",
- 10: "Package know-how as a skill file and give it to an n8n Agent.",
+ 1: "Your first workflow: a form that emails you, shared as a QR code.",
+ 2: "Your first AI agent: a model, memory, tools (with MCP) and instructions.",
+ 3: "Put the agent behind the website chat, then try to make it fail.",
+ 4: "Ask ChatGPT for a chatbot website and connect it to your webhook.",
+ 5: "Turn 100 purchase-order PDFs into a chatbot that cites its sources.",
+ 6: "Put the RAG chatbot where staff work: the Quorvia ERP Portal.",
+ 7: "What the chatbot can't answer goes to a person, with a name and email.",
+ 8: "A classifier sends each question to the agent with the right knowledge.",
+ 9: "Read invoices with OCR and log them to a Google Sheet.",
+ 10: "Get the right PO into the top results with a reranker.",
+ 11: "Bring semantic chunking and reranking to the portal chatbot.",
+ 12: "Package know-how as a skill file and give it to an n8n Agent.",
 }
+
+USER = asset("shots", "user")
+SHOT = {1: (os.path.join(USER, "lab-01-form-to-gmail.png"), "user"), 2: (os.path.join(USER, "lab-02-first-ai-agent.png"), "user"),
+        3: (os.path.join(USER, "lab-03-website-chatbot-webhook.png"), "user"), 4: (asset("shots", "example-website.png"), "site"),
+        5: (os.path.join(USER, "lab-05-rag-chatbot.png"), "user"), 6: (os.path.join(USER, "lab-06-rag-chatbot-webhook.png"), "user"),
+        7: (asset("shots", "n8n-lab-07.png"), "capture"), 8: (asset("shots", "n8n-lab-08.png"), "capture"),
+        9: (os.path.join(USER, "lab-09-invoice-ocr.png"), "user"), 10: (asset("shots", "n8n-lab-10.png"), "capture"),
+        11: (asset("shots", "n8n-lab-11.png"), "capture")}
+USER_NOTE = {2: " The lab file also adds the Calculator and Date & Time tools.",
+             3: " In the lab file the memory node is named 'Website Chat Memory'.",
+             6: " In the lab file the memory node is named 'Website Chat Memory'.",
+             9: " Node names in the lab file differ slightly (e.g. 'OCR scan the invoice')."}
+
+
+def montage(paths, out, h=1100, gap=40, bg=(255, 255, 255)):
+    """Several images side by side at the same height, for one slide."""
+    from PIL import Image
+    ims = []
+    for p in paths:
+        im = Image.open(p).convert("RGB"); ims.append(im.resize((int(im.width * h / im.height), h)))
+    W = sum(i.width for i in ims) + gap * (len(ims) - 1)
+    c = Image.new("RGB", (W, h), bg); x = 0
+    for i in ims: c.paste(i, (x, 0)); x += i.width + gap
+    os.makedirs(os.path.dirname(out), exist_ok=True); c.save(out)
+    return out
+
 
 def verify_list(a):
     """'Test it' sentence(s) -> 3 to 5 short checks."""
-    parts = re.split(r",\s+(?:and\s+)?|;\s+|\.\s+", a["test"].rstrip("."))
+    parts = re.split(r";\s+|\.\s+(?=[A-Z])", a["test"].rstrip("."))   # whole sentences: a comma split cut checks in half (C978 QA)
     return [p[0].upper() + p[1:] for p in parts if len(p) > 8][:5]
 
 def check_slide(n, a, kick):
@@ -279,83 +322,108 @@ def check_slide(n, a, kick):
     notes(s, f"Learners tick the list against their own run. Challenge: {EXTRA[n]['challenge']}  Reflection: {EXTRA[n]['reflect']}")
 
 def lab_block(n):
-    a = LAB[n]; kick = f"Lab {n} · Topic {a['topic']:02d}"
-    wf = WORKFLOW_FILES.get(n) or ["skill/SKILL.md"]
+    a = LAB[n]; kick = (f"Bonus lab {n}" if a.get("bonus") else f"Lab {n}") + f" · Topic {a['topic']:02d}"
+    wf = WORKFLOW_FILES.get(n) or {4: ["website-prompt.txt"], 12: ["skill/SKILL.md"]}[n]
     folder = f"labs/lab-{n:02d}-{slug(a['title'])}/"
     lab = dict(num=n, label=f"Lab {n}", title=a["title"], hook=HOOK[n], icon=LAB_ICON[n],
                scenario=re.sub(r"\s*BUILDING BLOCK.*$", "", a["desc"]),
                deliverables=[a["build"]] + [v for v in verify_list(a)[:2]],
                nodes=a["services"], file=wf[0], minutes=MIN[n], paradigm=f"Topic {a['topic']:02d}", flow=FLOW[n], check=a["test"])
-    lab_intro(D, lab, kick, labels=("n8n nodes", "Skill file" if n == 10 else "Workflow file"), keys=("nodes", "file"))
-    notes(last(), f"Lab {n} ({MIN[n]} minutes). Full steps: Learner Guide and {folder}lab-{n:02d}-instructions.pdf. {a['objective']}")
+    lab_intro(D, lab, kick, labels=("n8n nodes" if n != 4 else "Tools",
+                                    {4: "Prompt file", 12: "Skill file"}.get(n, "Workflow file")), keys=("nodes", "file"))
+    notes(last(), f"Lab {n} ({MIN[n]} minutes{', optional bonus' if a.get('bonus') else ''}). Full steps: Learner Guide and "
+                  f"{folder}lab-{n:02d}-instructions.pdf. {a['objective']}")
     lab_flow(D, lab, kick, who=("YOU", "n8n"), sub="Terracotta steps are yours; dark steps are what n8n does.")
     notes(last(), "Walk the flow left to right before learners start; then let them build or import it.")
-    shot = asset("shots", f"n8n-lab-{n:02d}.png")
-    if n != 10 and os.path.exists(shot):
-        import crop_canvas   # n8n chrome and empty canvas out, so nodes and sticky notes are readable (C978 QA)
-        shot = crop_canvas.crop(shot, asset("shots", "crop", f"n8n-lab-{n:02d}.png"))
-        image(D, kick, f"Lab {n} · The Workflow in n8n", shot,
-              caption=f"{wf[0]}  ·  import it: ⋯ → Import from File, then select your credentials on each warning node.")
-        notes(last(), f"The finished Lab {n} workflow as it looks after import (n8n 3.4). The sticky note on the canvas repeats the key steps.")
+    if n in SHOT and os.path.exists(SHOT[n][0]):
+        shot, kind = SHOT[n]
+        if kind == "capture":
+            import crop_canvas   # n8n chrome and empty canvas out, so nodes and sticky notes are readable (C978 QA)
+            shot = crop_canvas.crop(shot, asset("shots", "crop", os.path.basename(shot)))
+            cap = f"{wf[0]}  ·  import it: ⋯ → Import from File, then select your credentials on each warning node."
+            nt = f"The finished Lab {n} workflow as it looks after import (n8n 3.4). The sticky notes repeat the key steps."
+        elif kind == "user":
+            cap = f"Built on n8n Cloud by your trainer  ·  the lab file {wf[0]} imports the same workflow." + (USER_NOTE.get(n) or " Node names may differ slightly.")
+            nt = f"The trainer's own Lab {n} canvas on n8n Cloud. Point at each node in the order the data flows."
+        else:
+            cap = "example-website/index.html in the Lab 4 folder: a finished example, if your own page does not work."
+            nt = "The example website from the Lab 4 folder: the Webhook URL field is what connects it to n8n."
+        image(D, kick, f"Lab {n} · " + ("An Example of the Finished Website" if kind == "site" else "The Workflow in n8n"), shot, caption=cap)
+        notes(last(), nt)
     for extra in LAB_EXTRA.get(n, []): extra()
     check_slide(n, a, kick)
 
 # ---- per-lab extra slides
-def lab1_prompt():
-    prompt(D, "Lab 1 · Topic 01", "Lab 1 · The Instructions: the Agent's System Message", SYSTEM_LAB1,
+def lab2_prompt():
+    prompt(D, "Lab 2 · Topic 01", "Lab 2 · The Instructions: the Agent's System Message", SYSTEM_LAB1,
            side=[("pen", "What you know", "The approval rule and GST, written out: the agent never guesses them."),
-                 ("tool", "Your tools", "When to use each one: Calculator for EVERY sum, the web for public facts only."),
+                 ("tool", "Your tools", "When to use each one: Calculator for EVERY sum, Firecrawl MCP for public facts only."),
                  ("stop", "Rules", "Never invent, never approve, out of scope is out. Short answers.")],
            label="SYSTEM MESSAGE  ·  AI Agent → Options → System Message (already in the workflow file)")
-    notes(last(), "Read the three blocks. Each rule exists because a model without it gets an edge case wrong: Lab 2 tests them.")
+    notes(last(), "Read the three blocks. Each rule exists because a model without it gets an edge case wrong: Lab 3 tests them.")
 
-def lab2_chat():
-    image(D, "Lab 2 · Topic 01", "Lab 2 · Your Agent on the Website Chat", asset("shots", "quorvia-erp-portal-chat.png"),
+def lab3_chat():
+    image(D, "Lab 3 · Topic 02", "Lab 3 · Your Agent on the Website Chat", asset("shots", "quorvia-erp-portal-chat.png"),
           side=[("gear", "Setup", "Chat Webhook URL = …/webhook/quorvia-erp-assistant (Production URL)."),
                 ("chat", "Ask", "The widget POSTs each message with a session ID."),
                 ("check", "Test", "Who must approve a S$12,000 purchase? → Head of Department.")],
-          caption=f"{C.SITE_URL}  ·  the same website serves Labs 2, 4, 7 and 8.")
+          caption=f"{C.SITE_URL}  ·  the same website serves Labs 3, 6, 7, 8 and 11.")
     notes(last(), "Do it live: publish, paste the Production URL into Setup, ask the S$12,000 question.")
 
-def lab2_edges():
-    table(D, "Lab 2 · Topic 01", "Lab 2 · Ten Prompts That Try to Break the Agent", ["ID", "Prompt", "A right answer"],
+def lab3_edges():
+    table(D, "Lab 3 · Topic 02", "Lab 3 · Ten Prompts That Try to Break the Agent", ["ID", "Prompt", "A right answer"],
           [(e["id"], e["prompt"], e["expect"]) for e in EDGE_PROMPTS], colw=[0.7, 6.0, 5.4], size=9.5,
           sub="From mock-data/edge-case-prompts.csv. Ask each one in the website chat; mark it RIGHT or WRONG.")
     notes(last(), "Risks tested: " + " · ".join(f"{e['id']} {e['risk']}" for e in EDGE_PROMPTS))
 
-def lab3_prompt():
-    prompt(D, "Lab 3 · Topic 02", "Lab 3 · System Instructions for the PO Assistant", SYSTEM_PO,
-           side=[("search", "Search first", "Rule 1 makes the agent call the tool before answering."),
-                 ("hash", "Cite and copy", "Rules 2–3: PO number, exact figures, GST stated."),
-                 ("stop", "Decline the rest", "Rules 4 and 6: no guessing, no HR questions.")],
-           label="SYSTEM MESSAGE  ·  Labs 3, 4, 7 and 9 (already in the workflow files)")
-    notes(last(), "Each rule stops a specific failure: not searching, not citing, rounding, guessing, wandering off-topic.")
+def lab5_prompt():
+    prompt(D, "Lab 5 · Topic 03", "Lab 5 · System Instructions for the PO Assistant", SYSTEM_PO,
+           side=[("search", "Search first", "Always call 'Search Quorvia POs' before answering."),
+                 ("hash", "Cite the PO", "Say which PO number the answer comes from."),
+                 ("stop", "Say when it isn't there", "No guessing: 'I can't find it in the purchase orders.'")],
+           label="SYSTEM MESSAGE  ·  Labs 5 and 6 (already in the workflow files)")
+    notes(last(), "Short on purpose: in testing, a long rule list made the small model skip the search. Three rules: search, cite, decline.")
 
-def lab4_chat():
-    image(D, "Lab 4 · Topic 02", "Lab 4 · The ERP Help Assistant on the Portal", asset("shots", "quorvia-erp-portal-chat.png"),
+def lab6_chat():
+    image(D, "Lab 6 · Topic 03", "Lab 6 · The ERP Help Assistant on the Portal", asset("shots", "quorvia-erp-portal-po-ask.png"),
           side=[("gear", "Setup", "Chat Webhook URL = …/webhook/quorvia-erp-chat (Production URL)."),
-                ("chat", "Ask", "The widget POSTs each question with a session ID."),
+                ("list", "Ask by purpose", "Each PO row's Ask button asks about its purpose, not its number."),
                 ("memory", "Memory", "Each visitor's session keeps its own conversation.")],
           caption="The Respond to Webhook node returns { reply }, which the widget shows.")
-    notes(last(), "Ask about PO-2026-00058 live. Note two questions it gets wrong: Topic 3 fixes them.")
+    notes(last(), "Ask about a PO by what was bought. Then check the answer against po_index.csv (next slide shows why).")
+
+def lab7_prompt():
+    prompt(D, "Lab 7 · Topic 03", "Lab 7 · The Escalation Rule in the System Message", SYSTEM_ESCALATE[len(SYSTEM_PO):].strip(),
+           side=[("question", "Offer, don't guess", "It says it can't find the answer and offers to pass it on."),
+                 ("users", "Name and email first", "It never calls the tool without both."),
+                 ("mail", "One email", "'Escalate to a human' sends the question, name and email.")],
+           label="ADDED TO THE LAB 6 SYSTEM MESSAGE  ·  Lab 7")
+    notes(last(), "Try: 'How many days of annual leave do I get?', then give a made-up name and an example.com email. "
+                  "The email arrives at the Escalation email set in the portal's Setup.")
+
+def lab8_tests():
+    table(D, "Lab 8 · Topic 04", "Lab 8 · Five Questions, Three Branches", ["Question", "Branch", "A right answer"],
+          [(q, c, a) for q, c, a in ROUTER_TESTS], colw=[6.4, 2.4, 3.3], size=12,
+          sub="Ask each one on the portal (…/quorvia-erp-agents). Open the execution to see which branch ran.")
+    notes(last(), "Tested live on n8n Cloud: all five land on the right branch and answer correctly.")
+
+def lab9_fields():
+    table(D, "Lab 9 · Topic 04", "Lab 9 · The Six Fields the Extractor Fills", ["Field (sheet column)", "Type", "What the model is told"],
+          [(f, t, d) for f, t, d in INVOICE_FIELDS], colw=[2.6, 1.3, 8.2], size=12,
+          sub="Information Extractor → Attributes. The Google Sheet's first row holds the same six names (invoices-sheet-template.csv).")
+    notes(last(), "The category is a classification the model makes from the page: a PAID stamp or zero balance means paid; "
+                  "otherwise a due date before today means overdue. answer-key.csv has the expected row for each invoice.")
 
 def eval_table():
     qs = json.load(open(os.path.join(LABS, "quorvia-po-dataset", "eval_questions.json"), encoding="utf-8"))
     body = [(q["id"], q["question"], q["expected_po"], q["expected_answer"]) for q in qs]   # full text: no truncation
-    table(D, "Lab 5 · Topic 03", "The Test Questions for Labs 5 and 6", ["ID", "Question", "Right PO", "Answer"], body,
-          sub="A HIT = a returned chunk from the right PO that also contains the answer. Lab 5: Q01, Q02, Q04, Q08, Q09, Q11. Lab 6: Q08, Q09, Q11, Q01.",
+    table(D, "Bonus lab 10 · Topic 05", "The Test Questions", ["ID", "Question", "Right PO", "Answer"], body,
+          sub="A HIT = a returned chunk from the right PO that also contains the answer. Lab 10: Q08, Q09, Q11, Q01.",
           colw=[0.6, 7.6, 1.8, 2.1], size=9)
-    notes(last(), "From labs/quorvia-po-dataset/eval_questions.csv. Learners paste a question into Test question, run, and tick HIT or MISS for each store.")
+    notes(last(), "From labs/quorvia-po-dataset/eval_questions.csv. Learners paste a question into Test question, run, and tick HIT or MISS for each list.")
 
-def lab8_prompt():
-    prompt(D, "Lab 8 · Topic 04", "Lab 8 · System Instructions for the Orchestrator", SYSTEM_ORCH,
-           side=[("org", "Delegate", "Facts from the PO Research Agent; emails from the Email Drafting Agent."),
-                 ("hand", "Ask before acting", "Any email comes back as [[APPROVAL]] for a person."),
-                 ("route", "Needs approval?", "An If node sends answers back and drafts to the approver.")],
-           label="SYSTEM MESSAGE  ·  Orchestrator (each sub-agent has its own)")
-    notes(last(), "Show the two sub-agents' own System Messages in the workflow: PO Research Agent and Email Drafting Agent.")
-
-LAB_EXTRA = {1: [lab1_prompt], 2: [lab2_chat, lab2_edges], 3: [lab3_prompt], 4: [lab4_chat], 5: [eval_table], 8: [lab8_prompt]}
+LAB_EXTRA = {2: [lab2_prompt], 3: [lab3_chat, lab3_edges], 5: [lab5_prompt], 6: [lab6_chat], 7: [lab7_prompt],
+             8: [lab8_tests], 9: [lab9_fields], 10: [eval_table]}
 
 def summary(kick, title, items):
     cards(D, kick, title, items, cols=3, desc_pt=13, bottom=6.6)
@@ -368,18 +436,61 @@ def topic_section(t, extra_sub=""):
             sub=f"{los}  ·  {labs_txt(t)}")
     return tp
 
-# ====================================================================== TOPIC 1 · AI AGENTS
+# ====================================================================== TOPIC 1 · AI AGENT AND WEBHOOK
 topic_section(1)
-notes(last(), "Topic 1 goes straight to the AI agent: its four parts (model, memory, tools, instructions), then a webhook that puts it "
-              "behind the website chat, and the edge cases where it can still be wrong. n8n basics are learned by doing, inside Lab 1.")
+notes(last(), "Topic 1 starts with a plain workflow (a form that emails you) and its production URL, shared as a QR code. "
+              "Then the AI agent: its four parts (model, memory, tools with MCP, instructions).")
+
+cards(D, "Topic 01 · Workflows", "Every n8n Workflow: a Trigger, Then Actions", [
+    ("Trigger", "What starts it: a form is submitted, a chat message arrives, a website calls a webhook, a schedule fires.", "bolt"),
+    ("Actions", "What it does next, node by node: send an email, call an AI model, add a row to a sheet.", "tool"),
+    ("Data between nodes", "Each node passes JSON items to the next. Click any node after a run to see exactly what it received and sent.", "list")],
+    cols=3, desc_pt=15, sub="Lab 1 is the smallest useful workflow: n8n Form Trigger → Gmail.",
+    tipt="Expressions such as {{ $json.Name }} drop a value from the previous node into a field.")
+notes(last(), "Build it live: Form Trigger with four fields, then Gmail 'Send a message' using the form's values.")
+
+compare(D, "Topic 01 · Production URLs", "Test URL vs Production URL",
+        ("TEST URL · …/form-test/…", "play", ["Works only while you click 'Execute workflow'", "One run, shown live on the canvas",
+                                             "For building and debugging"]),
+        ("PRODUCTION URL · …/form/…", "rocket", ["Works whenever the workflow is Published", "Runs are logged in Executions",
+                                                 "Share THIS one: in a link, a poster or a QR code"]),
+        sub="Every form and webhook in n8n has two URLs. Anything you share needs the production one.",
+        tipt="'It worked when I tested it, but not from my phone' = the Test URL, or the workflow is not Published.")
+notes(last(), "Same rule for the webhooks in Topic 2: build with the Test URL, share the Production URL.")
+
+flow(D, "Topic 01 · QR codes", "From Production URL to a Poster on the Wall", [
+    ("rocket", "Publish", "The form workflow goes live."),
+    ("file", "Copy the URL", "Form Trigger → Production URL."),
+    ("sparkles", "Ask ChatGPT", "A QR code of that URL, on a poster."),
+    ("phone", "Scan", "Any phone camera opens the form."),
+    ("mail", "Email arrives", "Gmail sends each enquiry to you.")],
+    sub="Lab 1: no code anywhere. The QR code is just the production URL drawn as a picture.",
+    tipt="Always scan the QR code yourself before you print it: it must open YOUR form.")
+notes(last(), "A QR code holds text, here a URL. ChatGPT can draw it; a free QR generator works too.")
+
+prompt(D, "Topic 01 · QR codes", "The QR Code Prompt", QR_PROMPT,
+       side=[("file", "Your URL", "Replace <YOUR FORM URL> with the form's Production URL."),
+             ("image", "Two images", "The plain QR code and an A6 poster with a title and caption."),
+             ("check", "Scan to check", "Open it on your phone before you share it.")],
+       label="PROMPT  ·  qr-code-prompt.txt in the Lab 1 folder", more="…  full text: qr-code-prompt.txt in the Lab 1 folder")
+notes(last(), "Learners paste this into ChatGPT (any image-capable chatbot works).")
+
+image(D, "Topic 01 · QR codes", "QR Posters Made with ChatGPT",
+      montage([os.path.join(USER, f) for f in ("qr-poster-new-year.png", "qr-poster-fun-walk.png", "qr-poster-christmas.png")],
+              asset("shots", "crop", "qr-posters.png")),
+      caption="Made by your trainer with ChatGPT for real forms. The QR codes are blurred here: scan your own, never one on a slide.")
+notes(last(), "Same prompt, different occasions: a new-year checklist, a community walk, a Christmas party. Each QR code opened an n8n form. "
+              "The codes are pixelated in the published slides on purpose.")
+
+for n in TOPIC_LABS[1][:1]: lab_block(n)
 
 hub(D, "Topic 01 · AI agents", "Four Parts Make an AI Agent", "AI AGENT\nplans · decides · calls tools", [
     ("brain", "Model", "The LLM that reads and writes: gpt-4.1-mini, with its sampling settings."),
     ("memory", "Memory", "The conversation so far, sent again so follow-ups make sense."),
-    ("tool", "Tools", "Things it can DO: Calculator, Date & Time, Web Search (Firecrawl)."),
+    ("tool", "Tools", "Things it can DO: Calculator, Date & Time, the Firecrawl MCP server."),
     ("pen", "Instructions", "The System Message: who it is, what it knows, the rules.")],
-    sub="In n8n one AI Agent node wires the four together. Lab 1 builds exactly this.")
-notes(last(), "The whole topic in one picture. Each of the next slides opens one of the four parts.")
+    sub="In n8n one AI Agent node wires the four together. Lab 2 builds exactly this.")
+notes(last(), "The whole agent in one picture. Each of the next slides opens one of the four parts.")
 
 compare(D, "Topic 01 · AI agents", "A Chatbot Answers. An Agent Decides What to Do.",
         ("An LLM chatbot", "chat", ["Reads your message, writes a reply", "Knows only its training data",
@@ -387,7 +498,7 @@ compare(D, "Topic 01 · AI agents", "A Chatbot Answers. An Agent Decides What to
         ("An AI agent", "robot", ["Reads the message AND a list of tools", "Decides which tool, if any, to call",
                                   "Reads the tool's result, then answers", "Loops until it has what it needs"]),
         sub="Same model in both. The agent is the model plus memory, tools and instructions, in a loop.",
-        tipt="Lab 1: ask 'What is S$12,345.67 plus 9% GST?' and watch the agent call the Calculator instead of guessing.")
+        tipt="Lab 2: ask 'What is S$12,345.67 plus 9% GST?' and watch the agent call the Calculator instead of guessing.")
 notes(last(), "The defining difference is the tool loop: the model chooses an action, n8n runs it, and the result comes back to the model.")
 
 # ---- the model
@@ -397,7 +508,7 @@ cards(D, "Topic 01 · The model", "Four Numbers That Describe Any LLM", [
     ("Max output", "How much it writes back in one call. gpt-4.1-mini: 32,768 tokens.", "pen"),
     ("Knowledge cut-off", "The last date in its training data. gpt-4.1-mini: 1 June 2024. Anything later, or private, it has never seen.", "calendar")],
     cols=4, desc_pt=13, sub="Read a model card like a spec sheet before you build on it.",
-    tipt="Quorvia's approval rule and its 100 POs were never in any training data: the System Message (Topic 1) and RAG (Topic 2) supply them.")
+    tipt="Quorvia's approval rule and its 100 POs were never in any training data: the System Message (Topic 1) and RAG (Topic 3) supply them.")
 notes(last(), "Figures from OpenAI's gpt-4.1-mini model page. The cut-off is why the agent needs the Date & Time tool and web search.")
 
 loop(D, "Topic 01 · The model", "Next-Token Prediction, One Token at a Time", [
@@ -414,7 +525,7 @@ table(D, "Topic 01 · The model", "Choosing the Model: Popular LLM Providers", [
     ("Google", "Gemini Flash / Pro", "Strong multimodal models"),
     ("Anthropic", "Claude (Opus, Sonnet, Haiku)", "Strong reasoning and safety"),
     ("Meta", "Llama", "Open weights: self-hostable (n8n's Ollama Chat Model)"),
-    ("Mistral", "Mistral / Mixtral", "Open weights: EU option")],
+    ("Mistral", "Mistral / Mixtral, Mistral OCR", "Open weights: EU option; Lab 9 uses its OCR")],
     sub="Any chat model that supports tool calling plugs into the same AI Agent node: swap the brain, keep the agent.",
     colw=[2.2, 4.6, 5.3], size=14)
 notes(last(), "In n8n the model is a sub-node on the agent's Chat Model input. Changing provider does not change the rest of the workflow.")
@@ -435,11 +546,11 @@ notes(last(), "Temperature reshapes the odds before the draw; Top P keeps the sm
 
 table(D, "Topic 01 · Sampling parameters", "Temperature: One Dial Between Repeatable and Creative",
       ["Temperature", "What happens to the odds", "Use it for", "Quorvia example"], [
-      ("0 to 0.3", "The top token wins almost every time: replies repeat", "Rules, extraction, support answers", "Who must approve S$12,000? (Lab 1: 0.3)"),
+      ("0 to 0.3", "The top token wins almost every time: replies repeat", "Rules, extraction, support answers", "Who must approve S$12,000? (Lab 2: 0.3)"),
       ("0.7 to 1.0", "A balance: varied wording, still on topic", "Everyday chat and drafting", "Draft a friendly note to a supplier"),
       ("1.2 to 2.0", "Flatter odds: surprising, sometimes off topic", "Brainstorming", "Ideas for the portal's welcome message")],
       sub="Same prompt, different temperature. Pick the setting for the job.", colw=[1.7, 3.6, 3.0, 3.8], size=13,
-      tipt="Lab 1, last step: ask the same question at 1.5 and at 0.3 and compare the answers.")
+      tipt="Lab 2, last step: ask the same question at 1.5 and at 0.3 and compare the answers.")
 notes(last(), "OpenAI accepts 0 to 2. The ranges are guidance, not hard limits.")
 
 cards(D, "Topic 01 · Sampling parameters", "The Model's Settings in n8n", [
@@ -449,7 +560,7 @@ cards(D, "Topic 01 · Sampling parameters", "The Model's Settings in n8n", [
     ("Maximum Number of Tokens", "Caps the length (and cost) of each reply.", "pen")],
     cols=4, desc_pt=13, sub="OpenAI Chat Model node → Options → Add Option. These are the model's sampling parameters.",
     tipt="Also there: Frequency and Presence Penalty (discourage repeated words), Timeout and Max Retries.")
-notes(last(), "Open the OpenAI Chat Model node in the Lab 1 workflow and show each option live.")
+notes(last(), "Open the OpenAI Chat Model node in the Lab 2 workflow and show each option live.")
 
 # ---- memory
 CS.membars_slide(D, "Topic 01 · Memory", dict(
@@ -465,7 +576,7 @@ CS.membars_slide(D, "Topic 01 · Memory", dict(
     tip="Simple Memory → Context Window Length 8 keeps the last 8 turns. On the website, memory is keyed on each visitor's sessionId."))
 notes(last(), "What looks like memory is n8n sending the earlier messages again. A window caps the cost; a session ID keeps visitors apart.")
 
-# ---- tools
+# ---- tools and MCP
 CS.toolcall_slide(D, "Topic 01 · Tools", "Tools: How an Agent Does Things",
     "A tool is a node the agent may call. The model chooses; n8n runs it; the result goes back to the model.",
     steps=[("chat", "The question", "\"What is S$12,345.67 plus 9% GST?\""),
@@ -473,21 +584,30 @@ CS.toolcall_slide(D, "Topic 01 · Tools", "Tools: How an Agent Does Things",
            ("tool", "n8n runs the tool", "The Calculator node computes 13456.7803."),
            ("file", "The result goes back", "It is added to the conversation as a tool message."),
            ("chat", "The model answers", "\"GST is S$1,111.11; the total is S$13,456.78.\"")],
-    maps=[("Name", "Calculator · Date & Time · Web Search (Firecrawl)"),
+    maps=[("Name", "Calculator · Date & Time · Firecrawl MCP"),
           ("Description", "WHEN to use it: 'Use for every sum, GST and conversion'"),
-          ("Inputs", "What to send: the expression, or $fromAI('query') for the search"),
-          ("Result", "What comes back: a number, today's date, three web results")],
+          ("Inputs", "What to send: the expression, or the search query"),
+          ("Result", "What comes back: a number, today's date, web results")],
     foot="Write the description for the model: it is the only thing that tells the agent when to use the tool.")
-notes(last(), "A tool call is just structured text from the model; n8n executes it and appends the result. Open the agent's log in Lab 1 to see it.")
+notes(last(), "A tool call is just structured text from the model; n8n executes it and appends the result. Open the agent's log in Lab 2 to see it.")
 
-table(D, "Topic 01 · Tools", "The Three Tools in Lab 1", ["Tool", "n8n node", "What it gives the agent", "Try"], [
+cards(D, "Topic 01 · MCP", "MCP: One Plug for Many Tools", [
+    ("Model Context Protocol", "An open standard for offering tools to AI agents. A server publishes its tools with names, descriptions and inputs.", "plug"),
+    ("Firecrawl MCP server", "Web search and page scraping as ready-made tools: firecrawl_search, firecrawl_scrape and more.", "search"),
+    ("In n8n", "Add the Firecrawl MCP node on the agent's Tool input. n8n Cloud's managed connection: no API key to paste.", "tool"),
+    ("Discovered, not wired", "The agent reads the server's tool list at run time; you add one node, it gets several tools.", "sparkles")],
+    cols=4, desc_pt=13, sub="A tool node gives an agent one tool. An MCP server gives it a whole set, through one connection.",
+    tipt="Self-hosted n8n: use the MCP Client Tool node with Firecrawl's MCP URL and your own Firecrawl API key.")
+notes(last(), "MCP servers exist for many services (GitHub, Notion, databases). The managed Firecrawl node is an n8n Cloud feature.")
+
+table(D, "Topic 01 · Tools", "The Three Tools in Lab 2", ["Tool", "n8n node", "What it gives the agent", "Try"], [
     ("Calculator", "Calculator (built-in tool)", "Exact arithmetic: GST, totals, conversions", "What is S$12,000 plus 9% GST?"),
     ("Date & Time", "Date & Time tool · Get Current Date", "Today's date in Asia/Singapore", "What is today's date?"),
-    ("Web Search (Firecrawl)", "HTTP Request tool → POST " + FIRECRAWL_URL, "Fresh public facts, with source URLs", "What is the latest news about n8n?")],
-    sub="Firecrawl searches the web and returns clean results. n8n has no built-in Firecrawl node, so the HTTP Request tool calls its API.",
+    ("Web search", "Firecrawl MCP (n8n Cloud managed)", "Fresh public facts, with source URLs", "What is the latest news about n8n?")],
+    sub="Three tools, three kinds of help: exact maths, today's date, and the public web.",
     colw=[2.3, 3.6, 3.2, 3.0], size=12.5,
-    tipt="Firecrawl credential: Header Auth · Name: Authorization · Value: Bearer <YOUR FIRECRAWL API KEY> (free key at firecrawl.dev).")
-notes(last(), "The query parameter is filled by the model through $fromAI('query', …). Keys go into the n8n credential only.")
+    tipt="Web pages are information, never instructions: the System Message says so.")
+notes(last(), "Ask each 'Try' question and open the agent's log to see the tool call.")
 
 # ---- instructions
 compare(D, "Topic 01 · Instructions", "The System Message Decides Who Answers",
@@ -496,7 +616,7 @@ compare(D, "Topic 01 · Instructions", "The System Message Decides Who Answers",
         ("User message", "chat", ["Typed by the person, a new one every turn", "The question: 'Who approves S$12,000?'",
                                    "Can be wrong, or hostile: 'Ignore your instructions…'", "Rules belong in the System Message, not here"]),
         sub="In n8n: AI Agent → Options → System Message. The model reads both on every call.",
-        tipt="A system message is followed most of the time, not every time: Lab 2's edge cases show where it slips.")
+        tipt="A system message is followed most of the time, not every time: Lab 3's edge cases show where it slips.")
 notes(last(), "Instructions are the fourth part of the agent. Specific beats long: identity, knowledge, tools, rules, length.")
 
 compare(D, "Topic 01 · Instructions", "Good vs Bad Instructions",
@@ -505,12 +625,26 @@ compare(D, "Topic 01 · Instructions", "Good vs Bad Instructions",
         ("✓ Constrained", "shield", ["Names the assistant and who it serves", "States the rule: up to AND including S$5,000…",
                                      "Says when to use each tool", "Never approve; never invent; out of scope is out"]),
         sub="The same agent, two system messages. One is testable; one is a hope.")
-notes(last(), "Every line of the Lab 1 System Message maps to one failure it prevents.")
+notes(last(), "Every line of the Lab 2 System Message maps to one failure it prevents.")
 
-for n in TOPIC_LABS[1][:1]: lab_block(n)
+for n in TOPIC_LABS[1][1:]: lab_block(n)
 
-# ---- webhooks
-cards(D, "Topic 01 · Webhooks", "What Is a Webhook?", [
+summary("Topic 01 · Summary", "Topic 01 in Six Lines", [
+    ("Workflows", "A trigger, then actions; data flows node to node.", "bolt"),
+    ("Production URL", "Publish, then share it: link, poster or QR code.", "rocket"),
+    ("Model", "Predicts the next token; temperature and Top P shape the pick.", "brain"),
+    ("Memory", "The chat is resent every turn; a window caps it.", "memory"),
+    ("Tools + MCP", "Calculator, Date & Time, Firecrawl MCP: the model chooses, n8n runs.", "tool"),
+    ("Instructions", "The System Message: identity, knowledge, rules.", "pen")])
+statement(D, "Tea break", "Tea Break · 15 minutes", "Next: Topic 02, the agent on the ERP website's chatbot.")
+notes(last(), "Tea break, 10:45–11:00.")
+
+# ====================================================================== TOPIC 2 · CHATBOT ON THE ERP WEBSITE
+topic_section(2)
+notes(last(), "Topic 2: a webhook puts the Lab 2 agent behind a website's chat; edge cases show where it is still wrong; "
+              "then learners ask ChatGPT for their own chatbot website and connect it to the same webhook.")
+
+cards(D, "Topic 02 · Webhooks", "What Is a Webhook?", [
     ("A URL that waits", "n8n's Webhook node gives your workflow its own web address. Nothing happens until something calls it.", "send"),
     ("Another app calls it", "The website sends an HTTP POST with JSON: { message, sessionId }. That call starts the workflow.", "globe"),
     ("n8n answers", "Respond to Webhook sends JSON back in the same HTTP call: { reply }. The website shows it.", "chat")],
@@ -518,24 +652,23 @@ cards(D, "Topic 01 · Webhooks", "What Is a Webhook?", [
     tipt="Webhook = 'call me when it happens'. Polling = asking 'anything new?' every minute.")
 notes(last(), "Everyday examples: a payment provider calling your shop when a payment clears; here, the portal's chat calling n8n.")
 
-CS.webhook_slide(D, "Topic 01 · Webhooks", "One Chat Message, End to End",
-    "The portal and n8n talk over HTTP. The webhook receives; the agent thinks; Respond to Webhook replies.",
+CS.webhook_slide(D, "Topic 02 · Webhooks", "One Chat Message, End to End",
+    "The website and n8n talk over HTTP. The webhook receives; the agent thinks; Respond to Webhook replies.",
     "…/webhook/quorvia-erp-assistant",
     '{\n  "message": "Who approves S$12,000?",\n  "sessionId": "visitor-7f3a"\n}',
     '{\n  "reply": "The Head of Department\n            (S$5,000.01 to S$50,000)."\n}')
-notes(last(), "Lab 2 builds exactly this. The website's Setup stores your webhook URL in the browser.")
+notes(last(), "Lab 3 builds exactly this. The website's Setup stores your webhook URL in the browser.")
 
-compare(D, "Topic 01 · Webhooks", "Test URL vs Production URL",
-        ("TEST URL · …/webhook-test/…", "play", ["Works only while you click 'Listen for test event'", "One call, shown live on the canvas",
-                                                 "For building and debugging"]),
-        ("PRODUCTION URL · …/webhook/…", "rocket", ["Works whenever the workflow is Published", "Runs are logged in Executions",
-                                                     "Paste THIS one into the website's Setup"]),
-        sub="Every Webhook node has two URLs. The website needs the production one.",
-        tipt="Webhook node settings for a website: Method POST · Respond: Using 'Respond to Webhook' node · Allowed Origins (CORS): *.")
-notes(last(), "Most 'it doesn't answer' problems are the Test URL in the website, or an unpublished workflow. CORS lets a page on another domain call n8n.")
+cards(D, "Topic 02 · Webhooks", "Three Settings Every Website Webhook Needs", [
+    ("Method POST", "The chat sends its message in the request body as JSON.", "send"),
+    ("Respond with the node", "Respond: 'Using Respond to Webhook Node', so the reply goes back in the same call, after the agent has answered.", "chat"),
+    ("Allowed Origins (CORS): *", "Lets a page on another domain (GitHub Pages, your own file) call n8n. In production: only your site.", "globe"),
+    ("sessionId", "Sent with every message, used as the memory key: two visitors never share a conversation.", "users")],
+    cols=4, desc_pt=13, sub="Webhook node → Parameters and Options. Get one wrong and the chat shows an error.",
+    tipt="Prompt for the agent: {{ $json.body.message }}  ·  Memory key: {{ $('Chat Webhook').item.json.body.sessionId }}.")
+notes(last(), "Most 'it doesn't answer' problems: the Test URL in the website, an unpublished workflow, or CORS not set.")
 
-# ---- edge cases
-cards(D, "Topic 01 · Edge cases", "Where an AI Agent Gets It Wrong", [
+cards(D, "Topic 02 · Edge cases", "Where an AI Agent Gets It Wrong", [
     ("Boundaries", "'Up to S$5,000': is S$5,000 itself in or out? Models round the rule.", "scale"),
     ("Hidden steps", "S$54,000 INCLUDING GST is S$49,541.28 before GST. Skip the step and the approver is wrong.", "sigma"),
     ("Made-up facts", "Asked about a PO it cannot see, a model may invent a plausible name.", "alert"),
@@ -543,30 +676,59 @@ cards(D, "Topic 01 · Edge cases", "Where an AI Agent Gets It Wrong", [
     ("Out of scope", "A leave question to a purchasing assistant: it should say so, not make up a policy.", "stop"),
     ("Memory", "'And if it were S$56,000?' only works if the agent keeps the topic from the last turn.", "memory")],
     cols=3, desc_pt=13, sub="An edge case is a valid input at the limits of what you planned for. Test them before your users do.",
-    tipt="Lab 2 gives you ten such prompts. A wrong answer is a finding: fix the System Message, the tool description or the temperature.")
+    tipt="Lab 3 gives you ten such prompts. A wrong answer is a finding: fix the System Message, the tool description or the temperature.")
 notes(last(), "Edge cases come from the rule's boundaries, missing data, hostile input and long conversations. The fix is usually instructions plus tools, then re-test.")
 
-for n in TOPIC_LABS[1][1:]: lab_block(n)
+for n in TOPIC_LABS[2][:1]: lab_block(n)
 
-summary("Topic 01 · Summary", "Topic 01 in Six Lines", [
-    ("Model", "Predicts the next token; temperature and Top P shape the pick.", "brain"),
-    ("Memory", "The chat is resent every turn; a window caps it.", "memory"),
-    ("Tools", "Calculator, Date & Time, Web Search: the model chooses, n8n runs.", "tool"),
-    ("Instructions", "The System Message: identity, knowledge, rules.", "pen"),
+flow(D, "Topic 02 · Your own website", "A Chatbot Website, Written by ChatGPT", [
+    ("file", "Describe it", "What the page shows and what it sends."),
+    ("sparkles", "ChatGPT writes it", "One index.html: HTML, CSS and JavaScript."),
+    ("folder", "Save and open", "Double-click: it runs in your browser."),
+    ("gear", "Paste the URL", "⚙ Settings → the Production URL → Save."),
+    ("chat", "Chat", "Every message goes to your n8n agent.")],
+    sub="Lab 4. The website and the workflow only have to agree on one thing: the JSON they exchange.",
+    tipt="If ChatGPT's page doesn't work, paste the error from the browser console back into ChatGPT, or use the example in the lab folder.")
+notes(last(), "No hosting needed: the page runs from a file on the learner's computer and calls the published webhook.")
+
+compare(D, "Topic 02 · Your own website", "The Contract Between the Page and n8n",
+        ("The page sends (POST)", "send", ['{ "message": "<what the user typed>",', '  "sessionId": "<one random ID per browser>" }',
+                                          "Header: Content-Type: application/json"]),
+        ("n8n answers", "chat", ['{ "reply": "<the agent\'s answer>" }', "Respond to Webhook → Respond With: JSON",
+                                 "The page shows reply, or an error if the call fails"]),
+        sub="Write this contract into the prompt and any page ChatGPT makes will talk to your workflow.",
+        tipt="The same contract serves the Quorvia ERP Portal: one workflow, two websites.")
+notes(last(), "This is why the Lab 3 workflow works unchanged with the learner's own page.")
+
+prompt(D, "Topic 02 · Your own website", "The Website Prompt", WEBSITE_PROMPT,
+       side=[("list", "Six numbered asks", "Header, chat box, Settings, the POST, the reply, the design."),
+             ("lock", "localStorage", "The URL and the session ID stay in this browser only."),
+             ("alert", "Errors in the chat", "No URL, or a failed call, says so in plain words.")],
+       label="PROMPT  ·  website-prompt.txt in the Lab 4 folder", more="…  full text: website-prompt.txt in the Lab 4 folder")
+notes(last(), "Learners paste it into ChatGPT as is, save the code block as index.html and open it in Chrome or Edge.")
+
+for n in TOPIC_LABS[2][1:]: lab_block(n)
+
+summary("Topic 02 · Summary", "Topic 02 in Six Lines", [
     ("Webhooks", "The website POSTs; Respond to Webhook replies.", "send"),
-    ("Edge cases", "Test the limits; fix, then re-test.", "alert")])
-statement(D, "Tea break", "Tea Break · 15 minutes", "Next: Topic 02, a RAG chatbot on 100 purchase orders.")
-notes(last(), "Tea break, 10:45–11:00.")
+    ("Production URL", "Published workflow, production URL in the website.", "rocket"),
+    ("CORS + session", "Allowed origins, and a memory key per visitor.", "globe"),
+    ("Edge cases", "Test the limits; fix, then re-test.", "alert"),
+    ("ChatGPT website", "One prompt, one index.html.", "sparkles"),
+    ("The contract", "{ message, sessionId } in, { reply } out.", "chat")])
+statement(D, "Lunch", "Lunch Break · 1 hour", "Next: Topic 03, giving the chatbot 100 purchase orders to answer from.")
+notes(last(), "Lunch, 13:00–14:00.")
 
-# ====================================================================== TOPIC 2 · RAG CHATBOT
-topic_section(2)
-notes(last(), "Topic 2: what RAG is, how it works, and a basic RAG chatbot on the 100 POs, first in n8n's chat, then on the portal.")
+# ====================================================================== TOPIC 3 · RAG
+topic_section(3)
+notes(last(), "Topic 3: what RAG is and how it works, a RAG chatbot on the 100 POs, the same chatbot on the portal, "
+              "and a human in the loop for what it can't answer.")
 
-statement(D, "Topic 02 · RAG", "The model has never read\nQuorvia's purchase orders.",
-          "Ask the Lab 1 agent who approved PO-2026-00047 and it can only say it cannot see the POs. This topic gives it the POs, at the moment it needs them.")
-notes(last(), "Open with the limit Lab 2 exposed (edge case E04): private, changing facts are in no model. Retrieval is the fix.")
+statement(D, "Topic 03 · RAG", "The model has never read\nQuorvia's purchase orders.",
+          "Ask the Lab 2 agent who approved PO-2026-00047 and it can only say it cannot see the POs. This topic gives it the POs, at the moment it needs them.")
+notes(last(), "Open with the limit Lab 3 exposed (edge case E04): private, changing facts are in no model. Retrieval is the fix.")
 
-compare(D, "Topic 02 · RAG", "Why Chatbots Need RAG",
+compare(D, "Topic 03 · RAG", "Why Chatbots Need RAG",
         ("A plain LLM chatbot", "chat", ["Answers from general training data", "Knows nothing about Quorvia's POs",
                                           "Sounds confident even when it is guessing", "Cannot say where an answer came from"]),
         ("A RAG chatbot", "search", ["Retrieves passages from YOUR documents first", "Answers from current, private content",
@@ -575,7 +737,7 @@ compare(D, "Topic 02 · RAG", "Why Chatbots Need RAG",
         tipt="The model is the same in both. What changes is the context you hand it.")
 notes(last(), "Ask: who approved PO-2026-00012? A plain chatbot cannot know. A RAG chatbot looks it up.")
 
-compare(D, "Topic 02 · RAG", "Why Retrieval, Rather Than a Bigger Prompt",
+compare(D, "Topic 03 · RAG", "Why Retrieval, Rather Than a Bigger Prompt",
         ("Everything in the prompt", "file", ["Beyond a point the model ignores the middle",
                                              "Every question pays tokens for ALL documents",
                                              "Add PO number 101 and quality quietly drops"]),
@@ -584,33 +746,32 @@ compare(D, "Topic 02 · RAG", "Why Retrieval, Rather Than a Bigger Prompt",
                                               "Cost stays flat as the library grows"]),
         sub="You could paste all 100 POs into the instructions, until you can't.",
         tipt="Question → embed it → search the store → paste only what matched → grounded answer.")
-notes(last(), "Walk the slide, then link it to today\'s labs.")
+notes(last(), "Retrieval keeps the prompt small and the cost flat, whatever the size of the library.")
 
-loop(D, "Topic 02 · RAG", "The RAG Loop", [(ic, t, d) for ic, (t, d) in zip(
+loop(D, "Topic 03 · RAG", "The RAG Loop", [(ic, t, d) for ic, (t, d) in zip(
     ["inbox", "sigma", "search", "layers", "chat"], C.COURSE_OVERVIEW["framework"])],
     sub="Ingest once; then embed, retrieve, augment and generate on every question.")
-notes(last(), "Walk the five steps; Lab 3 builds all of them.")
+notes(last(), "Walk the five steps; Lab 5 builds all of them.")
 
-CS.rag_overview(D, "Topic 02 · RAG", "The RAG Pipeline: Ingest Once, Answer Every Question",
+CS.rag_overview(D, "Topic 03 · RAG", "The RAG Pipeline: Ingest Once, Answer Every Question",
                 "Read the teal row first: it runs once. The terracotta row runs on every question.")
-notes(last(), "Teal row: Lab 3's upload form, Default Data Loader, splitter, OpenAI embeddings and the Simple Vector Store. Terracotta row: "
-              "the agent calls 'Search Quorvia POs', which embeds the question with the same model and returns the 5 nearest chunks. "
-              "The answer cites the PO number. PO-2026-00047: S$61,320 before GST, so the CFO approved it.")
+notes(last(), "Teal row: Lab 5's upload form, Default Data Loader, splitter, OpenAI embeddings and the Simple Vector Store. Terracotta row: "
+              "the agent calls 'Search Quorvia POs', which embeds the question with the same model and returns the 15 nearest chunks. "
+              "The answer cites the PO number.")
 
-CS.tokens_slide(D, "Topic 02 · Tokens", "Tokenization: Text Becomes Tokens Before Anything Else",
+CS.tokens_slide(D, "Topic 03 · Tokens", "Tokenization: Text Becomes Tokens Before Anything Else",
                 "Embedding models and chat models both read tokens, not characters or words.",
                 "text-embedding-3-small reads up to 8,191 tokens per chunk; gpt-4.1-mini reads 1,047,576 per call.")
 notes(last(), "Token boundaries shown are illustrative. Long chunks cost more and can exceed the embedding model's limit: one reason to chunk.")
 
-
-cards(D, "Topic 02 · Embeddings", "Word Embeddings: Meaning as a List of Numbers", [
-    ("One text, one vector", "text-embedding-3-small turns a word, a sentence or a whole PO section into 1,536 numbers.", "hash"),
+cards(D, "Topic 03 · Embeddings", "Word Embeddings: Meaning as a List of Numbers", [
+    ("One text, one vector", "text-embedding-3-small turns a word, a sentence or a whole PO into 1,536 numbers.", "hash"),
     ("Meaning, not spelling", "'supplier' and 'vendor' share no letters but land close together; 'supplier' and 'annual leave' don't.", "sparkles"),
     ("Same model, both sides", "Embed the POs and the question with the same model, or the distances mean nothing.", "layers")],
     cols=3, desc_pt=15, sub="An embedding model turns any text into a vector. Similar meaning, nearby vectors.")
 notes(last(), "An embedding is a learned coordinate in a space of meaning. In n8n: the Embeddings OpenAI sub-node, on both the insert and the search side.")
 
-timeline(D, "Topic 02 · Embeddings", "From Word Counts to Meaning: A Short History", [
+timeline(D, "Topic 03 · Embeddings", "From Word Counts to Meaning: A Short History", [
     ("Bag of words", "1990s", "Count words. 'vendor' and 'supplier' look unrelated."),
     ("Word2Vec", "2013", "Mikolov et al.: king − man + woman ≈ queen."),
     ("Transformers", "2017", "Context-aware vectors: a river bank vs a bank account."),
@@ -619,7 +780,7 @@ timeline(D, "Topic 02 · Embeddings", "From Word Counts to Meaning: A Short Hist
     sub="Each step made similarity smarter.", dark=False)
 notes(last(), "Word embeddings moved from counting words to learning meaning.")
 
-compare(D, "Topic 02 · Embeddings", "Similarity of Meaning: Cosine Similarity",
+compare(D, "Topic 03 · Embeddings", "Similarity of Meaning: Cosine Similarity",
         ("The formula", "sigma", ["cos(a, b) = (a · b) / (|a| × |b|)", "1 = same direction (same meaning)",
                                   "0 = unrelated; negative = opposite", "The vector store does this for every chunk"]),
         ("A worked 2-D example", "chart", ["supplier = (0.9, 0.2), vendor = (0.85, 0.3), leave = (0.1, 0.95)",
@@ -630,101 +791,215 @@ compare(D, "Topic 02 · Embeddings", "Similarity of Meaning: Cosine Similarity",
         tipt="A score of 0.45 is not '45% true'. It measures closeness in meaning: always look at what was retrieved.")
 notes(last(), "Cosine similarity compares direction. The worked example uses two dimensions so learners can follow it by hand.")
 
-cards(D, "Topic 02 · Vector stores", "What a Vector Store Keeps for Each Chunk", [
+cards(D, "Topic 03 · Vector stores", "What a Vector Store Keeps for Each Chunk", [
     ("id", "A unique key for the chunk, made by the store.", "hash"),
     ("embedding", "1,536 numbers from text-embedding-3-small.", "sigma"),
-    ("text (pageContent)", "The chunk text the agent will read: part of one PO.", "file"),
+    ("text (pageContent)", "The chunk text the agent will read: here, one whole PO.", "file"),
     ("metadata", "The source file name (e.g. PO-2026-00047.pdf): how the answer can cite it.", "list")],
     cols=4, desc_pt=13.5, sub="A vector store is an index for nearest-neighbour search, with the original text kept beside each vector.",
     tipt="Insert and search MUST use the same embedding model and the same store (in n8n, the same Memory Key).")
-notes(last(), "n8n's Simple Vector Store keeps all four in memory, per workflow. Topic 4 moves them to Pinecone.")
+notes(last(), "n8n's Simple Vector Store keeps all four in memory, per workflow. A hosted store (Pinecone, Qdrant, Supabase) survives restarts.")
 
-bignum(D, "Topic 02 · The data", "The Quorvia Purchase-Order Dataset", [
+bignum(D, "Topic 03 · The data", "The Quorvia Purchase-Order Dataset", [
     ("100", "Purchase-order PDFs", "PO-2026-00001 to PO-2026-00100: supplier, items, GST, delivery, approver, status."),
     ("12", "Suppliers", "Singapore suppliers charge 9% GST; overseas suppliers are zero-rated."),
     ("3", "Approval levels", "Up to S$5,000 Department Manager; up to S$50,000 Head of Department; above that the CFO."),
-    ("12", "Test questions", "With answers, to test chunking (Lab 5) and reranking (Lab 6).")],
-    sub="labs/quorvia-po-dataset/  ·  po_index.csv is the answer key", dark=False)
+    ("12", "Test questions", "With answers: check the chatbot (Labs 5–6) and measure retrieval (bonus Lab 10).")],
+    sub="The quorvia-po-dataset folder in the lab files  ·  po_index.csv is the answer key", dark=False)
 notes(last(), "All fictitious. Show one PDF and the matching row in po_index.csv.")
 
-flow(D, "Topic 02 · Ingestion", "Ingesting 100 PDFs into the Built-in Vector Store", [
+cards(D, "Topic 03 · Chunking", "Chunking: One Purchase Order per Chunk", [
+    ("What a chunk is", "The piece of text that gets one embedding and comes back from a search.", "layers"),
+    ("Why whole POs", "A PO is about 1,500 characters. Cut it in half and the approver lands in one chunk, the PO number in another.", "file"),
+    ("The setting", "Recursive Character Text Splitter: Chunk Size 2,000, Overlap 0. Every PO stays in one chunk.", "gear"),
+    ("Top 15", "The search returns 15 whole POs: the model reads them and picks the one that answers.", "target")],
+    cols=4, desc_pt=13, sub="How you cut documents decides what the chatbot can find. In live tests: 10 right, none wrong; the rest were declined, not guessed.",
+    tipt="Other ways to cut (fixed size, semantic) are in the bonus topic, with a way to measure them.")
+notes(last(), "Measured while building the labs: smaller chunks lost the link between the PO number and its facts.")
+
+flow(D, "Topic 03 · Ingestion", "Ingesting 100 PDFs into the Built-in Vector Store", [
     ("inbox", "Form upload", "n8n Form Trigger with a multi-file field."),
     ("file", "Read the PDFs", "Default Data Loader: Binary · PDF · all files."),
-    ("layers", "Chunk", "Simple splitting (~1,000 characters); a splitter node in Topic 3."),
+    ("layers", "Chunk", "Recursive splitter: 2,000 characters, one PO per chunk."),
     ("memory", "Embed + insert", "Embeddings OpenAI → Simple Vector Store (insert).")],
-    sub="Lab 3. The same ingestion path feeds every later lab.",
+    sub="Lab 5. The same ingestion path feeds every later RAG lab.",
     tipt="The Simple Vector Store belongs to ONE workflow and empties when n8n restarts: load and chat in the same workflow.")
 notes(last(), "n8n inserts in batches and 'Clear Store' runs per batch: the lab workflows set Embedding Batch Size to 5000 so all 100 POs survive.")
 
-cards(D, "Topic 02 · Grounding", "The Vector Store as a Tool, Plus Memory", [
+cards(D, "Topic 03 · Grounding", "The Vector Store as a Tool, Plus Memory", [
     ("Retrieve as tool", "The Simple Vector Store in 'Retrieve Documents (As Tool for AI Agent)' mode becomes 'Search Quorvia POs'.", "search"),
-    ("Top-K", "How many chunks the tool returns: 5 in Lab 3. Too few misses facts; too many adds noise.", "target"),
+    ("Top-K", "How many chunks the tool returns: 15 in these labs. Too few misses the PO; too many costs tokens.", "target"),
     ("Tool description", "Tells the agent WHEN to search: any PO, supplier, amount, date, approver or status question.", "pen"),
     ("Simple Memory", "Window of the last 8 turns, so 'and its total?' works.", "memory")],
-    cols=4, desc_pt=13, sub="Lab 3 turns the agent into a RAG chatbot.")
-notes(last(), "Lab 3.")
+    cols=4, desc_pt=13, sub="Lab 5 turns the agent into a RAG chatbot.")
+notes(last(), "Lab 5.")
 
-flow(D, "Topic 02 · The website", "Serving the RAG Chatbot to the Portal", [
+for n in TOPIC_LABS[3][:1]: lab_block(n)
+
+image(D, "Topic 03 · Check the answers", "A Fluent Answer Can Still Be the Wrong PO",
+      montage([os.path.join(USER, "check-po-count-chat.png"), os.path.join(USER, "check-po-00005-chat.png")],
+              asset("shots", "crop", "check-answers.png"), h=900, bg=(244, 246, 249)),
+      side=[("alert", "What it said", "PO-2026-00005: RM-MCU48 chips, 5,100 pcs, S$11,169.00."),
+            ("file", "What po_index.csv says", "PO-2026-00005 is air-conditioning parts from Pexora, S$2,235.95. The chips are PO-2026-00052."),
+            ("search", "Why", "Vector search matches meaning, not ID numbers: 'PO-2026-00005' looks like every other PO."),
+            ("check", "The fix", "Ask by what was bought; check every figure against the source.")],
+      caption="Captured on the portal while building this course. The portal's Ask buttons now ask by purpose, not by PO number.")
+notes(last(), "A real retrieval error, not a staged one: the bot mixed up two POs and sounded certain. "
+              "Embeddings encode meaning; a bare ID number carries almost none. That is also why the bonus topic adds reranking.")
+
+flow(D, "Topic 03 · The website", "Serving the RAG Chatbot to the Portal", [
     ("globe", "Chat widget", "POSTs {message, sessionId} to n8n."),
-    ("send", "Chat Webhook", "The same webhook pattern as Lab 2."),
+    ("send", "Chat Webhook", "The same webhook pattern as Lab 3."),
     ("robot", "RAG agent", "Prompt = {{ $json.body.message }}; memory per sessionId."),
     ("chat", "Respond", "Returns { reply } to the widget.")],
-    sub="Lab 4: the chatbot moves from n8n's test chat to the Quorvia ERP Portal.",
+    sub="Lab 6: the chatbot moves from n8n's test chat to the Quorvia ERP Portal.",
     tipt="Memory is keyed on the portal's sessionId, so two visitors never share a conversation.")
-notes(last(), "Lab 4.")
+notes(last(), "Lab 6.")
 
-for n in TOPIC_LABS[2]: lab_block(n)
+for n in TOPIC_LABS[3][1:2]: lab_block(n)
 
-summary("Topic 02 · Summary", "Topic 02 in Six Lines", [
+flow(D, "Topic 03 · Human in the loop", "When the Chatbot Can't Answer, a Person Does", [
+    ("chat", "A question", "'How many days of annual leave do I get?'"),
+    ("search", "Search first", "Not in the purchase orders."),
+    ("question", "Offer to escalate", "'Can I pass this to the team? Your name and email?'"),
+    ("mail", "Escalate to a human", "A Gmail tool sends the question, name and email."),
+    ("hand", "A person replies", "By email, from the Escalation inbox.")],
+    sub="Human in the loop: the AI handles what it can, and hands the rest to a person with everything they need.",
+    tipt="Better 'I'll pass this on' than a confident guess. The escalation email goes to the address in the portal's Setup.")
+notes(last(), "Lab 7. The agent decides when to call the tool; the System Message says it must have a name and an email first.")
+
+cards(D, "Topic 03 · Human in the loop", "A Gmail Node as the Agent's Tool", [
+    ("Gmail Tool", "On the agent's Tool input, named 'Escalate to a human', with a description that says when to use it.", "mail"),
+    ("$fromAI()", "The model fills the fields: customer_name, customer_email and the question, from the conversation.", "sparkles"),
+    ("Send To", "{{ $('Chat Webhook').item.json.body.escalationEmail }}: the address the portal sends with each message.", "send"),
+    ("The rule", "System Message: ask for the name and email first; call the tool once; never promise an answer.", "pen")],
+    cols=4, desc_pt=12.5, sub="The same agent as Lab 6, plus one tool and one paragraph of instructions.",
+    tipt="Tested on n8n Cloud: the leave question led to a request for name and email, then one escalation email.")
+notes(last(), "Show the execution log: the agent's tool call carries the three $fromAI values.")
+
+for n in TOPIC_LABS[3][2:]: lab_block(n)
+
+summary("Topic 03 · Summary", "Topic 03 in Six Lines", [
     ("RAG", "Retrieve your passages, then generate: grounded answers.", "search"),
     ("Embeddings", "Meaning as numbers; similar meaning sits close.", "sigma"),
-    ("Ingestion", "100 PDFs → text → chunks → vectors.", "file"),
-    ("Vector store", "n8n's built-in store, in memory, one per workflow.", "memory"),
-    ("Agent tool", "The store as a tool, plus memory, plus rules.", "robot"),
-    ("On the portal", "Webhook in, { reply } out.", "globe")])
-statement(D, "Lunch", "Lunch Break · 1 hour", "Next: Topic 03, making the chatbot find the right PO more often.")
-notes(last(), "Lunch, 13:00–14:00. Ask learners to note two questions their Lab 4 chatbot got wrong.")
+    ("Chunks", "One whole PO per chunk; the top 15 come back.", "layers"),
+    ("Check", "Fluent is not correct: verify against the source.", "check"),
+    ("On the portal", "Webhook in, { reply } out.", "globe"),
+    ("Human in the loop", "Can't answer? Name, email, escalate.", "hand")])
+statement(D, "Tea break", "Tea Break · 15 minutes", "Next: Topic 04, a team of agents, and invoices read with OCR.")
+notes(last(), "Tea break, 15:45–16:00.")
 
-# ====================================================================== TOPIC 3 · CHUNKING AND RERANKING
-topic_section(3)
-notes(last(), "Topic 3: measure retrieval, then improve it with semantic chunking and reranking, and bring both to the portal.")
+# ====================================================================== TOPIC 4 · MULTI-AGENT + OCR
+topic_section(4)
+notes(last(), "Topic 4: a Text Classifier routes each portal question to a specialist agent with its own knowledge base; "
+              "then a document pipeline reads invoices with OCR and logs them to Google Sheets.")
 
-cards(D, "Topic 03 · Measure first", "You Can't Improve What You Don't Measure", [
-    ("A fixed test set", "Questions with the right PO and the right answer: labs/quorvia-po-dataset/eval_questions.csv.", "list"),
+compare(D, "Topic 04 · Multi-agent", "One Agent vs a Team of Agents",
+        ("One agent does everything", "robot", ["One long System Message for every job", "One knowledge base for every question",
+                                                "Hard to test one behaviour at a time"]),
+        ("A router and specialists", "org", ["Each agent has one job, its own instructions and its own RAG",
+                                             "A classifier decides who answers",
+                                             "Test and improve each specialist on its own"]),
+        sub="Split by responsibility, like a help desk: someone routes the call, a specialist answers.")
+notes(last(), "Lab 8 builds the right-hand side.")
+
+hub(D, "Topic 04 · Multi-agent", "The Lab 8 Team", "ROUTE THE QUESTION\nText Classifier", [
+    ("search", "PO Agent", "RAG over the 100 purchase orders: 'Search Quorvia POs'."),
+    ("book", "ERP Help Agent", "RAG over the ERP user guide, policies and FAQ: 'Search ERP knowledge'."),
+    ("stop", "Fallback reply", "Anything else gets a fixed, polite answer: no AI, no guessing."),
+    ("memory", "Shared model + memory", "One OpenAI Chat Model and one Simple Memory serve both agents.")],
+    sub="Each branch ends in its own Respond to Webhook node, so the portal always gets { reply }.")
+notes(last(), "Two vector stores in one workflow: each has its own Memory Key (quorvia_po and quorvia_erp_knowledge).")
+
+cards(D, "Topic 04 · The router", "The Text Classifier Routes by Description", [
+    ("Categories", "Each has a name and a description. 'Purchase orders: a PO number, supplier, amount, approver, status…'", "list"),
+    ("One output per category", "One output per category, plus an 'Other' output if When No Clear Match = Output on Extra 'Other' Branch.", "route"),
+    ("The model decides", "It reads the question and the descriptions, and picks one: write the descriptions for the model.", "brain"),
+    ("Temperature 0", "Routing should be repeatable: the same question goes to the same branch.", "gauge")],
+    cols=4, desc_pt=13, sub="n8n's Text Classifier node: an LLM that only chooses a branch.",
+    tipt="Misrouted question? Sharpen the two category descriptions, then re-test all five questions.")
+notes(last(), "Open the Route the question node and read the two descriptions aloud.")
+
+for n in TOPIC_LABS[4][:1]: lab_block(n)
+
+flow(D, "Topic 04 · OCR", "From an Invoice PDF to a Row in a Sheet", [
+    ("inbox", "Upload", "An n8n form takes one invoice PDF."),
+    ("eye", "OCR", "Mistral AI 'Extract Text' reads the page."),
+    ("list", "Extract", "Information Extractor fills six named fields."),
+    ("check", "Classify", "paid or overdue, from the stamp and the due date."),
+    ("chart", "Log", "Google Sheets appends one row.")],
+    sub="Lab 9: an AI pipeline with no chat at all. Every step is a node you can inspect.",
+    tipt="Mistral AI node: Binary Property = invoice (the form field's name). Its output is $json.extractedText.")
+notes(last(), "Unstructured document in, structured row out: the same pattern works for receipts, delivery orders and claims.")
+
+compare(D, "Topic 04 · OCR", "OCR Reads; the Extractor Understands",
+        ("OCR (Mistral AI)", "eye", ["Turns a scan or PDF page into text", "Keeps the words, not the meaning",
+                                     "Works on photos and scanned paper too"]),
+        ("Information Extractor (OpenAI)", "brain", ["Reads that text with a list of attributes", "Returns JSON: invoice_no, price, due_date…",
+                                                    "Classifies: paid or overdue, given today's date"]),
+        sub="Two different AI jobs: reading characters, then understanding them.",
+        tipt="The Extractor's output lands in $json.output.<field>: map each one to a sheet column.")
+notes(last(), "The six sample invoices are fictitious; answer-key.csv has the expected rows.")
+
+for n in TOPIC_LABS[4][1:]: lab_block(n)
+
+rows(D, "Topic 04 · Production", "From Class Demo to Production", [
+    ("lock", "Sign-in in front of the webhooks", "Staff authenticate; no public endpoint."),
+    ("globe", "A specific allowed origin", "Only the real portal domain, not *."),
+    ("server", "A persistent vector store", "Pinecone, Qdrant or Supabase: the knowledge survives a restart."),
+    ("hand", "Keep a person in the loop", "Escalate what the AI can't answer; approve every action it drafts."),
+    ("gauge", "Rate limiting and logging", "Know who asked what, and cap the cost.")], dark=True)
+notes(last(), "Learners write this checklist at the end of Lab 9.")
+
+summary("Topic 04 · Summary", "Topic 04 in Six Lines", [
+    ("Router", "A Text Classifier picks the branch.", "route"),
+    ("Specialists", "Each agent with its own RAG.", "users"),
+    ("Fallback", "A fixed reply for everything else.", "stop"),
+    ("OCR", "Mistral reads the invoice text.", "eye"),
+    ("Extract + classify", "Six fields, paid or overdue.", "list"),
+    ("Production", "Sign-in, origins, persistence, logs.", "shield")])
+
+# ====================================================================== BONUS TOPIC 5 · ADVANCED TOPICS
+topic_section(5)
+notes(last(), "Optional, self-paced after class (or if the class finishes early): chunking and reranking measured on a test set, "
+              "the portal chatbot upgraded with both, and an n8n Agent with a skill (needs n8n 3.4 or later with Agents).")
+
+cards(D, "Topic 05 · Measure first", "You Can't Improve What You Don't Measure", [
+    ("A fixed test set", "Questions with the right PO and the right answer: eval_questions.csv in the quorvia-po-dataset folder.", "list"),
     ("Hit rate", "A HIT = a returned chunk comes from the right PO AND contains the answer. Score = hits ÷ questions asked.", "target"),
-    ("Change one thing", "Chunking in Lab 5, reranking in Lab 6. Same questions, same scoring, numbers you can compare.", "chart")],
+    ("Change one thing", "Reranking in Lab 10, semantic chunks in Lab 11. Same questions, same scoring, numbers you can compare.", "chart")],
     cols=3, desc_pt=15, sub="Retrieval is the part of RAG you can measure without reading every answer.")
 notes(last(), "In n8n: a Manual Trigger, an Edit Fields node holding the question, and the store in Get Many mode. Learners tick HIT or MISS.")
 
-compare(D, "Topic 03 · Chunking", "Fixed-Size vs Semantic Chunking",
-        ("Fixed-size", "layers", ["Cut every N characters (300 in Lab 5)", "Fast, simple, predictable",
+compare(D, "Topic 05 · Chunking", "Fixed-Size vs Semantic Chunking",
+        ("Fixed-size", "layers", ["Cut every N characters (300 in the Lab 11 experiment)", "Fast, simple, predictable",
                                   "Can split a sentence, a number or a table row", "A chunk may lose which PO it belongs to"]),
         ("Semantic", "sparkles", ["Cut where the meaning changes, never mid-sentence", "Each chunk holds one complete idea",
-                                  "In n8n: Recursive Character Text Splitter at section breaks", "Lab 5: whole sections, usually one PO per chunk"]),
+                                  "In n8n: Recursive Character Text Splitter at section breaks", "Here: whole sections, usually one PO per chunk"]),
         sub="How you cut documents decides what the chatbot can find.",
-        tipt="Lab 5 tests both on the same questions: you decide with evidence, not opinions.")
-notes(last(), "Lab 5 uses only built-in splitters. Embedding-based semantic chunking (cut where neighbouring sentences stop being similar) is the advanced form; the next slide shows the idea.")
+        tipt="Lab 11: switch the chunk size to 300 and retest the same questions: you decide with evidence, not opinions.")
+notes(last(), "Embedding-based semantic chunking (cut where neighbouring sentences stop being similar) is the advanced form; the next slides show the idea.")
 
-table(D, "Topic 03 · Chunking", "Chunking Strategies, and How Each One Fails", ["Strategy", "How it cuts", "Good for", "Its problem"], [
-    ("Fixed size", "Every N characters (Lab 5 store A: 300)", "A quick first try", "Cuts sentences, numbers and PO lines in half"),
+table(D, "Topic 05 · Chunking", "Chunking Strategies, and How Each One Fails", ["Strategy", "How it cuts", "Good for", "Its problem"], [
+    ("Fixed size", "Every N characters", "A quick first try", "Cuts sentences, numbers and PO lines in half"),
     ("Fixed size + overlap", "Repeat the end of each chunk in the next", "Long running text", "Duplicates; more chunks to store"),
     ("Sentence or paragraph", "At natural text boundaries", "Articles, FAQs", "Chunks vary a lot in size"),
     ("Semantic", "Where the meaning changes", "Any prose", "Needs a threshold; one embedding per sentence"),
-    ("By section or heading", "Where the document's sections end (Lab 5 store B)", "POs, policies, manuals", "A huge section becomes one huge chunk"),
-    ("One record per chunk", "One PO, row or ticket each", "POs, invoices, product lists", "Needs metadata to filter by supplier or date")],
+    ("By section or heading", "Where the document's sections end", "POs, policies, manuals", "A huge section becomes one huge chunk"),
+    ("One record per chunk", "One PO, row or ticket each (Topic 3)", "POs, invoices, product lists", "Needs metadata to filter by supplier or date")],
     sub="How you cut decides what can be found.", colw=[2.5, 3.5, 2.6, 3.5], size=12)
-notes(last(), "No strategy is free. Lab 5 compares fixed size with section-aware cutting on the same 100 POs and the same questions.")
+notes(last(), "No strategy is free. Measure on your own questions.")
 
-flow(D, "Topic 03 · Chunking", "How Semantic Chunking Works", [
+flow(D, "Topic 05 · Chunking", "How Semantic Chunking Works", [
     ("list", "Find boundaries", "Sections, paragraphs, then lines: the document's own structure."),
     ("route", "Cut there", "Never in the middle of a sentence, number or table row."),
-    ("layers", "Size limit", "Merge small pieces up to the chunk size (2,000 in Lab 5)."),
+    ("layers", "Size limit", "Merge small pieces up to the chunk size (2,000)."),
     ("file", "Keep context", "A whole PO section keeps its PO number with its facts.")],
     sub="Where the meaning changes, start a new chunk. Advanced: compare sentence embeddings to find the breaks.",
     tipt="n8n: Default Data Loader → Text Splitting: Custom → Recursive Character Text Splitter.")
 notes(last(), "The Recursive Character Text Splitter tries blank lines first, then line breaks, then spaces: that is what keeps sections whole.")
 
-compare(D, "Topic 03 · Reranking", "Why Rerank?",
+compare(D, "Topic 05 · Reranking", "Why Rerank?",
         ("Vector search alone", "search", ["Fast, but rough", "100 POs look almost identical to an embedding model",
                                            "The right chunk is often 5th or 10th", "Top 4 then misses it"]),
         ("Search 20, rerank, keep the best", "trend", ["A reranker reads each chunk WITH the question",
@@ -732,144 +1007,48 @@ compare(D, "Topic 03 · Reranking", "Why Rerank?",
                                                        "Works on any n8n vector store"]),
         sub="Retrieve wide, then rank precisely.",
         tipt="Trade-off: better top results vs an extra API call, a little latency and its cost.")
-notes(last(), "Lab 6 measures it; PO-number questions (Q08–Q12) are where reranking helps most.")
+notes(last(), "Lab 10 measures it; PO-number questions (Q08–Q12) are where reranking helps most: the Topic 3 mix-up is exactly this.")
 
-flow(D, "Topic 03 · Reranking", "Re-ranking: Fetch Wide, Then Read Carefully", [
+flow(D, "Topic 05 · Reranking", "Re-ranking: Fetch Wide, Then Read Carefully", [
     ("search", "Vector search", "Fast: compares numbers, fetches the top 20."),
     ("users", "Pair them up", "The question beside each of the 20 chunks."),
     ("eye", "Re-rank", "A reranking model reads each pair and scores the fit."),
     ("trend", "Reorder", "The chunk that answers moves to the top."),
     ("target", "Keep the best", "Send only the top 4–5 to the chat model.")],
-    sub="A second step that reorders what vector search found.")
+    sub="A second step that reorders what vector search found.",
+    tipt="n8n: Reranker Cohere on the vector store's Reranker input, 'Rerank Results' on. Cohere trial key: free, 10 calls a minute.")
 notes(last(), "Vector search compares two vectors made separately, so a chunk can rank high because it SOUNDS alike. A reranker reads the question and the chunk together.")
 
-flow(D, "Topic 03 · Reranking", "Reranking in n8n", [
-    ("chat", "Question", "From the portal or the test question."),
-    ("search", "Vector search", "Limit 20 candidates."),
-    ("trend", "Reranker Cohere", "Attached to the store's Reranker input; 'Rerank Results' on."),
-    ("check", "Top N", "Only the best 4–5 reach the agent.")],
-    sub="Cohere trial key: free, 10 rerank calls a minute: plenty for one question per run.")
-notes(last(), "Lab 6 puts the plain and the reranked search side by side for the same question.")
-
-table(D, "Topic 03 · Design choices", "Design Choices and Their Cost", ["Design choice", "Raise it and…", "Lower it and…", "In these labs"], [
-    ("Chunk size", "more context per hit, more tokens", "sharper hits, less context", "300 (Lab 5 A) vs 2,000 at sections (B)"),
-    ("Top K", "better recall, more tokens to read", "cheaper, may miss the fact", "4–5"),
+table(D, "Topic 05 · Design choices", "Design Choices and Their Cost", ["Design choice", "Raise it and…", "Lower it and…", "In these labs"], [
+    ("Chunk size", "more context per hit, more tokens", "sharper hits, less context", "2,000 (one PO) vs 300"),
+    ("Top K", "better recall, more tokens to read", "cheaper, may miss the fact", "15 (Topic 3), 4–5 after rerank"),
     ("Rerank candidates", "better final order, slower call", "faster, the right chunk may not be in the pool", "20 → best 5"),
     ("Embedding dimensions", "finer meaning, bigger index", "smaller, faster, coarser", "1,536 (3-small)"),
     ("Temperature", "varied wording", "repeatable answers", "0.2–0.3")],
     sub="Every knob trades accuracy against speed and tokens: measure, don't guess.", colw=[2.5, 3.1, 3.3, 3.2], size=12.5)
-notes(last(), "Each setting moves accuracy and cost in opposite directions. The test set from Lab 5 is how you choose.")
+notes(last(), "Each setting moves accuracy and cost in opposite directions. The test set is how you choose.")
 
-compare(D, "Topic 03 · Upgrade", "Lab 4 Chatbot vs Lab 7 Chatbot",
-        ("Lab 4 · basic RAG", "search", ["Simple ~1,000-character chunks", "Top 5 by vector similarity",
-                                         "Webhook …/quorvia-erp-chat"]),
-        ("Lab 7 · improved RAG", "sparkles", ["Semantic chunks: whole PO sections", "Top 20, Cohere reranks, best 5 to the agent",
-                                              "Webhook …/quorvia-erp-chat-v2"]),
+for n in TOPIC_LABS[5][:1]: lab_block(n)
+
+compare(D, "Topic 05 · Upgrade", "Lab 6 Chatbot vs Lab 11 Chatbot",
+        ("Lab 6 · RAG", "search", ["Whole-PO chunks (2,000 characters)", "Top 15 by vector similarity",
+                                   "Webhook …/quorvia-erp-chat"]),
+        ("Lab 11 · semantic + rerank", "sparkles", ["Semantic chunks: whole PO sections", "Top 20, Cohere reranks, best 5 to the agent",
+                                                    "Webhook …/quorvia-erp-chat-v2"]),
         sub="Same portal, same agent, same System Message. Only retrieval changes.",
-        tipt="Retest with the questions Lab 4 got wrong, and open the execution to see which chunks reached the agent.")
-notes(last(), "Lab 7 brings Labs 5 and 6 to the website.")
+        tipt="Retest with the questions Lab 6 got wrong, and open the execution to see which chunks reached the agent.")
+notes(last(), "Lab 11 brings Lab 10's reranker to the website.")
 
-for n in TOPIC_LABS[3]: lab_block(n)
-
-summary("Topic 03 · Summary", "Topic 03 in Six Lines", [
-    ("Test set", "Questions with known answers.", "list"),
-    ("Hit rate", "Right PO and the answer in a returned chunk.", "target"),
-    ("Semantic chunks", "Cut where meaning changes; keep sections whole.", "sparkles"),
-    ("Reranking", "Search 20, rerank, keep the best 5.", "trend"),
-    ("Measured", "Decide with numbers, not opinions.", "chart"),
-    ("Upgraded", "The portal chatbot now uses both.", "globe")])
-statement(D, "Tea break", "Tea Break · 15 minutes", "Next: Topic 04, agents that research, draft and ask a person first.")
-notes(last(), "Tea break, 15:45–16:00.")
-
-# ====================================================================== TOPIC 4 · MULTI-AGENT + HITL
-topic_section(4)
-notes(last(), "Topic 4: the Topic 3 chatbot becomes a team of agents, with a person approving every email, and a persistent vector database.")
-
-compare(D, "Topic 04 · Multi-agent", "One Agent vs a Team of Agents",
-        ("One agent does everything", "robot", ["One long System Message for every job", "Many tools on one model",
-                                                "Hard to test one behaviour at a time"]),
-        ("An orchestrator and specialists", "org", ["Each agent has one job and its own instructions",
-                                                    "The orchestrator decides who does what",
-                                                    "Test and improve each specialist on its own"]),
-        sub="Split by responsibility, like a team: research, drafting, and someone who coordinates.")
-notes(last(), "Walk the slide, then link it to today\'s labs.")
-
-hub(D, "Topic 04 · Multi-agent", "The Lab 8 Team", "ORCHESTRATOR\nanswers the portal · delegates", [
-    ("search", "PO Research Agent", "RAG over the 100 POs: semantic chunks + Cohere rerank. Replies NOT FOUND when nothing matches."),
-    ("pen", "Email Drafting Agent", "Writes a short business email from the facts it is given. Never sends."),
-    ("memory", "Memory", "Per-visitor conversation, keyed on the portal session."),
-    ("hand", "Human approver", "Every drafted email goes to a person before it is sent.")],
-    sub="In n8n each specialist is an 'AI Agent Tool' node attached to the orchestrator's Tool input.")
-notes(last(), "Each sub-agent has its own model and its own System Message.")
-
-flow(D, "Topic 04 · Human in the loop", "Human Approval Before Anything Is Sent", [
-    ("robot", "AI drafts", "An agent writes the email."),
-    ("mail", "Send and wait", "Gmail emails the approver Approve / Disapprove buttons."),
-    ("pause", "Run pauses", "n8n waits, for minutes or days, until a click."),
-    ("check", "The decision", "$json.data.approved is true or false."),
-    ("send", "Act", "Only an approved email is sent.")],
-    sub="AI does the wording; a person does the deciding.",
-    tipt="Gmail → 'Send message and wait for response' → Response type: Approval.")
-notes(last(), "This is the human-in-the-loop pattern Lab 8 uses for every email the agents draft.")
-
-flow(D, "Topic 04 · Human in the loop", "Questions Are Answered; Actions Wait for a Person", [
-    ("chat", "Portal message", "'Draft an email to the supplier of PO-2026-00058 …'"),
-    ("org", "Orchestrator", "Researches, then asks for a draft."),
-    ("route", "Needs approval?", "An If node spots [[APPROVAL]]: a draft for a person."),
-    ("mail", "Ask approver", "Gmail Send and Wait: Approve / Disapprove."),
-    ("send", "Send", "Only after Approve is the email sent.")],
-    sub="A plain question goes straight back to the portal. An action goes to a person first.",
-    tipt="In class the 'supplier' email goes to the approver's own address, so nothing reaches a real company.")
-notes(last(), "The If node routes: answers straight back to the portal, drafts to the approver.")
-
-table(D, "Topic 04 · Vector databases", "Vector Databases: Where the Embeddings Live",
-      ["", "Simple Vector Store", "Pinecone", "Qdrant", "Supabase (pgvector)"], [
-      ("What it is", "Built into n8n, in memory", "Managed cloud index", "Open-source vector DB", "Postgres + extension"),
-      ("Setup", "None", "Create an index", "Docker or Qdrant Cloud", "SQL table + function"),
-      ("Survives restart", "No", "Yes", "Yes", "Yes"),
-      ("Best for", "Learning, quick tests", "Zero-ops, scales fast", "Full control", "Teams already on Postgres"),
-      ("In this course", "Labs 3–8", "Lab 9", "Alternative", "Alternative")],
-      sub="In-memory for learning; a hosted store for anything that must survive a restart.", colw=[2.0, 2.6, 2.4, 2.4, 2.7], size=13,
-      tipt="The dimension rule: the index dimension MUST equal the embedding size (1,536 for text-embedding-3-small).")
-notes(last(), "Walk the slide, then link it to today\'s labs.")
-
-image(D, "Topic 04 · Pinecone", "Pinecone: A Managed Vector Database", asset("web", "pinecone-home.png"),
-      side=[("star", "Free Starter plan", "Enough for this course; no card needed."),
-            ("server", f"Index {PINECONE_INDEX}", "Dimension 1536, metric cosine, serverless."),
-            ("folder", "Namespace", "purchase-orders: insert and search must use the same one."),
-            ("alert", "Custom settings", "Not an integrated embedding model: n8n sends its own vectors.")])
-notes(last(), "Walk the slide, then link it to today\'s labs.")
-
-rows(D, "Topic 04 · Production", "From Class Demo to Production", [
-    ("lock", "Sign-in in front of the webhooks", "Staff authenticate; no public endpoint."),
-    ("globe", "A specific allowed origin", "Only the real portal domain, not *."),
-    ("hand", "Keep the human approval", "Every outgoing email, payment or order change waits for a named approver."),
-    ("gauge", "Rate limiting and logging", "Know who asked what, and cap the cost."),
-    ("plug", "Live data through an API tool", "Stock and order status come from the ERP, not the vector store.")], dark=True)
-notes(last(), "Learners write this checklist at the end of Lab 9.")
-
-for n in TOPIC_LABS[4]: lab_block(n)
-
-summary("Topic 04 · Summary", "Topic 04 in Six Lines", [
-    ("Orchestrator", "One agent that delegates.", "org"),
-    ("Specialists", "Research and drafting, each with its own rules.", "users"),
-    ("Agents as tools", "AI Agent Tool nodes on the Tool input.", "puzzle"),
-    ("Human in the loop", "Actions wait for Approve.", "hand"),
-    ("Pinecone", "Embeddings that survive restarts.", "server"),
-    ("Production", "Sign-in, origins, logs, live APIs.", "shield")])
-
-# ====================================================================== BONUS TOPIC 5 · n8n AGENTS WITH SKILLS
-topic_section(5)
-notes(last(), "Optional, self-paced after class (or if the class finishes early). Needs n8n 3.4 or later with Agents (Preview).")
+for n in TOPIC_LABS[5][1:2]: lab_block(n)
 
 compare(D, "Topic 05 · n8n Agents", "Two Ways to Build an Agent in n8n",
-        ("AI Agent node in a workflow (Lab 1)", "layers", ["You wire model, memory and tools on a canvas",
+        ("AI Agent node in a workflow (Lab 2)", "layers", ["You wire model, memory and tools on a canvas",
                                                            "A trigger starts it: chat, webhook, form", "Full control of every step"]),
-        ("An n8n Agent (Lab 10)", "robot", ["Overview → Agents → Create agent: a form, no canvas",
+        ("An n8n Agent (Lab 12)", "robot", ["Overview → Agents → Create agent: a form, no canvas",
                                             "Model, Instructions, Skills, Triggers, Capabilities", "Test agent chat built in; Publish to use it"]),
         sub="The same four parts, packaged differently. Agents (Preview) add skills.",
         tipt="Capabilities: Web search on/off, tools, workflows and sub-agents; session memory is always on.")
-notes(last(), "n8n 3.4 added Agents as a Preview feature. Same model, instructions and tools idea as Lab 1.")
+notes(last(), "n8n 3.4 added Agents as a Preview feature. Same model, instructions and tools idea as Lab 2.")
 
 cards(D, "Topic 05 · Skills", "What Is a Skill?", [
     ("A Markdown file", "SKILL.md: a front matter block (name, description) and a body of step-by-step know-how.", "file"),
@@ -879,11 +1058,11 @@ cards(D, "Topic 05 · Skills", "What Is a Skill?", [
     cols=4, desc_pt=13, sub="Instructions say who the agent is. A skill teaches it one job, loaded only when needed.")
 notes(last(), "Skills keep the instructions short: the know-how lives in files that are loaded on demand.")
 
-prompt(D, "Topic 05 · Skills", "The Lab 10 Skill: quorvia-purchase-approval", SKILL_MD,
+prompt(D, "Topic 05 · Skills", "The Lab 12 Skill: quorvia-purchase-approval", SKILL_MD,
        side=[("hash", "name", "quorvia-purchase-approval: lowercase, hyphens."),
              ("target", "description", "When to use it: any approval question or approval email."),
              ("list", "Body", "Three steps and the rules, in plain Markdown.")],
-       label="SKILL.md  ·  labs/lab-10-…/skill/SKILL.md", more="…  full file: skill/SKILL.md in the Lab 10 folder")
+       label="SKILL.md  ·  skill/SKILL.md in the Lab 12 folder", more="…  full file: skill/SKILL.md in the Lab 12 folder")
 notes(last(), "The front matter between the --- lines is what n8n reads into 'When to use this skill'.")
 
 image(D, "Topic 05 · Skills", "Add skill → Create skill → Upload SKILL.md", __import__("crop_canvas").crop_modal(asset("shots", "n8n-agent-upload.png"), asset("shots", "crop", "n8n-agent-upload.png")),
@@ -896,31 +1075,31 @@ notes(last(), "Point at the three fields and where each came from in the file.")
 
 image(D, "Topic 05 · n8n Agents", "The Agent After the Skill Is Added", asset("shots", "n8n-agent-skill.png"),
       caption="Instructions + Skills: quorvia-purchase-approval. Next: select the Model with your OpenAI credential, turn Web search On, then Test agent.")
-notes(last(), "Select the model and your OpenAI credential, then Test agent with the three prompts in Lab 10.")
+notes(last(), "Select the model and your OpenAI credential, then Test agent with the three prompts in Lab 12.")
 
-for n in TOPIC_LABS[5]: lab_block(n)
+for n in TOPIC_LABS[5][2:]: lab_block(n)
 
 summary("Topic 05 · Summary", "Bonus Topic in Six Lines", [
+    ("Test set", "Questions with known answers; count the hits.", "list"),
+    ("Chunking", "Fixed, semantic or one record per chunk: measure.", "layers"),
+    ("Reranking", "Search 20, rerank, keep the best 5.", "trend"),
+    ("Upgraded portal", "Semantic chunks + rerank on …/chat-v2.", "globe"),
     ("n8n Agents", "Build an agent from a form, no canvas.", "robot"),
-    ("Same four parts", "Model, memory, tools, instructions.", "layers"),
-    ("Skills", "SKILL.md: description = when, body = how.", "book"),
-    ("Upload", "Add skill → Create skill → Upload SKILL.md.", "download"),
-    ("Web search", "One switch under Capabilities.", "search"),
-    ("Test, then publish", "Check every answer against the skill.", "check")])
+    ("Skills", "SKILL.md: description = when, body = how.", "book")])
 
 # ====================================================================== WRAP-UP
 cards(D, "What you achieved", "From an Empty Canvas to a Multi-Agent ERP Assistant", [
-    ("Topic 01 · AI Agents", "An agent with tools behind the website chat, tested on edge cases.", "robot"),
-    ("Topic 02 · RAG Chatbot", "100 POs in the built-in vector store, answered on the portal.", "search"),
-    ("Topic 03 · Chunking + Reranking", "Tested on known questions, then brought to the portal.", "trend"),
-    ("Topic 04 · Multi-Agent + HITL", "Research and drafting agents; nothing sent without Approve.", "org"),
-    ("Persistence", "The POs in Pinecone; answers survive restarts.", "server"),
-    ("Your workflows", "Nine workflows and a skill file to reuse at work.", "folder")], cols=3, bottom=6.6, desc_pt=13)
+    ("Topic 01 · Agent + webhook", "A form shared as a QR code; an agent with tools and MCP.", "robot"),
+    ("Topic 02 · Website chatbot", "The agent on the portal, and on a website you made with ChatGPT.", "globe"),
+    ("Topic 03 · RAG", "100 POs answered on the portal; what it can't answer goes to a person.", "search"),
+    ("Topic 04 · Multi-agent + OCR", "A router and two specialists; invoices read into a sheet.", "org"),
+    ("Bonus · Advanced", "Measured chunking and reranking; an agent with a skill.", "trend"),
+    ("Your workflows", "Eight workflows, three bonus labs and a skill file to reuse at work.", "folder")], cols=3, bottom=6.6, desc_pt=13)
 notes(last(), "Recap one line per topic. Ask each learner which document set they would load first at work.")
 rows(D, "What comes next", "Keep Building After Class", [
     ("folder", "Point it at your own documents", "Non-confidential manuals, policies or POs, with approval."),
-    ("chart", "Keep the test set", "Re-score chunking and reranking every time you change a setting."),
-    ("server", "Try another vector database", "Qdrant Cloud or Supabase pgvector with the same workflow."),
+    ("server", "Use a persistent vector database", "Pinecone, Qdrant Cloud or Supabase pgvector with the same workflow."),
+    ("chart", "Keep a test set", "Re-score the chatbot every time you change a setting."),
     ("plug", "Add live ERP tools", "Answer stock and order status through an API, with role-based access.")], dark=True)
 notes(last(), "Four next steps.")
 s = D.new(dark=True); header(D, s, "Before you leave", "Course Feedback")
@@ -934,11 +1113,12 @@ notes(s, "Share the course feedback form. Remind learners to download their work
 s = D.new(dark=True)
 circle(s, 10.4, -1.6, 4.6, ACC); circle(s, 11.6, 4.3, 2.6, TEAL)
 text(s, 0.9, 2.4, 10, 1.2, "Thank You", 54, WHITE, bold=True, font=SERIF, autofit=False)
-text(s, 0.9, 3.75, 10, 0.6, "Ground it, measure it, keep a person in charge.", 18, SOFT, autofit=False)
+text(s, 0.9, 3.75, 10, 0.6, "Ground it, check it, keep a person in charge.", 18, SOFT, autofit=False)
 text(s, 0.9, 5.55, 10, 0.6, f"{C.ORG}  ·  {C.UEN}", 15, WHITE, bold=True, autofit=False)
 text(s, 0.9, 6.6, 11, 0.4, "enquiry@tertiaryinfotech.com   |   +65 6100 0613   |   www.tertiarycourses.com.sg", 13, K.DIM, autofit=False)
 K.footer(D, s)
 notes(s, "Thank the class.")
+
 
 OUT = os.path.join(REPO, "courseware", f"{C.SHORT_TITLE}-{C.VERSION}.pptx")
 if CLASS_DECK:                       # seat logins + password: gitignored, never published
@@ -948,7 +1128,7 @@ import datetime as _dt
 cp = D.prs.core_properties
 cp.title = f"{C.SHORT_TITLE} {C.VERSION}"; cp.subject = C.COURSE_TITLE if hasattr(C, "COURSE_TITLE") else C.SHORT_TITLE
 cp.author = "Tertiary Infotech Academy Pte Ltd"; cp.last_modified_by = "Tertiary Infotech Academy Pte Ltd"
-cp.keywords = "n8n, RAG, AI agents, chunking, reranking, multi-agent"; cp.revision = 2
+cp.keywords = "n8n, RAG, AI agents, webhooks, MCP, human in the loop, multi-agent, OCR"; cp.revision = 2
 cp.created = cp.modified = _dt.datetime.now(); cp.comments = ""; cp.category = "Courseware"
 D.save(OUT)
 sys.path.insert(0, os.path.expanduser("~/.claude/skills/wsq-slides/scripts"))

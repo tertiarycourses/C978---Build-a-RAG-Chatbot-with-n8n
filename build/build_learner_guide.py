@@ -23,7 +23,7 @@ def _load_domains():
                     key=lambda q:int("".join(c for c in os.path.basename(q) if c.isdigit()) or 0)):
         n="".join(c for c in os.path.basename(f) if c.isdigit())
         acts+=getattr(importlib.import_module(os.path.basename(f)[:-3]),f"DOMAIN{n}",[])
-    return acts
+    return sorted(acts, key=lambda a: a.get("num", 0))   # lab order, not file order (C978 v3.0: bonus Lab 12 sat in DOMAIN1)
 ACT=_load_domains()
 import prodoc
 def _find_repo(start):

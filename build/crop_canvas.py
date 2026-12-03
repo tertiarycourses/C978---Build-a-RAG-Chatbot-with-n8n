@@ -15,10 +15,15 @@ def crop(src, dst, pad=28, min_aspect=1.25):
     im = Image.open(src).convert("RGB")
     sx = im.width / 2000
     box = tuple(int(v * sx) for v in CANVAS)
+    masks = MASKS
+    if im.width != 3200:          # a canvas-element shot (capture v3.0): no chrome, the whole image is canvas
+        box = (0, 0, im.width, im.height)        # mask the editor tabs (top), the toolbar (right) and the logs toggle (bottom)
+        W, H = im.width, im.height; sx = 1
+        masks = [(0, 0, W, int(H * .045)), (int(W * .93), 0, W, H), (0, int(H * .9), W, H)]
     area = im.crop(box)
     bg = area.getpixel((10, area.height // 2))
     work = area.copy()
-    for m in MASKS:
+    for m in masks:
         x0, y0, x1, y1 = (int(v * sx) for v in m)
         work.paste(bg, (max(0, x0 - box[0]), max(0, y0 - box[1]), max(0, x1 - box[0]), max(0, y1 - box[1])))
     # n8n's dot grid is a 1-2 px dot every ~21 px: a 12 px box blur averages it to ~0, while text, borders and
@@ -34,7 +39,7 @@ def crop(src, dst, pad=28, min_aspect=1.25):
     if w / h < min_aspect:                                      # widen very tall crops a little (slide is landscape)
         extra = int(h * min_aspect - w) // 2
         l, r = max(0, l - extra), min(area.width, r + extra)
-    for m in MASKS:                                              # hide n8n's floating controls in the output too
+    for m in masks:                                              # hide n8n's floating controls in the output too
         x0, y0, x1, y1 = (int(v * sx) for v in m)
         area.paste(bg, (max(0, x0 - box[0]), max(0, y0 - box[1]), max(0, x1 - box[0]), max(0, y1 - box[1])))
     os.makedirs(os.path.dirname(dst), exist_ok=True)

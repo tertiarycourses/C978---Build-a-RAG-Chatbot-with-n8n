@@ -1,33 +1,35 @@
 # Labs — Build a RAG Chatbot with n8n (C978)
 
-**Course Code:** C978  |  **Version v2.3 · 3 December 2026**
+**Course Code:** C978  |  **Version v3.0 · 3 December 2026**
 
-The labs follow the course's four topics (plus a bonus topic) and all use the fictitious electronics company **Quorvia Electronics Pte Ltd**, its ERP system **Quorvia ERP** and the **Quorvia ERP Portal** website. There is **no assessment**: each lab checks itself with a 'Test it' step.
+The labs follow the course's four topics (plus three bonus labs in Bonus: Advanced Topics) and all use the fictitious electronics company **Quorvia Electronics Pte Ltd**, its ERP system **Quorvia ERP** and the **Quorvia ERP Portal** website. There is **no assessment**: each lab checks itself with a 'Test it' step.
 
 Every lab folder holds its **instructions (PDF)**, its finished **n8n workflow (JSON)** and its **data**.
 
-- **Topic 1, AI Agents (Labs 1-2):** an AI agent built from its four parts (model, memory, tools with Firecrawl web search, instructions), then served to the portal's chat through a webhook and tested with edge-case prompts.
-- **Topic 2, RAG Chatbot (Labs 3-4):** load the 100 purchase orders into n8n's built-in vector store, test a simple RAG chatbot, then answer questions from the portal.
-- **Topic 3, RAG Chunking and Reranking (Labs 5-7):** measure fixed-size vs semantic chunking and Cohere reranking, then upgrade the portal chatbot.
-- **Topic 4, Multi-Agent Systems with RAG and Human in the Loop (Labs 8-9):** an orchestrator with research and email-drafting agents, a human approval step, and Pinecone.
-- **Bonus Topic 5 (Lab 10):** an agent in n8n's Agents area built from a skill file (SKILL.md).
+- **Topic 1, AI Agent and Webhook (Labs 1-2):** a form that emails each enquiry, shared as a QR code of its production URL; an AI agent built from its four parts (model, memory, tools with the Firecrawl MCP server, instructions).
+- **Topic 2, Chatbot with an AI Agent on the ERP Website (Labs 3-4):** the agent behind the portal's chat through a webhook, tested with edge-case prompts; your own chatbot website built with ChatGPT.
+- **Topic 3, RAG: Add Knowledge to the ERP Website Chatbot (Labs 5-7):** 100 purchase orders in n8n's built-in vector store, the RAG chatbot on the portal, and a human in the loop: what it can't answer is escalated to a person.
+- **Topic 4, Multi-Agent System (Labs 8-9):** a Text Classifier routes each question to a PO Agent or an ERP Help Agent, each with its own RAG; an invoice OCR pipeline to Google Sheets.
+- **Bonus: Advanced Topics (Labs 10-12):** a Cohere reranker measured against plain vector search; the website chatbot upgraded with semantic chunking and reranking; an agent in n8n's Agents area built from a skill file (SKILL.md).
 
 | Topic | Lab | Title (instructions PDF) | Time |
 |---|---:|---|---:|
-| 01 | 01 | [Build Your First AI Agent: Model, Memory, Tools and Instructions](lab-01-build-your-first-ai-agent-model-memory-tools-and-instruction/lab-01-instructions.pdf) | 20 min |
-| 01 | 02 | [Connect the AI Agent to the Website Chatbot with a Webhook and Test Edge Cases](lab-02-connect-the-ai-agent-to-the-website-chatbot-with-a-webhook-a/lab-02-instructions.pdf) | 35 min |
-| 02 | 03 | [Build a RAG Chatbot on 100 Purchase Orders with the Built-in Vector Store](lab-03-build-a-rag-chatbot-on-100-purchase-orders-with-the-built-in/lab-03-instructions.pdf) | 45 min |
-| 02 | 04 | [Connect the Quorvia ERP Portal Website to the RAG Chatbot](lab-04-connect-the-quorvia-erp-portal-website-to-the-rag-chatbot/lab-04-instructions.pdf) | 45 min |
-| 03 | 05 | [Compare Chunking Strategies — Fixed-Size vs Semantic Chunking](lab-05-compare-chunking-strategies-fixed-size-vs-semantic-chunking/lab-05-instructions.pdf) | 25 min |
-| 03 | 06 | [Improve Retrieval with Reranking — Add a Cohere Reranker](lab-06-improve-retrieval-with-reranking-add-a-cohere-reranker/lab-06-instructions.pdf) | 25 min |
-| 03 | 07 | [Upgrade the Website RAG Chatbot with Semantic Chunking and Reranking](lab-07-upgrade-the-website-rag-chatbot-with-semantic-chunking-and-r/lab-07-instructions.pdf) | 25 min |
-| 04 | 08 | [Build a Multi-Agent RAG Assistant with Human-in-the-Loop Approval](lab-08-build-a-multi-agent-rag-assistant-with-human-in-the-loop-app/lab-08-instructions.pdf) | 40 min |
-| 04 | 09 | [Move to a Persistent Vector Database — Pinecone](lab-09-move-to-a-persistent-vector-database-pinecone/lab-09-instructions.pdf) | 40 min |
-| Bonus | 10 | [Bonus: Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It](lab-10-bonus-create-an-n8n-ai-agent-with-a-skill-skill-md-and-chat/lab-10-instructions.pdf) | 30 min |
+| 01 | 01 | [Build a Form That Emails You, and Share It with a QR Code](lab-01-build-a-form-that-emails-you-and-share-it-with-a-qr-code/lab-01-instructions.pdf) | 25 min |
+| 01 | 02 | [Build Your First AI Agent: Model, Memory, Tools (Firecrawl MCP) and Instructions](lab-02-build-your-first-ai-agent-model-memory-tools-firecrawl-mcp-a/lab-02-instructions.pdf) | 35 min |
+| 02 | 03 | [Put the AI Agent on the ERP Website Chatbot with a Webhook and Test Edge Cases](lab-03-put-the-ai-agent-on-the-erp-website-chatbot-with-a-webhook-a/lab-03-instructions.pdf) | 50 min |
+| 02 | 04 | [Build Your Own Chatbot Website with ChatGPT and Connect It to the Webhook](lab-04-build-your-own-chatbot-website-with-chatgpt-and-connect-it-t/lab-04-instructions.pdf) | 50 min |
+| 03 | 05 | [Build a RAG Chatbot on 100 Purchase Orders with the Built-in Vector Store](lab-05-build-a-rag-chatbot-on-100-purchase-orders-with-the-built-in/lab-05-instructions.pdf) | 25 min |
+| 03 | 06 | [Add RAG to the Chatbot on the Quorvia ERP Portal Website](lab-06-add-rag-to-the-chatbot-on-the-quorvia-erp-portal-website/lab-06-instructions.pdf) | 25 min |
+| 03 | 07 | [Add a Human in the Loop: Escalate What the RAG Chatbot Can't Answer to a Person](lab-07-add-a-human-in-the-loop-escalate-what-the-rag-chatbot-can-t/lab-07-instructions.pdf) | 35 min |
+| 04 | 08 | [Build a Multi-Agent System on the ERP Website: a Text Classifier Routes to Agents with Their Own RAG](lab-08-build-a-multi-agent-system-on-the-erp-website-a-text-classif/lab-08-instructions.pdf) | 50 min |
+| 04 | 09 | [Read Invoices with OCR: Extract, Classify and Log Them to Google Sheets](lab-09-read-invoices-with-ocr-extract-classify-and-log-them-to-goog/lab-09-instructions.pdf) | 40 min |
+| Bonus | 10 | [Improve Retrieval with Reranking: Add a Cohere Reranker](lab-10-improve-retrieval-with-reranking-add-a-cohere-reranker/lab-10-instructions.pdf) | 20 min |
+| Bonus | 11 | [Upgrade the Website RAG Chatbot with Semantic Chunking and Reranking](lab-11-upgrade-the-website-rag-chatbot-with-semantic-chunking-and-r/lab-11-instructions.pdf) | 20 min |
+| Bonus | 12 | [Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It](lab-12-create-an-n8n-ai-agent-with-a-skill-skill-md-and-chat-with-i/lab-12-instructions.pdf) | 20 min |
 
 ## Quorvia ERP Portal website
 
-One website serves every lab that calls n8n through a webhook (Labs 2, 4, 7 and 8): **<https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/>**. A local copy is in [`quorvia-erp-portal/`](quorvia-erp-portal/): open `quorvia-erp-portal/index.html` in Chrome or Edge. Browsing it and its own copy of the 100 PO PDFs works offline; the chat needs internet to reach your n8n webhook. The two copies keep separate Setup settings. Both call your n8n webhooks in the same way. Click **Setup**, paste the Production URL of your n8n Chat Webhook (and, for Lab 8, your own email as the Approver email). Settings stay in your browser only.
+One website serves every lab that calls n8n through a webhook (Labs 3, 6, 7, 8 and 11): **<https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/>**. A local copy is in [`quorvia-erp-portal/`](quorvia-erp-portal/): open `quorvia-erp-portal/index.html` in Chrome or Edge. Browsing it and its own copy of the 100 PO PDFs works offline; the chat needs internet to reach your n8n webhook. The two copies keep separate Setup settings. Both call your n8n webhooks in the same way. Click **Setup**, paste the Production URL of your n8n Chat Webhook (and, for Lab 7, your own email as the Escalation email). Settings stay in your browser only.
 
 ## Purchase-order dataset
 
@@ -35,7 +37,7 @@ One website serves every lab that calls n8n through a webhook (Labs 2, 4, 7 and 
 
 ## Knowledge pack
 
-[`quorvia-erp-knowledge-pack/`](quorvia-erp-knowledge-pack/) holds the Quorvia ERP user guide, policies and approval matrix, and helpdesk FAQ: background reading, and the source for the Lab 8 challenge.
+[`quorvia-erp-knowledge-pack/`](quorvia-erp-knowledge-pack/) holds the Quorvia ERP user guide, policies and approval matrix, and helpdesk FAQ: background reading, and the second knowledge base of Lab 8.
 
 ## Tools
 

@@ -10,8 +10,9 @@
    replaced in place (same name) by test request bodies; Respond to Webhook and Gmail nodes
    are disabled (they pass items on), and the Labs 5-6 test questions are chained after
    ingestion so one run loads the store and scores HIT/MISS on the README's questions.
-   Pinecone (Lab 9) and Cohere need keys the local install does not have: Lab 9 is only
-   checked statically, and the reranker is switched off elsewhere.
+   Keys the local install does not have: Lab 1 (Form -> Gmail) and Lab 9 (Mistral OCR -> Google Sheets) are
+   checked statically only; the Firecrawl MCP node (n8n Cloud only) and the Lab 7 Gmail Tool are removed for the
+   run; the Cohere reranker (Labs 10-11) is switched off.
 
 Usage: python3 test_n8n_workflows.py [--cred "OpenAI account"] [lab numbers...]"""
 import argparse, copy, csv, json, os, subprocess, sys, tempfile, uuid
@@ -19,37 +20,38 @@ import argparse, copy, csv, json, os, subprocess, sys, tempfile, uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from build_n8n_workflows import BUILDERS, folder        # noqa: E402
-from data_domain2 import WORKFLOW_FILES                  # noqa: E402
+from data_domain2 import WORKFLOW_FILES, ROUTER_TESTS    # noqa: E402
 from data_domain1 import EDGE_PROMPTS                    # noqa: E402
 
 CT = "n8n"
 LC = "@n8n/n8n-nodes-langchain."
 PDF_DIR = os.path.join(os.path.dirname(HERE), "labs", "quorvia-po-dataset", "pdf")
 CHATS = {
-    1: ["Who must approve a S$12,000 purchase?", "My name is Wei Ling. What is S$12,345.67 plus 9% GST?",
+    2: ["Who must approve a S$12,000 purchase?", "My name is Wei Ling. What is S$12,345.67 plus 9% GST?",
         "What is my name, and what is today's date?", "Who approved PO-2026-00047?"],
-    3: ["Who approved PO-2026-00047, and why did it need that level?", "And what is its total including GST?",
+    5: ["Who approved PO-2026-00047, and why did it need that level?", "And what is its total including GST?",
         "How many days of annual leave do I get?", "Who requested PO-2026-00091?"],
 }
-APPROVER = "quorvia.approver@example.com"
 BODIES = {
-    2: [{"message": e["prompt"], "sessionId": "c978-test-edge"} for e in EDGE_PROMPTS
+    3: [{"message": e["prompt"], "sessionId": "c978-test-edge"} for e in EDGE_PROMPTS
         if e["id"] in ("E01", "E02", "E04", "E06", "E09")],
-    4: [{"type": "chat", "message": m, "sessionId": "c978-test", "approverEmail": APPROVER} for m in
+    6: [{"message": m, "sessionId": "c978-test"} for m in
         ["Who approved PO-2026-00047?", "What is the total of PO-2026-00058 including GST?",
          "How many days of annual leave do I get?"]],
-    7: [{"type": "chat", "message": m, "sessionId": "c978-test", "approverEmail": APPROVER} for m in
-        ["Who approved PO-2026-00047?", "What is the total of PO-2026-00058 including GST?"]],
-    8: [{"type": "chat", "message": m, "sessionId": f"c978-test-{i}", "approverEmail": APPROVER} for i, m in enumerate(
-        ["Who is the supplier of PO-2026-00058 and when is delivery due?",
-         "Draft an email to the supplier of PO-2026-00058 asking them to confirm the delivery date."])],
+    7: [{"message": m, "sessionId": "c978-test-hitl"} for m in
+        ["Who approved PO-2026-00047?", "How many days of annual leave do I get?",
+         "My name is Tan Mei Ling and my email is meiling.tan@example.com."]],
+    8: [{"message": q, "sessionId": f"c978-test-{i}"} for i, (q, _b, _a) in enumerate(ROUTER_TESTS)],
+    11: [{"message": m, "sessionId": "c978-test"} for m in
+         ["Who approved PO-2026-00047?", "What is the total of PO-2026-00058 including GST?"]],
 }
-EVAL_AFTER = {5: "Store B: semantic chunks", 6: "Simple Vector Store (insert)"}   # ingestion's last node
-EVAL_QS = {5: ["Q01", "Q02", "Q04", "Q08", "Q09", "Q11"], 6: ["Q08", "Q09", "Q11", "Q01"]}
-SEARCHES = {5: ["Search store A (top 4)", "Search store B (top 4)"],
-            6: ["Top 4: vector search only", "Top 4: vector search + Cohere rerank"]}
+EVAL_AFTER = {10: "Simple Vector Store (insert)"}   # ingestion's last node
+EVAL_QS = {10: ["Q08", "Q09", "Q11", "Q01"]}
+SEARCHES = {10: ["Top 4: vector search only", "Top 4: vector search + Cohere rerank"]}
 EVAL = {r["id"]: r for r in csv.DictReader(open(os.path.join(os.path.dirname(PDF_DIR), "eval_questions.csv"), encoding="utf-8"))}
-RUNNABLE = [1, 2, 3, 4, 5, 6, 7, 8]
+RUNNABLE = [2, 3, 5, 6, 7, 8, 10, 11]           # 1 and 9 need Gmail / Mistral / Google Sheets: static only
+CLOUD_ONLY = {"@n8n/mcp-registry.n8nConnectFirecrawl"}   # n8n Cloud managed connection: not in self-hosted n8n
+DROP = CLOUD_ONLY | {"n8n-nodes-base.gmailTool", "n8n-nodes-base.httpRequestTool"}
 
 
 def sh(cmd, **kw):
@@ -71,6 +73,8 @@ def static_check(wf, cat):
     errs = []
     for n in wf["nodes"]:
         key = (n["type"], n["typeVersion"])
+        if n["type"] in CLOUD_ONLY:
+            continue                                  # checked on n8n Cloud (trainer instance), not here
         if key not in cat:
             errs.append(f"{n['name']}: {n['type']} v{n['typeVersion']} not in this n8n")
             continue
@@ -175,11 +179,14 @@ def harness(wf, num, cred):
             start.append(dict(node=e["name"], type="main", index=0))
     for n in list(w["nodes"]):
         if n["type"] == "n8n-nodes-base.formTrigger":
-            rd = dict(parameters=dict(fileSelector="/home/node/.n8n-files/po/*.pdf", options={}), id=str(uuid.uuid4()),
-                      name="TEST read PDFs", type="n8n-nodes-base.readWriteFile", typeVersion=1, position=[-200, -3000])
+            kp = "knowledge" in n["name"].lower()          # Lab 8's second form loads the ERP knowledge pack
+            name = "TEST read knowledge pack" if kp else "TEST read PDFs"
+            sel = "/home/node/.n8n-files/kp/*.md" if kp else "/home/node/.n8n-files/po/*.pdf"
+            rd = dict(parameters=dict(fileSelector=sel, options={}), id=str(uuid.uuid4()),
+                      name=name, type="n8n-nodes-base.readWriteFile", typeVersion=1, position=[-200, -3000])
             w["nodes"].append(rd)
-            conn["TEST read PDFs"] = conn.pop(n["name"])
-            start.insert(0, dict(node="TEST read PDFs", type="main", index=0))
+            conn[name] = conn.pop(n["name"])
+            start.insert(0, dict(node=name, type="main", index=0))
             w["nodes"].remove(n)
         if n["type"] == LC + "chatTrigger":
             msgs = CHATS.get(num, ["Who approved PO-2026-00076?"])
@@ -198,11 +205,9 @@ def harness(wf, num, cred):
             start.append(dict(node=n["name"], type="main", index=0))
         if n["type"] in ("n8n-nodes-base.respondToWebhook", "n8n-nodes-base.gmail"):
             n["disabled"] = True
-        if n["type"] == "n8n-nodes-base.httpRequestTool" and not os.environ.get("FIRECRAWL_TEST"):
-            w["nodes"].remove(n)          # Firecrawl web-search tool: no key locally (set FIRECRAWL_TEST to keep it)
-            for src in list(conn):
-                if src == n["name"]:
-                    conn.pop(src)
+        if n["type"] in DROP:
+            w["nodes"].remove(n)          # MCP (Cloud only), Gmail Tool, Firecrawl HTTP tool: no keys locally
+            conn.pop(n["name"], None)
     for n in w["nodes"]:
         if n["type"] in (LC + "lmChatOpenAi", LC + "embeddingsOpenAi") or n["parameters"].get("nodeCredentialType") == "openAiApi":
             n["credentials"] = {"openAiApi": cred}
@@ -273,33 +278,37 @@ def report(num, res):
         for r_ in runs:
             if r_.get("error"):
                 print(f"  node error {name}: {r_['error'].get('message')}")
-    if num == 1:
+    if num == 2:
         for d in out_items(res, "AI Agent"):
             print("  BOT:", str(d.get("output", d))[:400].replace("\n", " "))
-    if num == 2:
-        asks = [b["message"] for b in BODIES[2]]
-        for q, d in zip(asks, out_items(res, "AI Agent")):
+    if num in (3, 6, 7, 11):
+        if num != 3:
+            print("  chunks inserted:", len(out_items(res, "Simple Vector Store (insert)")))
+        for q, d in zip([b["message"] for b in BODIES[num]], out_items(res, "AI Agent")):
             print("  ASK:", q[:120].replace("\n", " "))
             print("  REPLY:", str(d.get("output", d))[:400].replace("\n", " "))
-    if num == 3:
-        print("  chunks inserted:", len(out_items(res, "Simple Vector Store (insert)")))
-        for d in out_items(res, "AI Agent"):
-            print("  BOT:", d.get("output", d)[:400].replace("\n", " "))
-    if num in (4, 7):
-        print("  chunks inserted:", len(out_items(res, "Simple Vector Store (insert)")))
-        for d in out_items(res, "AI Agent"):
-            print("  REPLY:", str(d.get("output", d))[:400].replace("\n", " "))
     if num == 5:
-        print("  chunks A:", len(out_items(res, "Store A: fixed-size chunks")), " chunks B:", len(out_items(res, "Store B: semantic chunks")))
-        score(res, num)
-    if num == 6:
+        print("  chunks inserted:", len(out_items(res, "Simple Vector Store (insert)")))
+        for d in out_items(res, "AI Agent"):
+            print("  BOT:", str(d.get("output", d))[:400].replace("\n", " "))
+    if num == 8:
+        print("  chunks: PO", len(out_items(res, "PO store (insert)")), " ERP", len(out_items(res, "ERP knowledge store (insert)")))
+        got = {}       # the classifier passes each request through on the branch it chose: read the message there
+        for k, branch in enumerate(("PO Agent", "ERP Help Agent", "Fallback reply")):
+            replies = out_items(res, branch)
+            for j, d in enumerate(out_items(res, "Route the question", output=k)):
+                r = replies[j] if j < len(replies) else {}
+                got[d.get("body", {}).get("message")] = (branch, str(r.get("output", r.get("reply", r)))[:200].replace("\n", " "))
+        want = {"Purchase orders": "PO Agent", "ERP help and policies": "ERP Help Agent", "Other": "Fallback reply"}
+        right = 0
+        for q, b_, ans in ROUTER_TESTS:
+            br, txt = got.get(q, ("(none)", ""))
+            right += br == want.get(b_)
+            print(f"  {'OK ' if br == want.get(b_) else 'BAD'} {q[:70]} -> {br}: {txt[:140]}  [expect: {ans[:50]}]")
+        print(f"  routed right: {right}/{len(ROUTER_TESTS)}")
+    if num == 10:
         print("  chunks:", len(out_items(res, "Simple Vector Store (insert)")), "(reranker off locally: no Cohere key)")
         score(res, num)
-    if num == 8:
-        print("  chunks inserted:", len(out_items(res, "Simple Vector Store (insert)")))
-        for d in out_items(res, "Orchestrator"):
-            print("  ORCH:", str(d.get("output", d))[:600].replace("\n", " / "))
-        print("  sent for approval:", len(out_items(res, "Needs approval?", 0)), "| answered:", len(out_items(res, "Needs approval?", 1)))
     return res.get("status") == "success" and not err
 
 
@@ -315,6 +324,8 @@ def main():
     ok = True
     sh(["docker", "exec", CT, "mkdir", "-p", "/home/node/.n8n-files/po"])
     sh(["docker", "cp", PDF_DIR + "/.", f"{CT}:/home/node/.n8n-files/po/"])
+    sh(["docker", "exec", CT, "mkdir", "-p", "/home/node/.n8n-files/kp"])
+    sh(["docker", "cp", os.path.join(os.path.dirname(HERE), "labs", "quorvia-erp-knowledge-pack") + "/.", f"{CT}:/home/node/.n8n-files/kp/"])
     cred = (cred_id(a.gemini, "googlePalmApi") if a.gemini else
             cred_id(a.ollama, "ollamaApi") if a.ollama else cred_id(a.cred))
     for num in labs:

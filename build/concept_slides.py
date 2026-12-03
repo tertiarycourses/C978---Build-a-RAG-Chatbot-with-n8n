@@ -125,7 +125,7 @@ def rag_overview(D, kick, title, sub):
     label(s, 10.03, 4.55, 1.48, "Query vector", K.ACC_D, 10)
     line(s, 11.92, 4.08, 11.92, 5.64, TEAL, 2)
     arrow(s, 11.92, 5.64, 9.70, 5.64)
-    label(s, 9.83, 5.68, 2.1, "Top 5 chunks + PO no.", TEAL, 10)
+    label(s, 9.83, 5.68, 2.1, "Top 15 chunks + PO no.", TEAL, 10)
     arrow(s, 6.04, 5.64, 5.73, 5.64)
     arrow(s, 3.33, 5.64, 3.02, 5.64)
     strip(s, 0.6, 6.26, 12.1, "The answer  ·  PO-2026-00047 was approved by Ms Evelyn Quah, the CFO: S$61,320.00 before GST is above S$50,000.  [PO-2026-00047]")
@@ -201,5 +201,5 @@ def webhook_slide(D, kick, title, sub, url, body, reply):
     rr(s, 6.75, py, 5.95, 1.75, K.CODEBG, r=0.05)
     text(s, 6.95, py + 0.08, 5.6, 0.28, "2 · THE RESPONSE  ·  200 OK", 10, K.DIM, bold=True, autofit=False)
     text(s, 6.95, py + 0.42, 5.6, 1.28, reply, 12.5, "F1EDE4", font=MONO, cw=0.62, lh=1.08, minpt=9)
-    tip(D, s, "In the agent, {{ $json.body.message }} reads the question; memory is keyed on {{ $json.body.sessionId }}.", y=6.45)
+    tip(D, s, "In the agent, {{ $json.body.message }} reads the question; memory is keyed on {{ $('Chat Webhook').item.json.body.sessionId }}.", y=6.45)
     return s

@@ -1,6 +1,6 @@
 # Quorvia ERP — User Guide (Sample)
 
-*Fictitious sample data for the C978 course (v2.x). Quorvia Electronics Pte Ltd, Quorvia ERP, all SKUs, codes and figures are invented. Use it to build and test your RAG chatbot.*
+*Fictitious sample data for the C978 course (v3.0). Quorvia Electronics Pte Ltd, Quorvia ERP, all SKUs, codes and figures are invented. Use it to build and test your RAG chatbot.*
 
 ## About Quorvia ERP
 

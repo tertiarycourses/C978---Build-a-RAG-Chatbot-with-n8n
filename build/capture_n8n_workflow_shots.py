@@ -1,6 +1,6 @@
 """Screenshot every lab workflow canvas in n8n for the deck: assets/shots/n8n-lab-NN.png.
 
-    python3 build/capture_n8n_workflow_shots.py            # all 9 labs
+    python3 build/capture_n8n_workflow_shots.py            # Labs 7, 8, 10, 11 (the rest: assets/shots/user/)
     python3 build/capture_n8n_workflow_shots.py 2 8        # some labs
     python3 build/capture_n8n_workflow_shots.py --cleanup  # remove the throwaway container + volume
 
@@ -20,12 +20,15 @@ OUT = os.path.join(ROOT, "assets", "shots")
 BASE, NAME, VOL, EMAIL = "http://localhost:5679", "c978-shot", "c978-shot-data", "trainer@example.com"
 NEED = {"lmChatOpenAi": "openAiApi", "embeddingsOpenAi": "openAiApi", "rerankerCohere": "cohereApi",
         "vectorStorePinecone": "pineconeApi", "gmail": "gmailOAuth2",
-        "httpRequestTool": "httpHeaderAuth"}
+        "httpRequestTool": "httpHeaderAuth", "gmailTool": "gmailOAuth2", "mistralAi": "mistralCloudApi",
+        "googleSheets": "googleSheetsOAuth2Api"}
 CREDS = {"openAiApi": ("OpenAI account", {"apiKey": "sk-placeholder"}),
          "cohereApi": ("Cohere account", {"apiKey": "placeholder"}),
          "pineconeApi": ("Pinecone account", {"apiKey": "placeholder"}),
          "gmailOAuth2": ("Gmail account", {"clientId": "placeholder", "clientSecret": "placeholder"}),
-         "httpHeaderAuth": ("Firecrawl API key", {"name": "Authorization", "value": "Bearer placeholder"})}
+         "httpHeaderAuth": ("Firecrawl API key", {"name": "Authorization", "value": "Bearer placeholder"}),
+         "mistralCloudApi": ("Mistral Cloud account", {"apiKey": "placeholder"}),
+         "googleSheetsOAuth2Api": ("Google Sheets account", {"clientId": "placeholder", "clientSecret": "placeholder"})}
 
 def sh(*a): return subprocess.run(a, capture_output=True, text=True)
 
@@ -34,7 +37,7 @@ if "--cleanup" in sys.argv:
     if os.path.exists(os.path.join(STATE, "pw.txt")): os.remove(os.path.join(STATE, "pw.txt"))
     print("removed", NAME, VOL); sys.exit(0)
 
-labs = [int(x) for x in sys.argv[1:]] or list(range(1, 10))
+labs = [int(x) for x in sys.argv[1:]] or [7, 8, 10, 11]   # v3.0: Labs 1-3, 5, 6, 9 use the owner's own canvas shots (assets/shots/user/)
 os.makedirs(STATE, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 if NAME not in sh("docker", "ps", "--format", "{{.Names}}").stdout.split():
     if NAME in sh("docker", "ps", "-a", "--format", "{{.Names}}").stdout.split():
@@ -44,7 +47,7 @@ if NAME not in sh("docker", "ps", "--format", "{{.Names}}").stdout.split():
            "-v", f"{VOL}:/home/node/.n8n", "n8nio/n8n:latest")
 for _ in range(60):
     try:
-        if requests.get(BASE + "/healthz", timeout=2).ok: break
+        if requests.get(BASE + "/rest/credentials", timeout=2).status_code == 401: break   # REST routes are up (401 = needs login; /healthz and /rest/settings answer earlier)
     except Exception: pass
     time.sleep(2)
 
@@ -56,6 +59,7 @@ if not os.path.exists(pwf):
     r.raise_for_status(); open(pwf, "w").write(pw)
 PW = open(pwf).read()
 s.post(BASE + "/rest/login", json=dict(emailOrLdapLoginId=EMAIL, password=PW)).raise_for_status()
+s.post(BASE + "/rest/me/survey", json={"version": "v4"})   # a new owner gets the "Customize n8n to you" modal over every canvas
 
 have = {c["type"]: {"id": c["id"], "name": c["name"]} for c in s.get(BASE + "/rest/credentials").json()["data"]}
 for t, (name, data) in CREDS.items():
@@ -83,7 +87,7 @@ with sync_playwright() as p:
     for n in labs:
         pg.goto(f"{BASE}/workflow/{ids[n]}"); pg.wait_for_selector(".vue-flow__node", timeout=30000)
         pg.wait_for_timeout(1500)
-        for sel in ["button:has-text('Got it')", "button:has-text('Dismiss')", "[data-test-id='close-button']", ".el-dialog__headerbtn"]:
+        for sel in ["button:has-text('Skip')", "button:has-text('Get started')", "button:has-text('Got it')", "button:has-text('Dismiss')", "[data-test-id='close-button']", ".el-dialog__headerbtn"]:
             try:
                 if pg.is_visible(sel): pg.click(sel)
             except Exception: pass
@@ -99,5 +103,11 @@ with sync_playwright() as p:
             const t = (b.innerText || '').trim();
             if (/^(Open chat|Execute( workflow)?|Hide chat)$/.test(t)) b.style.visibility = 'hidden'; })""")
         pg.wait_for_timeout(300)
-        out = os.path.join(OUT, f"n8n-lab-{n:02d}.png"); pg.screenshot(path=out); print("saved", os.path.relpath(out, ROOT))
+        # n8n 3.x: shoot the canvas element only, with its floating panels hidden (the sidebar width and the
+        # control positions move between releases, so fixed crop boxes left chrome in the v3.0 shots)
+        pg.add_style_tag(content=".vue-flow__panel, .vue-flow__controls, [class*='canvasControls'], [class*='CanvasControls'],"
+                                 " [data-test-id='canvas-controls'], [data-test-id*='logs'] { visibility: hidden !important; }")
+        pg.wait_for_timeout(300)
+        out = os.path.join(OUT, f"n8n-lab-{n:02d}.png"); pg.locator(".vue-flow").first.screenshot(path=out)
+        print("saved", os.path.relpath(out, ROOT))
     b.close()

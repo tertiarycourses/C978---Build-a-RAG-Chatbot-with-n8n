@@ -1,0 +1,13 @@
+Create a single-file website: one index.html with the CSS and JavaScript inside it, no external libraries.
+It is the "Quorvia ERP Help Desk" page for staff of Quorvia Electronics, a fictitious electronics company.
+
+1. A header with the company name and a one-line welcome.
+2. A chat box: a list of messages, a text input and a Send button (Enter also sends).
+3. A Settings panel (a gear button) with one field, "Webhook URL", and a Save button.
+   Save the URL in localStorage and load it again when the page opens.
+4. When the user sends a message, POST JSON to the Webhook URL with the header Content-Type: application/json:
+   {"message": "<the text the user typed>", "sessionId": "<a random ID made once and kept in localStorage>"}
+5. Show the "reply" field of the JSON response as the bot's message. While waiting, show "typing…".
+   If no URL is saved, or the request fails, show a clear error message in the chat.
+6. A clean, modern, mobile-friendly design.
+Give me the complete file in one code block.

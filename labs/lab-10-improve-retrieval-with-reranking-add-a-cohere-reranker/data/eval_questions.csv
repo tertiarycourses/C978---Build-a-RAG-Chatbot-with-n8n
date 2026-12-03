@@ -1,0 +1,13 @@
+id,question,expected_po,expected_answer,focus
+Q01,What is the total amount including GST of the purchase order for the AOI camera upgrade on Line 3 (four camera modules)?,PO-2026-00012,"S$60,960.00",chunking
+Q02,Who approved the purchase order for the freight forwarding of finished goods to Ho Chi Minh City for the Q3 rollout?,PO-2026-00047,Ms Evelyn Quah,chunking
+Q03,What is the total amount including GST of the purchase order for the laptop refresh for the whole Engineering department?,PO-2026-00083,"S$71,242.40",chunking
+Q04,What is the required delivery date on the urgent PO that replaces the failed network switches in the Tuas IT room?,PO-2026-00058,27 July 2026,chunking
+Q05,What are the payment terms on the purchase order for the export packaging for the project MANTA field-trial shipment?,PO-2026-00064,30% deposit,chunking
+Q06,How much of the PO that was partially received on GRN-2026-0912 has been received so far?,PO-2026-00071,60%,chunking
+Q07,Why was purchase order PO-2026-00025 cancelled?,PO-2026-00025,duplicate,chunking
+Q08,Which supplier is purchase order PO-2026-00007 placed with?,PO-2026-00007,Norvane Test Instruments Pte Ltd,reranking
+Q09,What is the total amount including GST on purchase order PO-2026-00033?,PO-2026-00033,"S$17,861.85",reranking
+Q10,What is the required delivery date for purchase order PO-2026-00052?,PO-2026-00052,12 July 2026,reranking
+Q11,Who approved purchase order PO-2026-00076?,PO-2026-00076,Ms Karen Toh,reranking
+Q12,Who requested purchase order PO-2026-00091?,PO-2026-00091,Lim Jia Hui,reranking

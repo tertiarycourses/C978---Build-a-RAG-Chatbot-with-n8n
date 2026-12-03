@@ -2,14 +2,14 @@
  * Quorvia ERP Portal (fictitious company, for training only).
  *
  * You do NOT need to edit this file. Click "Setup" in the top-right menu and
- * paste your n8n Production webhook URL (and, for Lab 8, the approver email). The
+ * paste your n8n Production webhook URL (and, for Lab 7, the escalation email). The
  * values are stored in this browser (localStorage) and survive a page reload.
  *
  * Optionally pre-fill them here so the page ships ready-to-run:
  */
 const DEFAULTS = {
   chatWebhook: "",
-  approverEmail: "",
+  escalationEmail: "",
 };
 const SETTING_KEYS = Object.keys(DEFAULTS);
 
@@ -142,7 +142,7 @@ function describeWebhookError(error) {
   }
 
   if (message.includes("500")) {
-    return "500 — the workflow ran but errored. Check the n8n execution log; the usual cause is a missing Approver email in Setup, or a credential (OpenAI, Cohere or Gmail) that needs re-selecting.";
+    return "500 — the workflow ran but errored. Check the n8n execution log; the usual cause is a credential (OpenAI, Gmail or Cohere) that needs re-selecting after import.";
   }
 
   if (message.includes("Webhook returned")) {
@@ -432,7 +432,7 @@ async function sendChatMessage(text) {
         type: "chat",
         message,
         sessionId,
-        approverEmail: settings.approverEmail,
+        escalationEmail: settings.escalationEmail,
         source: "quorvia-erp-portal",
       }),
     });
@@ -458,7 +458,11 @@ function askAbout(poNumber) {
     return;
   }
   openChat();
-  const question = `Tell me about ${poNumber}: supplier, total, approver, delivery date and status.`;
+  // Vector search matches meaning, not ID numbers (C978 v3.0 RAG tests, 3 Dec 2026): ask about what was bought.
+  const po = (window.QUORVIA_POS || []).find((row) => row.po_number === poNumber);
+  const question = po
+    ? `Tell me about the purchase order for ${po.purpose.charAt(0).toLowerCase() + po.purpose.slice(1)}: its PO number, supplier, total, approver, delivery date and status.`
+    : `Tell me about ${poNumber}: supplier, total, approver, delivery date and status.`;
   if (chatBusy) {
     chatInput.value = question;
     return;
@@ -486,9 +490,9 @@ const setupSave = document.querySelector("#setupSave");
 const setupClear = document.querySelector("#setupClear");
 const setupBadge = document.querySelector("#setupBadge");
 const chatWebhookInput = document.querySelector("#chatWebhook");
-const approverEmailInput = document.querySelector("#approverEmail");
+const escalationEmailInput = document.querySelector("#escalationEmail");
 const chatStatusEl = document.querySelector("#chatStatus");
-const approverStatusEl = document.querySelector("#approverStatus");
+const escalationStatusEl = document.querySelector("#escalationStatus");
 const testChat = document.querySelector("#testChat");
 const connectionDot = document.querySelector("#connectionDot");
 const connectionNote = document.querySelector("#connectionNote");
@@ -498,7 +502,7 @@ function setStatus(el, message, type) {
   el.className = `setup-status ${type || ""}`.trim();
 }
 
-/* Red dot until the chat webhook is in place (v2.2: the requisition form is retired; the approver email is only for Lab 8). */
+/* Red dot until the chat webhook is in place (the escalation email is only for Lab 7). */
 function refreshBadge() {
   const ready = Boolean(settings.chatWebhook);
   setupBadge.hidden = false;
@@ -530,17 +534,17 @@ function applyUrlField(input, statusEl, key) {
 function applySettings() {
   let ok = applyUrlField(chatWebhookInput, chatStatusEl, "chatWebhook");
 
-  const approver = approverEmailInput.value.trim();
-  approverEmailInput.value = approver;
-  if (approver && !isValidEmail(approver)) {
-    setStatus(approverStatusEl, "Enter a valid email address.", "error");
+  const escalation = escalationEmailInput.value.trim();
+  escalationEmailInput.value = escalation;
+  if (escalation && !isValidEmail(escalation)) {
+    setStatus(escalationStatusEl, "Enter a valid email address.", "error");
     ok = false;
   } else {
-    settings.approverEmail = approver;
+    settings.escalationEmail = escalation;
     setStatus(
-      approverStatusEl,
-      approver ? "Approval requests will be emailed here." : "",
-      approver ? "success" : ""
+      escalationStatusEl,
+      escalation ? "Questions the assistant can't answer will be escalated here." : "",
+      escalation ? "success" : ""
     );
   }
 
@@ -600,7 +604,7 @@ async function testWebhook(kind, url, statusEl, button) {
     } else if (response.status === 500) {
       setStatus(
         statusEl,
-        "500 — the workflow ran but errored. Check the n8n execution log (often a missing approver email or a credential that needs re-selecting).",
+        "500 — the workflow ran but errored. Check the n8n execution log (often a credential that needs re-selecting after import).",
         "error"
       );
     } else {
@@ -648,14 +652,14 @@ setupSave.addEventListener("click", () => {
 });
 
 setupClear.addEventListener("click", () => {
-  [chatWebhookInput, approverEmailInput].forEach((input) => {
+  [chatWebhookInput, escalationEmailInput].forEach((input) => {
     input.value = "";
   });
   SETTING_KEYS.forEach((key) => {
     settings[key] = "";
   });
   writeSettings(settings);
-  [chatStatusEl, approverStatusEl].forEach((el) => setStatus(el, "", ""));
+  [chatStatusEl, escalationStatusEl].forEach((el) => setStatus(el, "", ""));
   refreshBadge();
 });
 
@@ -665,7 +669,7 @@ testChat.addEventListener("click", () => {
   testWebhook("chat", url, chatStatusEl, testChat);
 });
 
-[chatWebhookInput, approverEmailInput].forEach((input) => {
+[chatWebhookInput, escalationEmailInput].forEach((input) => {
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       event.preventDefault();
@@ -693,10 +697,10 @@ document.addEventListener("keydown", (event) => {
 });
 
 chatWebhookInput.value = settings.chatWebhook;
-approverEmailInput.value = settings.approverEmail;
+escalationEmailInput.value = settings.escalationEmail;
 refreshBadge();
 initPurchaseOrders();
 
-if (!settings.chatWebhook) {   // the approver email is optional: only Lab 8 uses it
+if (!settings.chatWebhook) {   // the escalation email is optional: only Lab 7 uses it
   openSetup();
 }

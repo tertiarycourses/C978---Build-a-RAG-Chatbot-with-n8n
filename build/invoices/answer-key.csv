@@ -1,0 +1,7 @@
+invoice_no,customer_name,item,price,due_date,category
+QE-INV-2026-0412,Meridian Robotics Pte Ltd,"QB-MCU48 Microcontroller board, 48-pin, QS-TEMP2 Temperature sensor module",3335.40,2026-09-13,paid
+QE-INV-2026-0437,Lumenhaus Lighting Sdn Bhd,QP-24V60 Power supply 24 V 60 W,1752.00,2026-10-03,overdue
+QE-INV-2026-0455,Northwind Medical Devices Pte Ltd,"QT-7IN Touch display 7-inch, QB-MCU48 Microcontroller board, 48-pin",3597.00,2026-10-19,overdue
+QE-INV-2026-0468,Harbourline Automation Pte Ltd,"QS-HUM3 Humidity sensor module, Calibration service (per batch)",1651.35,2026-11-01,paid
+QE-INV-2026-0479,"Brightpath Smart Farming Co., Ltd","QS-SOIL1 Soil moisture sensor module, QB-MCU32 Microcontroller board, 32-pin",2615.00,2026-11-15,overdue
+QE-INV-2026-0491,Vantage Kiosk Systems Pte Ltd,"QT-10IN Touch display 10.1-inch, QP-12V30 Power supply 12 V 30 W",2904.85,2026-11-29,overdue

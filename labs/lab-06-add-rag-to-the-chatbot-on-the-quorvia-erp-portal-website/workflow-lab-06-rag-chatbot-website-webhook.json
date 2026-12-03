@@ -1,0 +1,375 @@
+{
+  "name": "Quorvia ERP Help Assistant – Lab 6 RAG chatbot on the ERP portal (webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Lab 6 – Load the Quorvia purchase orders",
+        "formDescription": "Select ALL 100 files in this lab's data/purchase-orders/ folder (click one file, then Ctrl+A / Cmd+A) and submit.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "PO PDF files",
+              "fieldType": "file",
+              "multipleFiles": true,
+              "acceptFileTypes": ".pdf",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bce8f83f-268e-576c-942e-c90cee59b591",
+      "name": "Upload the PO PDFs",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "bce8f83f-268e-576c-942e-c90cee59b591"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "quorvia_po",
+          "mode": "list",
+          "cachedResultName": "quorvia_po"
+        },
+        "embeddingBatchSize": 5000,
+        "clearStore": true
+      },
+      "id": "2f616954-1b37-5ab0-b47a-32905d844347",
+      "name": "Simple Vector Store (insert)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 2000,
+        "chunkOverlap": 0,
+        "options": {}
+      },
+      "id": "9a5a378d-125d-56fa-b069-e5faafc43fe5",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        520,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "allInputData",
+        "loader": "pdfLoader",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "id": "64a3c62c-aa6c-536e-a747-d92d0198e905",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "643148dc-c0ad-505f-aedd-bc091aad34f4",
+      "name": "Embeddings OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        260,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "quorvia-erp-chat",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "da449ef7-b9e7-5910-871a-d6f214bf582a",
+      "name": "Chat Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        900,
+        0
+      ],
+      "webhookId": "c1437613-e6ba-57df-b299-160122ccd3b7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Chat Webhook').item.json.body.message }}",
+        "options": {
+          "systemMessage": "You are the Quorvia ERP Help Assistant for staff of Quorvia Electronics Pte Ltd. You answer questions about the company's purchase orders (POs).\n\nAlways use the 'Search Quorvia POs' tool and answer only from the PO text it returns. Say which PO number your answer comes from. If the answer is not in the PO text, say you can't find it in the purchase orders. Keep answers short."
+        }
+      },
+      "id": "5a19f939-131b-5fd0-b148-55668a9c7e7f",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "f44bae18-1024-55b2-b317-dc426875b7e2",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1060,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Chat Webhook').item.json.body.sessionId }}",
+        "contextWindowLength": 8
+      },
+      "id": "b929667b-ec20-59f4-9fc8-6ddf94528a43",
+      "name": "Website Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "memoryKey": {
+          "__rl": true,
+          "value": "quorvia_po",
+          "mode": "list",
+          "cachedResultName": "quorvia_po"
+        },
+        "toolDescription": "Search the 100 Quorvia purchase orders. Send a short query with the PO number and the key words of the question.",
+        "topK": 15,
+        "includeDocumentMetadata": false
+      },
+      "id": "1353ce9c-9b2c-562f-88f0-58c9f8f981f9",
+      "name": "Search Quorvia POs",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        1460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "options": {}
+      },
+      "id": "3bb00eeb-bd6f-5eb4-ad68-a6ce43fe957c",
+      "name": "Embeddings OpenAI (search)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1460,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: $json.output } }}",
+        "options": {}
+      },
+      "id": "0de1c1af-4551-5d46-88db-5b47567a38e7",
+      "name": "Respond to Chat",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1500,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 1 — publish, then load the POs\nSelect your **OpenAI** credential on every OpenAI node. **Publish**, open **Upload the PO PDFs** → copy its **Production URL** → open it in a new tab → submit all 100 PDFs.",
+        "width": 600,
+        "height": 230,
+        "color": 7
+      },
+      "id": "8f602153-e979-532b-bc88-1bd12c4ee537",
+      "name": "Note 12",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 2 — connect the portal\nCopy the **Production URL** of **Chat Webhook** (…/webhook/quorvia-erp-chat) into the portal's ⚙ **Setup** → Save → Test. Then click **Ask** on a PO row.\nThe portal sends `{ message, sessionId }`; **Respond to Chat** sends back `{ reply }`.",
+        "width": 700,
+        "height": 240,
+        "color": 5
+      },
+      "id": "07fc7482-e059-520f-a7d3-08ebab11f9d7",
+      "name": "Note 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        840,
+        -280
+      ]
+    }
+  ],
+  "connections": {
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload the PO PDFs": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store (insert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store (insert)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store (insert)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI (search)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Search Quorvia POs",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Quorvia POs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

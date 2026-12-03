@@ -1,6 +1,6 @@
 """
 SINGLE SOURCE OF TRUTH — C978 Build a RAG Chatbot with n8n (non-WSQ).
-v2.x (ERP edition): every demo, lab and example uses the ERP system of a
+v2.x and v3.x (ERP edition): every demo, lab and example uses the ERP system of a
 fictitious electronics company, Quorvia Electronics Pte Ltd ("Quorvia ERP"),
 with 100 purchase-order PDFs as the main knowledge base. The v1.0 standard
 edition (Summit Gear) is in git history and courseware/archive/.
@@ -23,7 +23,7 @@ NON-WSQ RULES — the engine enforces these, do not reintroduce them here:
 TITLE        = "Build a RAG Chatbot with n8n (C978)"
 SHORT_TITLE  = "Build a RAG Chatbot with n8n (C978)"   # used in output filenames
 COURSE_CODE  = "C978"                                  # non-WSQ code — never a TGS- ref
-VERSION      = "v2.3"
+VERSION      = "v3.0"
 VERSION_DATE = "3 December 2026"
 ORG          = "Tertiary Infotech Academy Pte Ltd"
 UEN          = "UEN: 201200696W"
@@ -54,27 +54,27 @@ LAB_ACCOUNTS = {
 }
 
 # ------------------------------------------------------------------ outcomes
-DAILY_TIMING = "9:00–18:00, optional bonus to 18:30"   # the bonus row is not class time (C978 QA)
+DAILY_TIMING = "9:00–18:00, optional bonus to 19:00"   # the bonus row is not class time (C978 QA)
 
 LEARNING_OUTCOMES = [
-    "LO1: Explain the four parts of an AI agent (the model and its sampling parameters, memory, tools and instructions) and build an AI agent with tools in n8n.",
-    "LO2: Connect an AI agent to a website chatbot through a webhook and test it with edge-case prompts that reveal wrong answers.",
-    "LO3: Explain how Retrieval-Augmented Generation works (embeddings, vector stores and retrieval) and why chatbots need it.",
-    "LO4: Build a RAG chatbot that answers from 100 purchase-order PDFs in n8n's built-in vector store and serve it to a website through a webhook.",
-    "LO5: Compare fixed-size and semantic chunking and measure their effect on retrieval accuracy.",
-    "LO6: Improve retrieval with a reranker and upgrade the website RAG chatbot with semantic chunking and reranking.",
-    "LO7: Build a multi-agent system in which an orchestrator agent delegates to a RAG research agent and an email-drafting agent, with a person approving every action.",
-    "LO8: Move the knowledge base to a persistent vector database (Pinecone) and plan the steps that take the assistant to production.",
+    "LO1: Build an n8n workflow that starts from a trigger (a form) and acts (sends an email), publish it, and share its production URL as a QR code.",
+    "LO2: Explain the four parts of an AI agent (the model and its sampling parameters, memory, tools and instructions) and build an AI agent with tools, including the Firecrawl MCP server, in n8n.",
+    "LO3: Connect an AI agent to a website chatbot through a webhook and test it with edge-case prompts that reveal wrong answers.",
+    "LO4: Use an AI chatbot (ChatGPT) to build a chatbot website and connect it to an n8n webhook through its production URL.",
+    "LO5: Explain how Retrieval-Augmented Generation works (tokens, embeddings, chunking, vector stores and retrieval) and build a RAG chatbot that answers from 100 purchase-order PDFs in n8n's built-in vector store.",
+    "LO6: Add the RAG chatbot to the ERP website and put a human in the loop, so that questions the chatbot cannot answer are escalated to a person with the asker's name and email.",
+    "LO7: Build a multi-agent system on the ERP website in which a text classifier routes each question to a specialist AI agent with its own RAG knowledge base.",
+    "LO8: Build a document-processing workflow that reads invoices with OCR, extracts and classifies their fields with an AI model and logs them to Google Sheets.",
 ]
 LO_TITLES = [
+    "Trigger + production URL",
     "AI agent parts",
     "Webhook chatbot",
-    "How RAG works",
+    "Your own chatbot website",
     "RAG chatbot",
-    "Chunking",
-    "Reranking",
-    "Multi-agent + HITL",
-    "Persist & deploy",
+    "RAG + human in the loop",
+    "Classifier + agents",
+    "OCR invoice pipeline",
 ]
 
 # ------------------------------------------------------------------ topics
@@ -82,73 +82,77 @@ LO_TITLES = [
 # as both slide tiles and Learner-Guide bullets. `weighting` = share of course time.
 TOPICS = [
     dict(num=1, code="01",
-         title="AI Agents",
-         subtitle="From LLM to AI agent · The model and its sampling parameters · Memory · Tools · Instructions · Webhooks: connecting the agent to a website chatbot · Edge cases",
-         weighting="21%",
+         title="AI Agent and Webhook",
+         subtitle="Workflows, triggers and actions · Form to email · Production URLs and QR codes · From LLM to AI agent · The model and its sampling parameters · Memory · Tools and MCP (Firecrawl) · Instructions",
+         weighting="20%",
          concepts=[
+            "Workflow — a chain of nodes in n8n: a trigger starts it (a form, a chat message, a webhook call) and action nodes do the work (send an email, call a model).",
+            "Form Trigger and production URL — n8n hosts the form; the Test URL works only while you listen in the editor, the Production URL works whenever the workflow is published. A QR code of the Production URL opens the form on any phone.",
             "Large language model (LLM) — predicts the next token from everything before it; tokens, the context window, the maximum output and the knowledge cut-off describe any model.",
             "Sampling parameters — temperature, top-p and the maximum number of tokens decide how the model picks each next token: low temperature for repeatable answers, higher for creative wording.",
             "AI agent — a model that reads a request, follows its instructions and decides which tools to call; in n8n the AI Agent node wires the model, memory, tools and instructions together.",
             "Memory — the model remembers nothing between calls; Simple Memory resends the last few turns of the conversation so follow-up questions work.",
-            "Tools — functions the agent may call, each with a name and a description that tells the model when to use it: a Calculator for sums, Date & Time for today's date, Firecrawl web search for current public facts.",
+            "Tools and MCP — functions the agent may call, each with a description that tells the model when to use it: a Calculator, Date & Time, and the Firecrawl MCP server, which gives the agent web search and page scraping through the Model Context Protocol.",
             "Instructions — the System Message gives the agent its identity, what it knows, when to use each tool and what it must refuse.",
-            "Webhook — a URL that starts a workflow when another system, such as a website's chat widget, sends it data; with a 'Respond to Webhook' node the workflow sends its answer back to the page.",
-            "Edge cases — boundary values, GST, arithmetic, made-up facts, rule evasion and prompt injection show where an agent can be wrong; test them before anyone relies on it.",
          ]),
     dict(num=2, code="02",
-         title="RAG Chatbot",
-         subtitle="Why chatbots need RAG · Embeddings, vector stores and retrieval · Ingesting 100 PO PDFs into the built-in vector store · A RAG chatbot with memory · Serving it to the website",
-         weighting="29%",
+         title="Chatbot with an AI Agent on the ERP Website",
+         subtitle="Webhooks: a website calls n8n · Respond to Webhook · CORS and session IDs · Edge cases · Building a chatbot website with ChatGPT · The production URL in the website's settings",
+         weighting="30%",
+         concepts=[
+            "Webhook — a URL that starts a workflow when another system, such as a website's chat widget, sends it data; with a 'Respond to Webhook' node the workflow sends its answer back to the page.",
+            "The chat contract — the website POSTs { message, sessionId } and shows the { reply } it gets back; memory is keyed on the sessionId so each visitor has their own conversation.",
+            "Allowed origins (CORS) — a browser only lets a page call n8n if the webhook allows the page's origin; the class webhooks allow any origin (*).",
+            "Edge cases — boundary values, GST, arithmetic, made-up facts, rule evasion and prompt injection show where an agent can be wrong; test them before anyone relies on it.",
+            "Building a website with an AI chatbot — describe the page you want to ChatGPT (layout, chat box, settings panel, the request and the reply), save its answer as index.html and open it in the browser.",
+            "The webhook setting — the website stores the n8n Production URL in its settings (in the browser), so the same page can talk to any of your agents.",
+         ]),
+    dict(num=3, code="03",
+         title="RAG: Add Knowledge to the ERP Website Chatbot",
+         subtitle="Why chatbots need RAG · Tokens and embeddings · Chunking: one PO per chunk · Vector stores and retrieval · Ingesting 100 PO PDFs · A RAG chatbot with memory · RAG on the ERP website · Human in the loop",
+         weighting="25%",
          concepts=[
             "Retrieval-Augmented Generation (RAG) — the model is given relevant passages from your own documents at question time, so answers are grounded in your knowledge, not just the model's training.",
             "Why chatbots need RAG — a plain LLM chatbot answers from general training and can confidently make things up; RAG lets it answer from current, private, authoritative content.",
             "Embeddings — text is turned into numeric vectors that capture meaning, so passages with similar meaning sit close together.",
+            "Chunking — documents are cut into chunks before they are embedded; the labs keep each purchase order whole in one chunk (Recursive Character Text Splitter, 2,000 characters), so every chunk carries its own PO number.",
             "Vector store — a database that holds the vectors and finds the closest matches to a query; n8n's built-in Simple Vector Store keeps them in memory.",
-            "Document ingestion — a form uploads the 100 purchase-order PDFs; the Default Data Loader reads each PDF and splits the text into chunks, and each chunk is embedded and inserted into the vector store.",
-            "Vector store as a tool — the AI Agent calls the store in retrieve mode ('Search Quorvia POs'), reads the returned chunks and answers from them.",
-            "Chat memory — Simple Memory keeps the last few turns of each conversation so follow-up questions work.",
-            "Serving the chatbot — a Webhook and a 'Respond to Webhook' node connect the RAG chatbot to the Quorvia ERP Portal's chat widget.",
-         ]),
-    dict(num=3, code="03",
-         title="RAG Chunking and Reranking",
-         subtitle="Fixed-size vs semantic chunking · Measuring retrieval with a test set · Reranking with Cohere · Upgrading the website chatbot",
-         weighting="25%",
-         concepts=[
-            "Chunking — how documents are cut into pieces decides what the chatbot can find; a fact split across two chunks may never be retrieved whole.",
-            "Fixed-size chunking — cut every N characters; simple and fast, but it can split a sentence, a number or a table row.",
-            "Semantic chunking — start a new chunk where the meaning changes, so each chunk holds one complete idea; Lab 5 cuts only at section and line breaks with the Recursive Character Text Splitter, and advanced versions compare sentence embeddings to find the breaks.",
-            "Measuring retrieval — ask the same test questions of each setting and count a hit only when a returned chunk comes from the right PO and contains the answer.",
-            "Reranking — the vector store returns a wide shortlist (top 20) and a reranker such as Cohere Rerank re-scores each chunk against the question, keeping only the best few.",
-            "Trade-offs — semantic chunking costs more embedding calls at ingestion; reranking adds an API call and a little latency to every question.",
+            "Vector store as a tool — the AI Agent calls the store in retrieve mode ('Search Quorvia POs'), reads the returned chunks (top 15) and answers from them; vector search matches meaning, so ask about what was bought, not only a PO number.",
+            "Chat memory and the website — Simple Memory keeps each visitor's conversation, and the same webhook pattern as Topic 2 puts the RAG chatbot on the Quorvia ERP Portal.",
+            "Check the answers — a RAG answer can still name the wrong PO or invent a count; compare it with the source document before anyone relies on it.",
+            "Human in the loop — a chatbot should hand over what it can't answer: the agent asks for the person's name and email, then a Gmail tool ('Escalate to a human') emails the question, name and email to the team, and a person replies.",
          ]),
     dict(num=4, code="04",
-         title="Multi-Agent Systems with RAG and Human in the Loop",
-         subtitle="Orchestrator and specialist agents · Agents as tools · Human approval of actions · Persistent vector databases (Pinecone) · Going to production",
+         title="Multi-Agent System: a Classifier Routes to Agents with Their Own RAG",
+         subtitle="One agent vs a team of agents · The Text Classifier as a router · Specialist agents, each with its own knowledge base · A fallback · The multi-agent system on the ERP website · Reading invoices with OCR and an Information Extractor · Going to production",
          weighting="25%",
          concepts=[
-            "Multi-agent system — an orchestrator agent splits the work and delegates to specialist agents, each with its own instructions and tools.",
-            "Agents as tools — in n8n the 'AI Agent Tool' node lets one agent call another; the orchestrator decides when from the tool's description.",
-            "RAG research agent — a specialist that only searches the purchase orders (semantic chunks + reranker) and reports facts with PO numbers.",
-            "Email-drafting agent — a specialist that turns those facts into a clear, polite email, and never sends anything itself.",
-            "Human in the loop for actions — answers go straight back to the user, but any action (expedite, cancel, chase a supplier) is drafted and sent to a person who must approve it first.",
-            "Persistent vector database — Pinecone keeps the vectors in a cloud index, so the knowledge base survives restarts and can be shared by every workflow.",
-            "Production checklist — staff sign-in, a specific allowed origin, rate limiting and logging, scheduled re-ingestion, and live ERP data through an API rather than the vector store.",
+            "Multi-agent system — the work is split between specialist agents, each with one job, its own instructions and its own tools.",
+            "Router — n8n's Text Classifier node reads the question and sends it down one branch: 'Purchase orders', 'ERP help and policies', or 'Other'.",
+            "Specialist agents with their own RAG — the PO Agent searches the 100 purchase orders; the ERP Help Agent searches the ERP knowledge pack (user guide, policies, helpdesk FAQ). Each has its own vector store.",
+            "Fallback — questions that fit no category get a polite fixed reply instead of a guess.",
+            "Shared memory — one Simple Memory, keyed on the session, lets a follow-up question work whichever agent answers it.",
+            "OCR and information extraction — the Mistral AI node reads a scanned or PDF invoice into text (optical character recognition); the Information Extractor node turns that text into named fields and classifies the invoice (paid or overdue), ready for a Google Sheets row.",
+            "Production checklist — staff sign-in, a specific allowed origin, rate limiting and logging, a persistent vector database (such as Pinecone) with scheduled re-ingestion, and live ERP data through an API rather than the vector store.",
          ]),
+
     dict(num=5, code="05",
-         title="Bonus: n8n AI Agents with Skills",
-         subtitle="n8n Agents (Preview) · Model and instructions · Skills: a SKILL.md file · Web search · Testing the agent in chat",
-         weighting="optional, self-paced",
+         title="Bonus: Advanced Topics",
+         subtitle="Fixed-size vs semantic chunking · Measuring retrieval with a test set · Reranking with Cohere · Upgrading the website chatbot · n8n Agents with skills",
+         weighting="optional",
          concepts=[
-            "n8n Agents — n8n's Agents area builds an agent without a workflow canvas: a model, instructions, skills and capabilities such as web search and memory.",
-            "Skill — a Markdown file, SKILL.md, with a short description that tells the agent WHEN to use it and a body that tells it HOW to do one task.",
-            "Instructions vs skills — the instructions are always read; a skill is loaded only when the task matches its description, so an agent can hold many skills without a huge prompt.",
-            "Testing an agent — chat with it in 'Test agent', check each answer against the skill, then publish it.",
+            "Fixed-size chunking — cut every N characters; simple and fast, but it can split a sentence, a number or a PO in two, so a fact may never be retrieved whole.",
+            "Semantic chunking — start a new chunk where the meaning changes, so each chunk holds one complete idea; the Recursive Character Text Splitter cuts at blank lines, then line ends, and at 2,000 characters keeps each PO whole.",
+            "Measuring retrieval — ask the same test questions of each setting and count a hit only when a returned chunk comes from the right PO and contains the answer.",
+            "Reranking — the vector store returns a wide shortlist (top 20) and a reranker such as Cohere Rerank re-scores each chunk against the question, keeping only the best few.",
+            "Trade-offs — bigger chunks cost more tokens to read; reranking adds an API call and a little latency to every question.",
+            "n8n Agents with skills — n8n's Agents area builds an agent outside the canvas; a skill (SKILL.md) packages one task: a description (when to use it) and a body (how).",
          ]),
 ]
 
 # ------------------------------------------------------------------ day themes
 DAY_THEMES = {
-    1: "Build AI agents in n8n, then a RAG chatbot on 100 purchase orders: improve it with chunking and reranking, and grow it into a multi-agent assistant with human approval",
+    1: "Build a form workflow and an AI agent in n8n, put the agent on the ERP website's chatbot, give it 100 purchase orders with RAG and a human in the loop, then build a multi-agent router and an invoice OCR pipeline",
 }
 
 # ------------------------------------------------------------------ schedule
@@ -159,21 +163,24 @@ def SCHEDULE(lab_titles):
     return {
      1: (DAY_THEMES[1], [
         ("9:00","9:20",20,"admin","Welcome, course introduction, ground rules and signing in to your n8n Cloud seat for the labs"),
-        ("9:20","9:50",30,"topic","TOPIC 01 — AI Agents: from LLM to AI agent; the model and its sampling parameters; memory; tools (Firecrawl web search, Calculator, Date & Time); instructions; webhooks that connect the agent to a website chatbot; edge cases (concepts + live demo)"),
-        ("9:50","10:10",20,"lab","Hands-on: "+lab_titles([1])),
+        ("9:20","9:45",25,"topic","TOPIC 01 — AI Agent and Webhook: workflows, triggers and actions; a form that sends an email; production URLs and QR codes; from LLM to AI agent; the model and its sampling parameters; memory; tools and MCP (Firecrawl); instructions (concepts + live demo)"),
+        ("9:45","10:10",25,"lab","Hands-on: "+lab_titles([1])),
         ("10:10","10:45",35,"lab","Hands-on: "+lab_titles([2])),
         ("10:45","11:00",15,"break","Tea break"),
-        ("11:00","11:30",30,"topic","TOPIC 02 — RAG Chatbot: why chatbots need RAG; embeddings, vector stores and retrieval; ingesting 100 purchase-order PDFs into the built-in vector store; the vector store as an agent tool with chat memory; serving the chatbot to a website (concepts + live demo)"),
-        ("11:30","12:15",45,"lab","Hands-on: "+lab_titles([3])),
-        ("12:15","13:00",45,"lab","Hands-on: "+lab_titles([4])),
+        ("11:00","11:20",20,"topic","TOPIC 02 — Chatbot with an AI Agent on the ERP Website: webhooks; Respond to Webhook; CORS and session IDs; edge cases; building a chatbot website with ChatGPT and its webhook setting (concepts + live demo)"),
+        ("11:20","12:10",50,"lab","Hands-on: "+lab_titles([3])),
+        ("12:10","13:00",50,"lab","Hands-on: "+lab_titles([4])),
         ("13:00","14:00",60,"lunch","Lunch break"),
-        ("14:00","14:30",30,"topic","TOPIC 03 — RAG Chunking and Reranking: fixed-size vs semantic chunking; measuring retrieval with a test set; reranking with Cohere; upgrading the website chatbot (concepts + live demo)"),
-        ("14:30","15:45",75,"lab","Hands-on: "+lab_titles([5,6,7])),
+        ("14:00","14:20",20,"topic","TOPIC 03 — RAG: Add Knowledge to the ERP Website Chatbot: why chatbots need RAG; tokens and embeddings; chunking; vector stores and retrieval; ingesting 100 purchase-order PDFs; RAG on the ERP website; human in the loop: escalating to a person (concepts + live demo)"),
+        ("14:20","14:45",25,"lab","Hands-on: "+lab_titles([5])),
+        ("14:45","15:10",25,"lab","Hands-on: "+lab_titles([6])),
+        ("15:10","15:45",35,"lab","Hands-on: "+lab_titles([7])),
         ("15:45","16:00",15,"break","Tea break"),
-        ("16:00","16:25",25,"topic","TOPIC 04 — Multi-Agent Systems with RAG and Human in the Loop: orchestrator and specialist agents; agents as tools; human approval of actions; persistent vector databases (Pinecone); going to production (concepts + live demo)"),
-        ("16:25","17:45",80,"lab","Hands-on: "+lab_titles([8,9])),
+        ("16:00","16:15",15,"topic","TOPIC 04 — Multi-Agent System: one agent vs a team; the Text Classifier as a router; specialist agents with their own RAG; a fallback; on the ERP website; reading invoices with OCR and an Information Extractor; going to production (concepts + live demo)"),
+        ("16:15","17:05",50,"lab","Hands-on: "+lab_titles([8])),
+        ("17:05","17:45",40,"lab","Hands-on: "+lab_titles([9])),
         ("17:45","18:00",15,"recap","Course wrap-up, going to production and next steps"),
-        ("18:00","18:30",30,"bonus","BONUS (optional, self-paced after class) — TOPIC 05 n8n AI Agents with Skills: "+lab_titles([10])),
+        ("18:00","19:00",60,"bonus","BONUS (optional, self-paced after class) — Advanced Topics: reranking with Cohere, semantic chunking, n8n Agents with skills: "+lab_titles([10, 11, 12])),
      ]),
     }
 
@@ -183,7 +190,7 @@ COURSE_OVERVIEW = dict(
     concepts_title="What a RAG Chatbot Really Is",
     concepts=[
         "A grounded answerer — instead of guessing from general training, the chatbot answers from your own ERP documents.",
-        "Two workflows, one bot — you ingest documents once, then answer questions against them again and again.",
+        "Two paths, one bot — you ingest documents once, then answer questions against them again and again.",
         "Built with nodes, not code — everything is assembled visually on the n8n canvas, so no programming is required.",
         "Honest by design — a good RAG chatbot says 'I don't know' when the answer is not in your knowledge base.",
     ],
@@ -197,15 +204,15 @@ COURSE_OVERVIEW = dict(
     ],
     statement=dict(
         headline="A RAG chatbot is only as good as the knowledge you give it and the prompt that keeps it honest.",
-        body="This course is hands-on: you build the whole thing in n8n — a chatbot skeleton, a document-ingestion workflow, a grounded AI Agent with memory — then tune its accuracy and embed it on a web page.",
+        body="This course is hands-on: you build the whole thing in n8n — a form workflow, an AI agent with tools, a website chatbot, a grounded RAG agent with memory that escalates to a human — then route questions to a team of specialist agents and read invoices with OCR.",
         kicker="THE DESIGN RULE",
     ),
     pillars_title="What You'll Build",
     pillars=[
-        ("An n8n workspace", ["An n8n account and canvas", "An OpenAI credential", "A first executed workflow"]),
-        ("An AI agent with tools", ["Model, memory, tools, instructions", "Firecrawl web search + Calculator", "On the website chat via a webhook"]),
-        ("A RAG chatbot", ["100 PO PDFs in the built-in vector store", "Retrieval tool + chat memory", "Answering on the ERP portal"]),
-        ("A multi-agent assistant", ["Semantic chunks + Cohere reranking", "Orchestrator + specialist agents", "Human approval, then Pinecone"]),
+        ("Workflows and an agent", ["A form that sends an email", "Its production URL as a QR code", "An AI agent with Firecrawl MCP"]),
+        ("A website chatbot", ["The agent behind the ERP portal's chat", "Ten edge cases tested", "Your own chatbot website, built with ChatGPT"]),
+        ("A RAG chatbot", ["100 PO PDFs in the built-in vector store, one PO per chunk", "Answering on the ERP portal", "Escalates what it can't answer to a person"]),
+        ("Multi-agent and OCR", ["A Text Classifier routes each question", "PO Agent and ERP Help Agent, each with its own RAG", "Invoice PDFs → OCR → Google Sheets"]),
     ],
     arc_title="How Every Lab Works",
     arc=[
@@ -220,37 +227,43 @@ COURSE_OVERVIEW = dict(
 # ------------------------------------------------------------------ LG content
 LG_INTRO = (
     "This Learner Guide accompanies the Build a RAG Chatbot with n8n (C978) course, conducted by "
-    "Tertiary Infotech Academy Pte Ltd. It carries the full detail of all 9 hands-on labs and the bonus lab, in the "
+    "Tertiary Infotech Academy Pte Ltd. It carries the full detail of all 9 hands-on labs and the three bonus labs (Advanced Topics), in the "
     "order you will run them, together with the concepts each lab depends on."
 )
 LG_INTRO2 = (
-    "The labs build a single, connected RAG chatbot for Quorvia Electronics Pte Ltd, a fictitious "
+    "The labs build a single, connected assistant for Quorvia Electronics Pte Ltd, a fictitious "
     "electronics manufacturer and distributor that runs its business on an ERP system, Quorvia ERP. The "
-    "course follows four topics on the Quorvia ERP Portal website. In Topic 1 you build an AI agent from its four parts "
-    "(model, memory, tools and instructions), connect it to the portal's chat widget through a webhook and test it with "
-    "edge-case prompts. In Topic 2 you build "
-    "the Quorvia ERP Help Assistant, a RAG chatbot that answers questions about 100 purchase orders (PO PDFs exported "
-    "from the ERP) and serve it to the portal. In Topic 3 you measure and improve it with semantic chunking and a "
-    "Cohere reranker, and in Topic 4 you grow it into a multi-agent assistant with human approval and move its "
-    "knowledge base to Pinecone. A bonus topic builds an agent in n8n's Agents area from a skill file (SKILL.md). Each "
-    "lab folder holds its instructions (PDF), its n8n workflow and its data; the portal website is online at "
+    "course follows four topics on the Quorvia ERP Portal website. In Topic 1 you build a form that emails you each "
+    "enquiry, share its production URL as a QR code, and build an AI agent from its four parts (model, memory, tools "
+    "with the Firecrawl MCP server, and instructions). In Topic 2 you connect the agent to the portal's chat widget "
+    "through a webhook, test it with edge-case prompts, and use ChatGPT to build a chatbot website of your own that "
+    "calls the same webhook. In Topic 3 you build the Quorvia ERP Help Assistant, a RAG chatbot that answers questions "
+    "about 100 purchase orders (PO PDFs exported from the ERP), put it on the portal, and add a human in the loop: when "
+    "the chatbot can't answer, it asks for the person's name and email and escalates the question to the team by email. In Topic 4 a Text Classifier routes each question to "
+    "a specialist agent with its own knowledge base, a PO Agent and an ERP Help Agent, and a document workflow reads "
+    "invoice PDFs with OCR, classifies them and logs them to Google Sheets. A bonus "
+    "section, Advanced Topics, adds a Cohere reranker, upgrades the website chatbot with semantic chunking and reranking, "
+    "and builds an agent in n8n's Agents area from a skill file (SKILL.md). Each lab folder holds its instructions "
+    "(PDF), its n8n workflow and its data; the portal website is online at "
     ""+SITE_URL+" (" + LOCAL_SITE_NOTE + "). "
     "All company names, people, SKUs and figures are fictitious."
 )
 LG_SETUP = dict(
     needs=[
-        "A laptop (Windows or Mac) with a current Chrome or Edge browser.",
+        "A laptop (Windows or Mac) with a current Chrome or Edge browser, and a smartphone with a camera (to scan the QR code in Lab 1).",
         "An n8n workspace: in class, a ready-made n8n Cloud seat with its own workspace URL; the trainer gives you the login. After class, use your own n8n Cloud trial or a self-hosted n8n (Docker).",
         "An OpenAI API key with a small amount of credit (used for the chat model and the embeddings). The trainer will advise on the shared or personal key to use.",
-        "A free Firecrawl API key (firecrawl.dev) for the web-search tool in Labs 1 and 2.",
-        "A Google (Gmail) account you can connect to n8n — the approval emails in Lab 8 are sent through it, to an address you choose.",
-        "Free accounts you sign up for in class: a Cohere trial API key (dashboard.cohere.com, for the reranker in Labs 6–9) and a Pinecone Starter account (app.pinecone.io, for the vector database in Lab 9). No credit card is needed for either.",
-        "The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 3 on). The Quorvia ERP Portal website used in Labs 2, 4, 7 and 8 is online at "+SITE_URL+"; "+LOCAL_SITE_NOTE+".",
+        "A Google account you can connect to n8n: Gmail sends the Lab 1 enquiries and the Lab 7 escalation emails, and Google Sheets holds the Lab 9 invoice log.",
+        "A Mistral AI API key for the OCR in Lab 9 (console.mistral.ai; the free Experiment plan is enough).",
+        "For the bonus labs 10 and 11: a free Cohere trial API key (dashboard.cohere.com → API keys).",
+        "Access to ChatGPT (a free account is enough) or another AI chatbot, to make the QR code in Lab 1 and the website in Lab 4.",
+        "The Firecrawl MCP tool in Labs 2 and 3 uses n8n Cloud's managed Firecrawl connection: no API key is needed on an n8n Cloud seat.",
+        "The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 5 on, the ERP knowledge pack in Lab 8, six sample invoices in Lab 9). The Quorvia ERP Portal website used in Labs 3, 6, 7, 8 and 11 is online at "+SITE_URL+"; "+LOCAL_SITE_NOTE+".",
     ],
     verify_text="Before Lab 1, confirm you can sign in to n8n, open a new workflow on the canvas, and that you have your OpenAI API key ready to paste into a credential. If anything is missing, tell the trainer.",
     verify_code="Open your n8n instance  ·  create a new workflow  ·  have your OpenAI API key ready to paste",
     conventions=[
-        "Placeholders such as <YOUR OPENAI KEY>, <YOUR FIRECRAWL API KEY>, <YOUR COHERE TRIAL KEY>, <YOUR PINECONE API KEY> or <YOUR WEBHOOK URL> are replaced with your own values.",
+        "Placeholders such as <YOUR OPENAI KEY>, <YOUR MISTRAL API KEY>, <YOUR COHERE TRIAL KEY>, <YOUR EMAIL>, <YOUR FORM URL> or <YOUR WEBHOOK URL> are replaced with your own values.",
         "Node names are shown exactly as they appear in n8n's node search, e.g. 'When chat message received', 'AI Agent', 'Simple Vector Store'.",
         "Every lab ends with a 'Test it' step — an explicit check that the workflow does the right thing before you move on.",
         "Never paste real passwords, ERP customer or supplier data, or secrets into a document you ingest or into a chat message; use the supplied sample data if in doubt.",
@@ -263,19 +276,21 @@ LAB_NOTE = (
 )
 LG_WRAPUP = dict(
     title="Wrap-Up",
-    intro="You have built a complete RAG chatbot in n8n across one day — from a first AI agent with tools to a multi-agent ERP assistant on the Quorvia ERP Portal, with a person approving every email it drafts.",
+    intro="You have built a complete assistant in n8n across one day — from a form that emails you to a multi-agent system on the Quorvia ERP Portal, where a router sends each question to the specialist agent that has the right knowledge, and an invoice pipeline that reads PDFs with OCR.",
     sections=[
         dict(title="What you built", bullets=[
-            "An AI agent with a model, memory, tools (Firecrawl web search, Calculator, Date & Time) and instructions, answering on the Quorvia ERP Portal's chat through a webhook and tested with edge-case prompts.",
+            "A form-to-email workflow, published, with its production URL shared as a QR code made with ChatGPT.",
+            "An AI agent with a model, memory, tools (Firecrawl MCP, Calculator, Date & Time) and instructions.",
+            "The agent on the Quorvia ERP Portal's chat through a webhook, tested with ten edge-case prompts, and a chatbot website of your own, built with ChatGPT, calling the same webhook.",
             "A RAG chatbot that answers from 100 purchase-order PDFs in n8n's built-in vector store, with chat memory, on the portal website.",
-            "A measured comparison of fixed-size and semantic chunking, and of retrieval with and without a Cohere reranker.",
-            "A multi-agent assistant: an orchestrator, a RAG research agent and an email-drafting agent, with human approval of every action.",
-            "A persistent Pinecone knowledge base that survives restarts.",
-            "Bonus: an n8n Agent built from a skill file (SKILL.md).",
+            "A human in the loop: what the chatbot can't answer is escalated, with the person's name and email, to a member of the team by email.",
+            "A multi-agent system on the portal: a Text Classifier routes each question to a PO Agent or an ERP Help Agent, each with its own vector store, with a fallback for everything else.",
+            "An invoice pipeline: a form takes an invoice PDF, Mistral OCR reads it, an Information Extractor pulls out and classifies its fields, and Google Sheets logs one row per invoice.",
+            "Bonus, Advanced Topics: a Cohere reranker measured against plain vector search, the website chatbot upgraded with semantic chunking and reranking, and an n8n Agent built from a skill file (SKILL.md).",
         ]),
         dict(title="What to do next", bullets=[
-            "Point the chatbot at your own ERP's real user guides and policies (non-confidential, with approval).",
-            "Compare Pinecone with other persistent stores (Qdrant Cloud, Supabase pgvector) on your own data.",
+            "Point the agents at your own ERP's real user guides and policies (non-confidential, with approval).",
+            "Move the knowledge bases to a persistent vector database (Pinecone, Qdrant Cloud or Supabase pgvector) so they survive restarts.",
             "Add a re-ingestion schedule so the chatbot stays up to date as your documents change.",
             "Answer live questions (stock, order status) through an ERP API tool with role-based access, not the vector store.",
         ]),
@@ -283,7 +298,7 @@ LG_WRAPUP = dict(
 )
 LG_NEXT_STEPS = [
     "First pass: complete every lab yourself, following the steps and verifying each 'Test it' check.",
-    "Second pass: rebuild the Lab 1 agent with its tools, the RAG chatbot and the orchestrator with its two specialist agents from memory.",
+    "Second pass: rebuild the Lab 2 agent with its tools, the RAG chatbot and the classifier with its two specialist agents from memory.",
     "Apply the technique to your own ERP's user guides and policies (non-confidential, with approval).",
     "Review each lab's detailed steps in this guide and re-run the workflows on your own n8n instance.",
 ]
@@ -305,21 +320,27 @@ LG_GLOSSARY = [
     ("System prompt", "The standing instruction that tells the AI Agent how to behave — for example, to answer only from the retrieved context."),
     ("Hallucination", "When a model states something that sounds plausible but is not supported by the knowledge base; RAG and a strict prompt reduce it."),
     ("Top-K", "How many of the most similar chunks the vector store returns for each question."),
-    ("Fixed-size chunking", "Splitting text every N characters regardless of meaning; simple and fast, but it can cut a fact in half."),
-    ("Semantic chunking", "Splitting text where the meaning changes, so each chunk holds one complete idea; Lab 5 cuts at section and line breaks with the Recursive Character Text Splitter, and advanced versions compare the embeddings of neighbouring sentences."),
+    ("Recursive Character Text Splitter", "An n8n splitter that cuts at blank lines first, then line ends, then spaces, up to a chunk size; at 2,000 characters it keeps each purchase order whole."),
     ("Token", "A small piece of text (a word or part of a word) that a model reads and writes; limits and prices are counted in tokens."),
     ("Temperature", "A sampling parameter: low values make the model pick the likeliest next token (repeatable answers); high values make it more varied."),
     ("Tool", "A function an AI agent may call, such as a calculator or a web search; its description tells the model when to use it."),
     ("Skill", "A SKILL.md file that teaches an agent one task: a short description (when to use it) and a body (how)."),
     ("Edge case", "An unusual input, such as a boundary value or a prompt injection, used to test where an AI agent gives wrong answers."),
-    ("Reranker", "A model (such as Cohere Rerank) that re-scores a shortlist of retrieved chunks against the question and keeps only the most relevant."),
-    ("Hit rate", "The share of test questions for which the retrieved chunks contain the right answer; used in Labs 5 and 6 to compare settings."),
-    ("Pinecone", "A managed cloud vector database; its index keeps vectors after n8n restarts, unlike the in-memory Simple Vector Store."),
-    ("Namespace", "A named partition inside a Pinecone index, used here to keep the purchase-order vectors together."),
+    ("Reranker", "A model (such as Cohere Rerank) that re-scores retrieved chunks against the question and keeps the best few (bonus Labs 10 and 11)."),
+    ("Semantic chunking", "Cutting documents where the meaning changes (sections, paragraphs) rather than every N characters, so each chunk holds one complete idea."),
+    ("Fixed-size chunking", "Cutting documents every N characters, whatever the content; simple, but it can split a fact in two."),
+    ("Form Trigger", "An n8n trigger that hosts a web form; each submission starts the workflow with the form's fields."),
+    ("Production URL", "The address of a published workflow's form or webhook; it works whenever the workflow is published, unlike the Test URL."),
+    ("QR code", "A square barcode that a phone camera turns into a link; here it opens the Lab 1 form."),
+    ("MCP", "Model Context Protocol — an open standard through which an agent discovers and calls the tools of an external server, such as Firecrawl's web search and scraping."),
+    ("CORS", "Cross-Origin Resource Sharing — the browser rule that lets a web page call another site (n8n) only if that site allows the page's origin."),
+    ("Text Classifier", "An n8n node that uses a model to put an input into one of the categories you define and sends it down that category's output."),
     ("Webhook", "A URL that starts an n8n workflow when another system, such as the ERP portal's chat widget, sends it a request; a Respond to Webhook node sends the answer back."),
-    ("Human in the loop", "A design in which a person must approve an AI-drafted action before the workflow carries it out; in n8n, Gmail 'Send and Wait for Response'."),
-    ("Multi-agent system", "Several AI agents with different instructions and tools; an orchestrator agent delegates parts of the work to specialist agents."),
-    ("Orchestrator", "The agent that receives the user's request, decides which specialist agents to call and combines their results."),
+    ("Multi-agent system", "Several AI agents with different instructions and tools; a router (or an orchestrator agent) decides which one handles each request."),
+    ("Router", "The step that sends each request to the right specialist; in Topic 4, n8n's Text Classifier."),
+    ("Human in the loop (HITL)", "A design in which a person stays involved in what an AI agent does: here, questions the chatbot can't answer are escalated to a member of staff; an approval step (Gmail 'Send and Wait for Response') is another form."),
+    ("OCR", "Optical character recognition — reading the text of a scanned or PDF document; in Lab 9 the Mistral AI node does it."),
+    ("Information Extractor", "An n8n node that uses a chat model to fill named fields (attributes) from a text, such as the customer, amount and due date of an invoice."),
 ]
 
 # ------------------------------------------------------------------ version history
@@ -329,5 +350,6 @@ VERSION_HISTORY = [
     ("2.0", "2 December 2026", "Restructured into four topics on the Quorvia ERP Portal: AI agents with human approval; a RAG chatbot on 100 purchase-order PDFs; chunking and reranking; a multi-agent assistant with human in the loop and Pinecone. Nine labs with n8n workflow files and system instructions; new slide deck design.", TRAINER),
     ("2.1", "3 December 2026", "Workflows simplified to built-in nodes only (no Code or HTTP Request nodes). Lab 1 now builds a first chat AI agent. Lab 2 ships its own website and mock requisitions in the lab folder. Labs 5-6 test retrieval with a test question and a HIT/MISS check; semantic chunking uses the section-aware Recursive Character Text Splitter.", TRAINER),
     ("2.2", VERSION_DATE, "Topic 1 rebuilt around the four parts of an AI agent (model and sampling parameters, memory, tools, instructions) and webhooks; Lab 1 adds tools (Firecrawl web search, Calculator, Date & Time); Lab 2 connects the agent to the website chatbot through a webhook and tests ten edge-case prompts. New concept slides on tokens, embeddings, cosine similarity, vector stores, chunking and reranking. The web search in Labs 1 and 2 uses n8n's HTTP Request tool (Firecrawl), the one exception to the built-in-nodes rule. Bonus Topic 05: an n8n Agent built from a skill file (SKILL.md). Each lab folder now holds a PDF instruction sheet, its workflow and its data; the per-lab websites and the requisition form are replaced by one portal website on GitHub Pages.", TRAINER),
-    ("2.3", VERSION_DATE, "The Quorvia ERP Portal website also ships as a local copy in the lab files (labs/quorvia-erp-portal/, with its own PO PDFs), beside the online site on GitHub Pages. The webhook labs (2, 4, 7, 8) add a troubleshooting step for a Simple Memory that cannot find the session ID.", TRAINER),
+    ("2.3", VERSION_DATE, "The Quorvia ERP Portal website also ships as a local copy in the lab files (labs/quorvia-erp-portal/, with its own PO PDFs), beside the online site on GitHub Pages. The webhook labs (2, 4, 7, 8 of v2.3) add a troubleshooting step for a Simple Memory that cannot find the session ID.", TRAINER),
+    ("3.0", VERSION_DATE, "Four topics: AI Agent and Webhook; Chatbot on the ERP Website; RAG on the website chatbot, with a human-in-the-loop escalation lab; a multi-agent system (Text Classifier router, agents with their own RAG) and an invoice OCR lab. New Lab 1 (form to email, shared as a QR code), Firecrawl MCP on the agent, new Lab 4 (a chatbot website built with ChatGPT). Reranking, semantic chunking and the skill lab move to Bonus: Advanced Topics (Labs 10-12); the orchestrator and Pinecone labs are retired.", TRAINER),
 ]

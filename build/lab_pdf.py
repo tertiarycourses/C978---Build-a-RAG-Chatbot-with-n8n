@@ -39,8 +39,21 @@ def _embed_images(html):
     return re.sub(r'src="([^"]+)"', sub, html)
 
 
+_CODE = re.compile(r"(```.*?```|`[^`\n]*`)", re.S)
+_HTML = "p|b|i|em|strong|br|hr|span|div|a|img|small|sup|sub|u|code|pre|ul|ol|li|table|thead|tbody|tr|td|th|h[1-6]"
+_PLACEHOLDER = re.compile(rf"<(?!/?(?:{_HTML})(?:\s+[\w-]+\s*=[^<>]*|\s*/?)>|https?://)")   # a tag is <b>, <hr/> or <p class=...>; "<a random ID>" stays text
+
+
+def escape_placeholders(md_text):
+    """Escape every '<' outside code that does not open a known HTML tag or an <https://…> autolink, so a placeholder
+    such as <YOUR EMAIL> or $json.output.<field> prints instead of being swallowed as an unknown tag (C978 v3.0 QA,
+    Labs 1 and 9). The builders' own markup (<p class='meta'>, <b>, <hr/>, <br>) is left as HTML (QA re-check)."""
+    parts = _CODE.split(md_text)
+    return "".join(p if i % 2 else _PLACEHOLDER.sub("&lt;", p) for i, p in enumerate(parts))
+
+
 def to_html(md_text):
-    body = markdown.markdown(md_text, extensions=["tables", "fenced_code", "sane_lists"])
+    body = markdown.markdown(escape_placeholders(md_text), extensions=["tables", "fenced_code", "sane_lists"])
     return f"<!DOCTYPE html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{_embed_images(body)}</body></html>"
 
 

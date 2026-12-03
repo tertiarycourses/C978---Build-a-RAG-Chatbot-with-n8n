@@ -27,7 +27,7 @@
         <a href="#orders">Purchase Orders</a>
         <a href="#assistant">Help Assistant</a>
         <a href="#about">About</a>
-        <!-- Learner setup: n8n webhook URLs + approver email (saved in this browser). -->
+        <!-- Learner setup: n8n webhook URL + escalation email (saved in this browser). -->
         <div class="setup-menu">
           <button
             class="setup-trigger"
@@ -48,7 +48,7 @@
             </div>
 
             <div class="setup-field">
-              <label for="chatWebhook">Chat Webhook URL (Labs 2, 4, 7 and 8)</label>
+              <label for="chatWebhook">Chat Webhook URL (Labs 3, 6, 7, 8 and 11)</label>
               <span class="setup-hint">Production URL from your n8n <strong>Webhook</strong> node</span>
               <div class="setup-row">
                 <input
@@ -65,11 +65,11 @@
             </div>
 
             <div class="setup-field">
-              <label for="approverEmail">Approver email</label>
-              <span class="setup-hint">Lab 8 sends approval requests here (use your own email in class)</span>
+              <label for="escalationEmail">Escalation email</label>
+              <span class="setup-hint">Lab 7 escalates the questions the assistant can't answer to this address (use your own email in class)</span>
               <div class="setup-row">
                 <input
-                  id="approverEmail"
+                  id="escalationEmail"
                   type="email"
                   inputmode="email"
                   spellcheck="false"
@@ -77,7 +77,7 @@
                   placeholder="you@example.com"
                 />
               </div>
-              <p class="setup-status" id="approverStatus" role="status" aria-live="polite"></p>
+              <p class="setup-status" id="escalationStatus" role="status" aria-live="polite"></p>
             </div>
 
             <div class="setup-actions">
@@ -259,7 +259,7 @@
           <button class="chat-close" id="chatClose" type="button" aria-label="Close chat">×</button>
         </div>
         <div class="chat-history" id="chatHistory" aria-live="polite">
-          <div class="chat-message bot">Hi, I'm the Quorvia ERP Help Assistant. Ask me a question. Once your workflow is connected to the purchase orders (Lab 4 on), I can tell you a PO's supplier, amount, approver, delivery date or status; in Lab 8 I can also draft an email to a supplier, which a person approves before it is sent.</div>
+          <div class="chat-message bot">Hi, I'm the Quorvia ERP Help Assistant. Ask me a question. Once your workflow is connected to the purchase orders (Lab 6 on), I can tell you a PO's supplier, amount, approver, delivery date or status; from Lab 7, if I can't answer, I'll pass your question to a member of the team.</div>
         </div>
         <form class="chat-form" id="chatForm">
           <label class="sr-only" for="chatInput">Your question</label>
