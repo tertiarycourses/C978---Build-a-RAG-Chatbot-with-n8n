@@ -64,7 +64,7 @@ The labs follow one case company, the fictitious **Quorvia Electronics Pte Ltd**
 
 ## About
 
-This repository contains the lab and courseware package for **Build a RAG Chatbot with n8n** (**C978**) by Tertiary Courses / Tertiary Infotech, version 3.1. The day has four topics and an optional bonus section:
+This repository contains the lab and courseware package for **Build a RAG Chatbot with n8n** (**C978**) by Tertiary Courses / Tertiary Infotech, version 3.2. The day has four topics and an optional bonus section:
 
 1. **AI Agent and Webhook:** workflows, triggers and actions (a form that emails you, shared as a QR code); the four parts of an agent (model and sampling parameters, memory, tools including the Firecrawl MCP server, instructions).
 2. **Chatbot with an AI Agent on the ERP Website:** webhooks, Respond to Webhook, CORS and session IDs, edge cases, and a chatbot website you build with ChatGPT.
@@ -80,7 +80,7 @@ This repository contains the lab and courseware package for **Build a RAG Chatbo
 - Build and serve a RAG chatbot on 100 purchase orders, escalate what it can't answer to a person, and have a manager approve a request in the loop.
 - Route questions to specialist agents with a Text Classifier, and read invoices with OCR into a sheet.
 
-> 📖 **Full walkthrough:** see the [Learner Guide](<LG-Build a RAG Chatbot with n8n (C978).md>) and the [lab index](labs/README.md). The slides ([PDF](courseware/Build%20a%20RAG%20Chatbot%20with%20n8n%20%28C978%29-v3.1.pdf)), Learner Guide and Lesson Plan are in [courseware/](courseware/).
+> 📖 **Full walkthrough:** see the [Learner Guide](<LG-Build a RAG Chatbot with n8n (C978).md>) and the [lab index](labs/README.md). The slides ([PDF](courseware/Build%20a%20RAG%20Chatbot%20with%20n8n%20%28C978%29-v3.2.pdf)), Learner Guide and Lesson Plan are in [courseware/](courseware/).
 
 ---
 
@@ -167,7 +167,7 @@ Found a bug or have an idea? Open an [issue](https://github.com/tertiarycourses/
 
 ## What is published here
 
-This public repository holds the learner package of version 3.1: the slides (PPTX and PDF), the Lesson Plan and Learner Guide (DOCX and PDF), the Learner Guide in Markdown, every lab folder, the sample data and the lab website (online, and as a local copy in `labs/quorvia-erp-portal/`). Superseded versions, class-only material (the class n8n seat logins) and API keys are never published; every key in the labs is a placeholder such as `<YOUR OPENAI KEY>`.
+This public repository holds the learner package of version 3.2: the slides (PPTX and PDF), the Lesson Plan and Learner Guide (DOCX and PDF), the Learner Guide in Markdown, every lab folder, the sample data and the lab website (online, and as a local copy in `labs/quorvia-erp-portal/`). Superseded versions, class-only material (the class n8n seat logins) and API keys are never published; every key in the labs is a placeholder such as `<YOUR OPENAI KEY>`.
 
 ---
 

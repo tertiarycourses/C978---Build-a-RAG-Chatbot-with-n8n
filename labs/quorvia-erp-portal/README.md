@@ -10,4 +10,4 @@ The course website for Labs 3, 6, 7, 9 and 12, the same as the online site: http
 - The chat calls your n8n webhook directly, so it needs internet access and a published workflow whose
   Chat Webhook allows any origin (Allowed Origins (CORS) = *), as the lab workflows do.
 
-Every company, person, supplier and figure is fictitious. Build a RAG Chatbot with n8n (C978) · Version v3.1.
+Every company, person, supplier and figure is fictitious. Build a RAG Chatbot with n8n (C978) · Version v3.2.

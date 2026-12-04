@@ -1,6 +1,6 @@
 # Build a RAG Chatbot with n8n (C978) — Learner Guide
 
-**Course Code:** C978  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v3.1 · 4 December 2026**
+**Course Code:** C978  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v3.2 · 4 December 2026**
 
 ## Contents
 

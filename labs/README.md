@@ -1,6 +1,6 @@
 # Labs — Build a RAG Chatbot with n8n (C978)
 
-**Course Code:** C978  |  **Version v3.1 · 4 December 2026**
+**Course Code:** C978  |  **Version v3.2 · 4 December 2026**
 
 The labs follow the course's four topics (plus three bonus labs in Bonus: Advanced Topics) and all use the fictitious electronics company **Quorvia Electronics Pte Ltd**, its ERP system **Quorvia ERP** and the **Quorvia ERP Portal** website. There is **no assessment**: each lab checks itself with a 'Test it' step.
 

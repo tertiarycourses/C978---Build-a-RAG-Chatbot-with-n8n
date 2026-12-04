@@ -23,7 +23,7 @@ NON-WSQ RULES — the engine enforces these, do not reintroduce them here:
 TITLE        = "Build a RAG Chatbot with n8n (C978)"
 SHORT_TITLE  = "Build a RAG Chatbot with n8n (C978)"   # used in output filenames
 COURSE_CODE  = "C978"                                  # non-WSQ code — never a TGS- ref
-VERSION      = "v3.1"
+VERSION      = "v3.2"
 VERSION_DATE = "4 December 2026"
 ORG          = "Tertiary Infotech Academy Pte Ltd"
 UEN          = "UEN: 201200696W"
@@ -358,4 +358,5 @@ VERSION_HISTORY = [
     ("2.3", "3 December 2026", "The Quorvia ERP Portal website also ships as a local copy in the lab files (labs/quorvia-erp-portal/, with its own PO PDFs), beside the online site on GitHub Pages. The webhook labs (2, 4, 7, 8 of v2.3) add a troubleshooting step for a Simple Memory that cannot find the session ID.", TRAINER),
     ("3.0", "3 December 2026", "Four topics: AI Agent and Webhook; Chatbot on the ERP Website; RAG on the website chatbot, with a human-in-the-loop escalation lab; a multi-agent system (Text Classifier router, agents with their own RAG) and an invoice OCR lab. New Lab 1 (form to email, shared as a QR code), Firecrawl MCP on the agent, new Lab 4 (a chatbot website built with ChatGPT). Reranking, semantic chunking and the skill lab move to Bonus: Advanced Topics (Labs 10-12); the orchestrator and Pinecone labs are retired.", TRAINER),
     ("3.1", VERSION_DATE, "Two humans in the loop in Topic 3. Lab 7's escalation email now carries the person's name and email, their request and a summary of the conversation, with Reply-To set to the person. New Lab 8: an AI agent reads a PO application and its quotation image and checks it against the approval matrix; the manager gets the image and an Approve/Decline form (Wait node) and the requester is told the decision. The multi-agent and OCR labs become Labs 9 and 10, the bonus labs 11-13; the OCR form's file field is read by its label.", TRAINER),
+    ("3.2", VERSION_DATE, "New slide at the start of Topic 1: Meet n8n, with a current screenshot of the n8n.io homepage and n8n's current logo (n8n.io, December 2026); the logo also appears on the Your n8n Workspace slide. The course is tested on n8n 3.4 (latest release 3.4.3).", TRAINER),
 ]

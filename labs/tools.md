@@ -1,6 +1,6 @@
 # Tools — Build a RAG Chatbot with n8n (C978)
 
-**Course Code:** C978  |  **Version v3.1 · 4 December 2026**
+**Course Code:** C978  |  **Version v3.2 · 4 December 2026**
 
 Everything in this course runs in the browser. You build on the n8n canvas, use OpenAI for the chat
 model and the embeddings, n8n Cloud's managed Firecrawl MCP server for web search, Gmail and Google

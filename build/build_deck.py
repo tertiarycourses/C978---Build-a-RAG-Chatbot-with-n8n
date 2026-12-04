@@ -115,6 +115,9 @@ else:
         ("Your accounts", "OpenAI (Labs 2, 3 and 5–10), Google for Gmail and Sheets (Labs 1, 7, 8, 10), Mistral (Lab 10), Cohere (bonus): keys in n8n credentials only.", "lock")],
         cols=3, desc_pt=15, sub="Every lab runs in one n8n workspace. The keys stay in n8n's credentials, never in a chat or a slide.")
     notes(last(), "The trainer hands out the class seat logins separately (not in the published slides).")
+N8N_LOGO = asset("shots", "n8n-logo.png")   # n8n's current logo, from n8n.io (build/capture_n8n_home.py)
+if os.path.exists(N8N_LOGO):
+    picture(last(), N8N_LOGO, 11.2, 0.4, maxw=1.5, maxh=0.36, frame=False)
 
 
 TOPIC_LABS = {t["num"]: [a["num"] for a in ACTS if a["topic"] == t["num"]] for t in C.TOPICS}
@@ -467,6 +470,20 @@ def topic_section(t, extra_sub=""):
 topic_section(1)
 notes(last(), "Topic 1 starts with a plain workflow (a form that emails you) and its production URL, shared as a QR code. "
               "Then the AI agent: its four parts (model, memory, tools with MCP, instructions).")
+
+N8N_HOME = asset("shots", "n8n-home.png")   # n8n.io homepage, refreshed by build/capture_n8n_home.py
+if os.path.exists(N8N_HOME):
+    image(D, "Topic 01 · The platform", "Meet n8n: Build the Agent, Understand Its Workflow", N8N_HOME,
+          side=[("layers", "Workflows you can follow", "Nodes on a canvas: open any step and see the data it received and sent."),
+                ("plug", "500+ integrations", "Native nodes for Gmail, Sheets and OpenAI; any API over HTTP; tools and agents over MCP."),
+                ("server", "Cloud or self-hosted", "Today on n8n Cloud. The same workflow files run on your own n8n in Docker."),
+                ("hand", "People stay in control", "Keep a person in the loop: Lab 7 escalates to a human, Lab 8 has a manager approve.")],
+          caption="n8n.io, December 2026  ·  this course uses n8n 3.4 (latest release 3.4.3, 3 December 2026).")
+    if os.path.exists(N8N_LOGO):
+        picture(last(), N8N_LOGO, 11.2, 0.4, maxw=1.5, maxh=0.36, frame=False)
+    notes(last(), "Open n8n.io live if there is time. n8n is a fair-code workflow platform: visual workflows plus AI agents, "
+                  "500+ native integrations, any API over HTTP, and MCP for agent tools. It runs on n8n Cloud (today) or self-hosted. "
+                  "The screenshot and logo are n8n.io as of December 2026; this course is tested on n8n 3.4.")
 
 cards(D, "Topic 01 · Workflows", "Every n8n Workflow: a Trigger, Then Actions", [
     ("Trigger", "What starts it: a form is submitted, a chat message arrives, a website calls a webhook, a schedule fires.", "bolt"),
