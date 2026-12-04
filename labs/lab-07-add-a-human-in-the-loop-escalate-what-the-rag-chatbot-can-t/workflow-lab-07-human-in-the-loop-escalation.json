@@ -119,7 +119,7 @@
         "promptType": "define",
         "text": "={{ $('Chat Webhook').item.json.body.message }}",
         "options": {
-          "systemMessage": "You are the Quorvia ERP Help Assistant for staff of Quorvia Electronics Pte Ltd. You answer questions about the company's purchase orders (POs).\n\nAlways use the 'Search Quorvia POs' tool and answer only from the PO text it returns. Say which PO number your answer comes from. If the answer is not in the PO text, say you can't find it in the purchase orders. Keep answers short.\n\nWhen you can't answer: say that you can't find it, and offer to pass the question to a member of the Quorvia team. Ask for the person's name and email address. When you have both, call the 'Escalate to a human' tool once with their name, email and original question, then tell them that a member of the team will reply by email. Never call the tool without a name and an email address, and never promise an answer yourself."
+          "systemMessage": "You are the Quorvia ERP Help Assistant for staff of Quorvia Electronics Pte Ltd. You answer questions about the company's purchase orders (POs).\n\nAlways use the 'Search Quorvia POs' tool and answer only from the PO text it returns. Say which PO number your answer comes from. If the answer is not in the PO text, say you can't find it in the purchase orders. Keep answers short.\n\nYou can only read the POs: you cannot change, approve or cancel anything. When you can't answer, or the person asks for something you can't do: say so, and offer to pass the request to a member of the Quorvia team. Ask for the person's name and email address. When you have both, call the 'Escalate to a human' tool once with their name, their email, their request in their own words and a short summary of the conversation so far; then tell them that a member of the team will reply by email. Never call the tool without a name and an email address, and never promise an answer yourself."
         }
       },
       "id": "b887a5d4-bf63-51ba-b41a-88493d18164b",
@@ -206,13 +206,14 @@
     {
       "parameters": {
         "descriptionType": "manual",
-        "toolDescription": "Send a question the assistant could not answer to a member of the Quorvia team by email. Use it only after the person has given their name and email address.",
+        "toolDescription": "Send a request the assistant could not answer to a member of the Quorvia team by email, with the person's name and email and a summary of the conversation. Use it only after the person has given their name and email address.",
         "sendTo": "={{ $('Chat Webhook').item.json.body.escalationEmail }}",
-        "subject": "=Quorvia ERP Help: a question for the team from {{ $fromAI('customer_name', 'The full name the person gave', 'string') }}",
+        "subject": "=Quorvia ERP Help: a request for the team from {{ $fromAI('customer_name', 'The full name the person gave', 'string') }}",
         "emailType": "text",
-        "message": "=The Quorvia ERP Help Assistant could not answer this question. Please reply to the person by email.\n\nName: {{ $fromAI('customer_name', 'The full name the person gave', 'string') }}\nEmail: {{ $fromAI('customer_email', 'The email address the person gave', 'string') }}\n\nQuestion: {{ $fromAI('question', 'The person\\'s original question, in their own words', 'string') }}",
+        "message": "=The Quorvia ERP Help Assistant could not answer this request. Please reply to the person: Reply goes to their email address.\n\nName: {{ $fromAI('customer_name', 'The full name the person gave', 'string') }}\nEmail: {{ $fromAI('customer_email', 'The email address the person gave', 'string') }}\n\nRequest: {{ $fromAI('request', 'What the person is asking for, in their own words', 'string') }}\n\nSummary of the conversation:\n{{ $fromAI('conversation_summary', 'A short summary of the whole chat so far: what the person asked and what the assistant answered or could not find, in 2 to 4 sentences', 'string') }}",
         "options": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "replyTo": "={{ $fromAI('customer_email', 'The email address the person gave', 'string') }}"
         }
       },
       "id": "52ce2491-a834-5f7d-aacc-9c7b91f5f34d",
@@ -257,7 +258,7 @@
     },
     {
       "parameters": {
-        "content": "## Step 2 — a human in the loop\nThe agent answers from the POs. When it **can't**, it asks for the person's **name and email**, then calls **Escalate to a human** (Gmail tool): the team gets the question, name and email.\nPortal ⚙ Setup: Chat Webhook URL = …/webhook/quorvia-erp-helpdesk, **Escalation email** = yours.\nTry: *How many days of annual leave do I get?* → then your name and email.",
+        "content": "## Step 2 — a human in the loop\nThe agent answers from the POs. When it **can't**, it asks for the person's **name and email**, then calls **Escalate to a human** (Gmail tool): the email holds the name, email, **request** and a **summary of the chat**; Reply goes to the person.\nPortal ⚙ Setup: Chat Webhook URL = …/webhook/quorvia-erp-helpdesk, **Escalation email** = yours.\nTry: *Who approved PO-2026-00047?* → *Please change its delivery date to 30 June 2026.* → your name and email.",
         "width": 860,
         "height": 270,
         "color": 5

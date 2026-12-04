@@ -1,0 +1,4 @@
+id,Your name,Department,Item,Supplier,Amount before GST (S$),Reason,Quotation,quotation total before GST (S$),expected approver,expected check
+APP-01,Ethan Lau,IT,Six 24-inch monitors for the new hot-desk area,Quillmark Office & IT Supplies Pte Ltd,1734.00,Six new hot desks on level 3 have no monitors.,quotation-APP-01.png,1734.00,Department Manager,none
+APP-02,Rachel Tan,Quality,AOI camera module upgrade for Line 3,Norvane Test Instruments Pte Ltd,10200.00,The Line 3 AOI cameras miss 0402 solder defects; the upgrade meets the new customer spec.,quotation-APP-02.png,10200.00,Head of Department,none
+APP-03,Farah Nadia,Facilities,HEPA filter replacement for Cleanroom B,Haldern Cleanroom Solutions Pte Ltd,4620.00,Cleanroom B filters are due for their 12-month replacement.,quotation-APP-03.png,5100.00,Head of Department,"the quotation (S$5,100.00) is above the form (S$4,620.00): the labour line is missing"

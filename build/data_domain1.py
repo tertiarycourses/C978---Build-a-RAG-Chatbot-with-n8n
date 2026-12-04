@@ -1,13 +1,13 @@
 """
 Domain 1 — Topic 01 AI Agent and Webhook (Labs 1-2), Topic 02 Chatbot with an AI Agent on the ERP Website
-(Labs 3-4) and the bonus lab (Lab 12).
+(Labs 3-4) and the bonus lab (Lab 13).
 
 The course runs on one fictitious company, Quorvia Electronics Pte Ltd, its ERP system
 "Quorvia ERP" and the Quorvia ERP Portal website (the course website on GitHub Pages).
 Lab 1 builds a form that emails each enquiry and shares its production URL as a QR code. Lab 2 builds an
 AI agent from its four parts: Model, Memory, Tools (Firecrawl MCP, Calculator, Date & Time) and Instructions.
 Lab 3 connects the same agent to the portal's chat widget through a webhook and tests it with edge-case
-prompts; Lab 4 has ChatGPT build a chatbot website that calls the same webhook. Lab 12 (bonus) creates an
+prompts; Lab 4 has ChatGPT build a chatbot website that calls the same webhook. Lab 13 (bonus) creates an
 n8n Agent from a skill file (SKILL.md). All names and figures are fictitious.
 """
 from course_data import SITE_URL, LOCAL_SITE
@@ -229,7 +229,7 @@ DOMAIN1 = [
  ),
 ]
 
-# Lab 12 (bonus lab): the skill learners upload to an n8n Agent.
+# Lab 13 (bonus lab): the skill learners upload to an n8n Agent.
 SKILL_NAME = "quorvia-purchase-approval"
 AGENT_NAME = "Quorvia Purchase Approval"
 AGENT_INSTRUCTIONS = ("You help staff of Quorvia Electronics get purchases approved. Use the quorvia-purchase-approval "
@@ -285,7 +285,7 @@ Sign off: "Drafted by the Quorvia Purchase Approval agent for human approval."
 
 DOMAIN_BONUS = [
  dict(
- num=12, topic=5, bonus=True,
+ num=13, topic=5, bonus=True,
  title="Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It",
  objective="Create an agent in n8n's Agents area, give it a model and instructions, upload a skill file (SKILL.md) that teaches it Quorvia's approval procedure, turn on web search, and test it in chat.",
  desc="n8n's Agents (Preview) let you build an agent without a workflow canvas: you pick a model, write the "
@@ -312,4 +312,4 @@ DOMAIN_BONUS = [
  ),
 ]
 
-DOMAIN1 = DOMAIN1 + DOMAIN_BONUS      # the loaders read DOMAIN<n>; Lab 12 is the last bonus lab (Bonus: Advanced Topics)
+DOMAIN1 = DOMAIN1 + DOMAIN_BONUS      # the loaders read DOMAIN<n>; Lab 13 is the last bonus lab (Bonus: Advanced Topics)

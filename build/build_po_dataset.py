@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Quorvia ERP purchase-order dataset for Labs 5-8, 10 and 11 (C978 v3.0).
+"""Generate the Quorvia ERP purchase-order dataset for Labs 5-7, 9, 11 and 12 (C978 v3.1).
 
 Writes, deterministically (seeded), into labs/quorvia-po-dataset/:
   pdf/PO-2026-00001.pdf … PO-2026-00100.pdf   100 fictitious purchase orders
@@ -436,9 +436,9 @@ def main():
     lv = {}
     for p in pos:
         lv[p["approval_level"]] = lv.get(p["approval_level"], 0) + 1
-    readme = f"""# Quorvia ERP purchase-order dataset (Labs 5-8, 10 and 11)
+    readme = f"""# Quorvia ERP purchase-order dataset (Labs 5-7, 9, 11 and 12)
 
-*Fictitious sample data for the C978 course (v3.0). Quorvia Electronics Pte Ltd, its suppliers,
+*Fictitious sample data for the C978 course. Quorvia Electronics Pte Ltd, its suppliers,
 people, item codes, addresses and every figure are invented. Not real purchase orders.*
 
 ## What is here
@@ -447,7 +447,7 @@ people, item codes, addresses and every figure are invented. Not real purchase o
 |---|---|
 | `pdf/PO-2026-00001.pdf` … `pdf/PO-2026-00100.pdf` | 100 purchase orders exported from Quorvia ERP, one PDF each |
 | `po_index.csv` | One row per PO: the answer key you check the chatbot against |
-| `eval_questions.csv` / `eval_questions.json` | 12 test questions with the expected PO and answer, used in Labs 5, 6 and 10 |
+| `eval_questions.csv` / `eval_questions.json` | 12 test questions with the expected PO and answer, used in Labs 5, 6 and 11 |
 
 Each PDF has the same sections: purchase order details (PO number, date, status, purpose), supplier,
 requested by, delivery, line items, totals (subtotal before GST, GST, total), terms and instructions,
@@ -460,10 +460,10 @@ on the value **before GST**: {lv.get('Department Manager', 0)} POs need a Depart
 
 - **Lab 5** uploads all 100 PDFs through an n8n form into the built-in Simple Vector Store (one PO per chunk, top 15) and answers PO questions in n8n's chat.
 - **Lab 6** answers the same questions on the Quorvia ERP Portal website through a webhook.
-- **Lab 7** adds a human in the loop: when the chatbot can't answer, it asks for a name and email and escalates by Gmail.
-- **Lab 8** loads the same 100 POs into the PO Agent's own store in a multi-agent system (a Text Classifier routes each question).
-- **Lab 10** (bonus) compares the top 4 chunks with and without a Cohere reranker on four test questions.
-- **Lab 11** (bonus) brings semantic chunking and reranking to the portal chatbot.
+- **Lab 7** adds a human in the loop: when the chatbot can't answer, it asks for a name and email and escalates by Gmail with a summary of the chat.
+- **Lab 9** loads the same 100 POs into the PO Agent's own store in a multi-agent system (a Text Classifier routes each question).
+- **Lab 11** (bonus) compares the top 4 chunks with and without a Cohere reranker on four test questions.
+- **Lab 12** (bonus) brings semantic chunking and reranking to the portal chatbot.
 
 In these labs you select **all 100 PDFs at once** in the upload form (click the first file, then Ctrl+A / Cmd+A).
 

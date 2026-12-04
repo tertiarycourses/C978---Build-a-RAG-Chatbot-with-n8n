@@ -48,7 +48,7 @@
             </div>
 
             <div class="setup-field">
-              <label for="chatWebhook">Chat Webhook URL (Labs 3, 6, 7, 8 and 11)</label>
+              <label for="chatWebhook">Chat Webhook URL (Labs 3, 6, 7, 9 and 12)</label>
               <span class="setup-hint">Production URL from your n8n <strong>Webhook</strong> node</span>
               <div class="setup-row">
                 <input
@@ -66,7 +66,7 @@
 
             <div class="setup-field">
               <label for="escalationEmail">Escalation email</label>
-              <span class="setup-hint">Lab 7 escalates the questions the assistant can't answer to this address (use your own email in class)</span>
+              <span class="setup-hint">Lab 7 escalates what the assistant can't answer to this address, with a summary of the chat (use your own email in class)</span>
               <div class="setup-row">
                 <input
                   id="escalationEmail"
@@ -259,7 +259,7 @@
           <button class="chat-close" id="chatClose" type="button" aria-label="Close chat">×</button>
         </div>
         <div class="chat-history" id="chatHistory" aria-live="polite">
-          <div class="chat-message bot">Hi, I'm the Quorvia ERP Help Assistant. Ask me a question. Once your workflow is connected to the purchase orders (Lab 6 on), I can tell you a PO's supplier, amount, approver, delivery date or status; from Lab 7, if I can't answer, I'll pass your question to a member of the team.</div>
+          <div class="chat-message bot">Hi, I'm the Quorvia ERP Help Assistant. Ask me a question. Once your workflow is connected to the purchase orders (Lab 6 on), I can tell you a PO's supplier, amount, approver, delivery date or status; from Lab 7, if I can't answer, I'll pass your request to a member of the team.</div>
         </div>
         <form class="chat-form" id="chatForm">
           <label class="sr-only" for="chatInput">Your question</label>

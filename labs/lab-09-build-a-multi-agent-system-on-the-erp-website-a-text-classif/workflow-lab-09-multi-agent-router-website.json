@@ -1,9 +1,9 @@
 {
-  "name": "Quorvia ERP Help Assistant – Lab 8 multi-agent router on the ERP portal",
+  "name": "Quorvia ERP Help Assistant – Lab 9 multi-agent router on the ERP portal",
   "nodes": [
     {
       "parameters": {
-        "formTitle": "Lab 8 – Load the Quorvia purchase orders",
+        "formTitle": "Lab 9 – Load the Quorvia purchase orders",
         "formDescription": "Select ALL 100 files in this lab's data/purchase-orders/ folder (click one file, then Ctrl+A / Cmd+A) and submit.",
         "formFields": {
           "values": [
@@ -18,7 +18,7 @@
         },
         "options": {}
       },
-      "id": "6877d95f-9839-546e-b81c-dbb8d97efe4a",
+      "id": "f9df7dc0-021d-546b-bb43-6be203e7a3f7",
       "name": "Upload the PO PDFs",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -26,7 +26,7 @@
         0,
         0
       ],
-      "webhookId": "6877d95f-9839-546e-b81c-dbb8d97efe4a"
+      "webhookId": "f9df7dc0-021d-546b-bb43-6be203e7a3f7"
     },
     {
       "parameters": {
@@ -40,7 +40,7 @@
         "embeddingBatchSize": 5000,
         "clearStore": true
       },
-      "id": "6f2bd973-ece3-5b91-88ea-3ccf5440538a",
+      "id": "7eefc29d-a730-5126-900f-b2f4d4a03590",
       "name": "PO store (insert)",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -55,7 +55,7 @@
         "chunkOverlap": 0,
         "options": {}
       },
-      "id": "f2fab18b-28db-55bd-8893-d3ca6d5052dd",
+      "id": "4d275173-c13d-5d17-9d86-117db6a55455",
       "name": "Recursive Character Text Splitter",
       "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
       "typeVersion": 1,
@@ -72,7 +72,7 @@
         "textSplittingMode": "custom",
         "options": {}
       },
-      "id": "750bb3ef-2816-5fb6-9a77-677128234ff1",
+      "id": "c5a8fbc0-ff66-5c49-b08e-1ea2fc08800b",
       "name": "Default Data Loader",
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
@@ -86,7 +86,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "dc2c9498-4248-568a-beff-671cf20c2e6e",
+      "id": "f1c44ff5-9832-5e4b-9b9f-b7d0790cf8f0",
       "name": "Embeddings OpenAI",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -97,7 +97,7 @@
     },
     {
       "parameters": {
-        "formTitle": "Lab 8 – Load the Quorvia ERP knowledge pack",
+        "formTitle": "Lab 9 – Load the Quorvia ERP knowledge pack",
         "formDescription": "Select the three Markdown files in this lab's data/knowledge-pack/ folder and submit.",
         "formFields": {
           "values": [
@@ -112,7 +112,7 @@
         },
         "options": {}
       },
-      "id": "47f78e11-0d62-51a6-8519-40dc97af77c3",
+      "id": "61485d64-6860-50e2-9b6e-c82a759908f8",
       "name": "Upload the ERP knowledge pack",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -120,7 +120,7 @@
         0,
         700
       ],
-      "webhookId": "47f78e11-0d62-51a6-8519-40dc97af77c3"
+      "webhookId": "61485d64-6860-50e2-9b6e-c82a759908f8"
     },
     {
       "parameters": {
@@ -134,7 +134,7 @@
         "embeddingBatchSize": 5000,
         "clearStore": true
       },
-      "id": "3d04f5a2-b8d6-5a20-96f1-b1f129f81291",
+      "id": "66772c96-f110-57b1-bbcb-b928ea6ac296",
       "name": "ERP knowledge store (insert)",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -149,7 +149,7 @@
         "chunkOverlap": 0,
         "options": {}
       },
-      "id": "9abd12f1-d575-5dad-9807-8fd838afa0d4",
+      "id": "f224fd0d-0ecb-5685-981e-ee790e9432d6",
       "name": "Recursive Character Text Splitter (knowledge)",
       "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
       "typeVersion": 1,
@@ -166,7 +166,7 @@
         "textSplittingMode": "custom",
         "options": {}
       },
-      "id": "945b52eb-6d87-58d3-84b6-4557610374e0",
+      "id": "f1335447-79b2-5563-8aac-39d8dfb16e27",
       "name": "Default Data Loader (knowledge)",
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
@@ -180,7 +180,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "78054e4a-0d4d-5f6d-869b-c5a4b33302c5",
+      "id": "bcee5d79-1635-51f8-af78-44a0aefd599c",
       "name": "Embeddings OpenAI (knowledge)",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -198,7 +198,7 @@
           "allowedOrigins": "*"
         }
       },
-      "id": "00712c3e-f5e5-55d7-8db3-0c437ad7505f",
+      "id": "cde52ab9-431e-5c3b-9935-d3b9adbd98a1",
       "name": "Chat Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
@@ -206,7 +206,7 @@
         1100,
         320
       ],
-      "webhookId": "548084bd-26b3-57f6-8de3-63122e9131ab"
+      "webhookId": "45635f3b-86c9-56eb-bc50-9a5a25e98b58"
     },
     {
       "parameters": {
@@ -227,7 +227,7 @@
           "fallback": "other"
         }
       },
-      "id": "226c360b-a664-56eb-9507-88a4e6b3a179",
+      "id": "47d949f5-3cf8-55e3-9498-8d572ff03394",
       "name": "Route the question",
       "type": "@n8n/n8n-nodes-langchain.textClassifier",
       "typeVersion": 1.1,
@@ -248,7 +248,7 @@
           "temperature": 0
         }
       },
-      "id": "056c421e-2287-5e69-b440-67633829c4bc",
+      "id": "1695c925-dc98-54f6-a9b6-ac4c9ef6b16f",
       "name": "OpenAI Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
@@ -263,7 +263,7 @@
         "sessionKey": "={{ $('Chat Webhook').item.json.body.sessionId }}",
         "contextWindowLength": 8
       },
-      "id": "bec7a656-c695-5747-97ed-2e9df1ba2f01",
+      "id": "4275a66b-25a7-51d2-9f42-c078b39f48ab",
       "name": "Simple Memory",
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
@@ -280,7 +280,7 @@
           "systemMessage": "You are the PO Agent of Quorvia Electronics Pte Ltd. You answer staff questions about the company's purchase orders (POs).\n\nAlways use the 'Search Quorvia POs' tool and answer only from the PO text it returns. Say which PO number your answer comes from. If the answer is not in the PO text, say you can't find it in the purchase orders. Keep answers short."
         }
       },
-      "id": "fed377c3-4c0e-52b7-a440-2f38c8128865",
+      "id": "bc094fe8-8d26-5b94-91d9-c77bcdb9ce4e",
       "name": "PO Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
@@ -297,7 +297,7 @@
           "systemMessage": "You are the ERP Help Agent of Quorvia Electronics Pte Ltd. You answer staff questions about how to use Quorvia ERP and about the company's policies.\n\nAlways use the 'Search ERP knowledge' tool and answer only from the text it returns. Say which document your answer comes from (user guide, policies or helpdesk FAQ). If the answer is not there, say you can't find it in the ERP knowledge pack. Keep answers short."
         }
       },
-      "id": "95d458ca-425f-5266-b695-12a9bcb55fe8",
+      "id": "fc91ecd1-0ee7-5694-9ed3-979531d92bf0",
       "name": "ERP Help Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
@@ -311,7 +311,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "1e92d29b-398b-58af-b1b6-f6d3c3ce8d05",
+              "id": "39d8ae28-9d42-5a55-b4ae-adc92370ce14",
               "name": "output",
               "value": "I can help with Quorvia purchase orders and with Quorvia ERP how-to and policy questions. For anything else, please contact the relevant department.",
               "type": "string"
@@ -320,7 +320,7 @@
         },
         "options": {}
       },
-      "id": "0237ffec-2c48-50f2-ac80-69633595637e",
+      "id": "43876cdd-df40-5d78-8265-bea0dfa076db",
       "name": "Fallback reply",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -342,7 +342,7 @@
         "topK": 15,
         "includeDocumentMetadata": false
       },
-      "id": "9a9dab23-3d41-5ac1-a14b-1b99efc388e8",
+      "id": "b4ba2e9b-ff7e-56f9-b409-84e4e1363f73",
       "name": "Search Quorvia POs",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -356,7 +356,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "f7acf667-f717-5e10-8987-9804e9965c00",
+      "id": "23674867-2b1b-5e61-a5ca-3219a806c592",
       "name": "Embeddings OpenAI (search)",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -378,7 +378,7 @@
         "topK": 15,
         "includeDocumentMetadata": false
       },
-      "id": "884c0c6d-24ab-54ca-984a-204b76460f0a",
+      "id": "21985ecf-1327-5ea7-b8ef-cc4f1a94702e",
       "name": "Search ERP knowledge",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -392,7 +392,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "a38a1781-a878-545f-b85a-21a150d7a88f",
+      "id": "3811bea0-e13d-51ff-9457-f1b0ab2c97af",
       "name": "Embeddings OpenAI (knowledge search)",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -407,7 +407,7 @@
         "responseBody": "={{ { reply: $json.output } }}",
         "options": {}
       },
-      "id": "38e2d624-350e-5e5e-afd3-47957a57218f",
+      "id": "94faff52-0b7d-5c53-afd3-9b720a75d922",
       "name": "Respond: PO Agent",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -422,7 +422,7 @@
         "responseBody": "={{ { reply: $json.output } }}",
         "options": {}
       },
-      "id": "d04719cc-c5a7-503e-8ede-1cc039da0097",
+      "id": "7e009f54-e085-5aa6-902a-ec2b46f22715",
       "name": "Respond: ERP Help Agent",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -437,7 +437,7 @@
         "responseBody": "={{ { reply: $json.output } }}",
         "options": {}
       },
-      "id": "6b3b2550-c649-53ff-a230-5dac631cf054",
+      "id": "c5585a86-8ee1-5b8b-8364-e0dee3287677",
       "name": "Respond: fallback",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -453,7 +453,7 @@
         "height": 240,
         "color": 7
       },
-      "id": "4b475ecf-8b62-5374-b6d6-30a806c4fcb1",
+      "id": "95d84830-48a8-5801-8eef-7ed648fad469",
       "name": "Note 24",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -469,7 +469,7 @@
         "height": 240,
         "color": 5
       },
-      "id": "9a17a58e-5238-5277-8949-03fc69196b25",
+      "id": "727a45fd-211c-5deb-a914-aa23b17c12d8",
       "name": "Note 25",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

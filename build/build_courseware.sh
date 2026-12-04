@@ -35,6 +35,7 @@ CW="$REPO/courseware"
 echo "==> Generate lab folders, then PPT / LP / LG from the single source"
 python3 "$HERE/build_po_dataset.py"     # dataset + its README (write-if-changed, fixed seed)
 python3 "$HERE/build_invoices.py"
+python3 "$HERE/build_po_applications.py"   # Lab 8 quotation images + applications.csv
 python3 "$HERE/build_lab_readmes.py"
 python3 "$HERE/build_n8n_workflows.py"
 python3 "$HERE/build_deck.py"

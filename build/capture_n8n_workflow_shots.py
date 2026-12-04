@@ -1,6 +1,6 @@
 """Screenshot every lab workflow canvas in n8n for the deck: assets/shots/n8n-lab-NN.png.
 
-    python3 build/capture_n8n_workflow_shots.py            # Labs 7, 8, 10, 11 (the rest: assets/shots/user/)
+    python3 build/capture_n8n_workflow_shots.py            # Labs 7, 8, 9, 11, 12 (the rest: assets/shots/user/)
     python3 build/capture_n8n_workflow_shots.py 2 8        # some labs
     python3 build/capture_n8n_workflow_shots.py --cleanup  # remove the throwaway container + volume
 
@@ -37,7 +37,7 @@ if "--cleanup" in sys.argv:
     if os.path.exists(os.path.join(STATE, "pw.txt")): os.remove(os.path.join(STATE, "pw.txt"))
     print("removed", NAME, VOL); sys.exit(0)
 
-labs = [int(x) for x in sys.argv[1:]] or [7, 8, 10, 11]   # v3.0: Labs 1-3, 5, 6, 9 use the owner's own canvas shots (assets/shots/user/)
+labs = [int(x) for x in sys.argv[1:]] or [7, 8, 9, 11, 12]   # v3.1: Labs 1-3, 5, 6, 10 use the owner's own canvas shots (assets/shots/user/)
 os.makedirs(STATE, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 if NAME not in sh("docker", "ps", "--format", "{{.Names}}").stdout.split():
     if NAME in sh("docker", "ps", "-a", "--format", "{{.Names}}").stdout.split():

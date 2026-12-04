@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the importable n8n workflow files for every hands-on lab (C978 v3.0).
+"""Generate the importable n8n workflow files for every hands-on lab (C978 v3.1).
 
 Each file is written into its lab folder, labs/lab-NN-<slug>/, next to the README.
 Every AI Agent carries its system message (system instructions) and every workflow
@@ -19,7 +19,8 @@ from build_lab_readmes import ACTS, LABS, slug          # same folder names as t
 from data_domain1 import SYSTEM_LAB1, FIRECRAWL_MCP, FORM_TITLE, FORM_FIELDS
 from data_domain2 import (SYSTEM_PO, TOOL_DESC, TOP_K, CHUNK, WORKFLOW_FILES, PO_STORE_KEY, KB_STORE_KEY,
                           SYSTEM_ESCALATE, ESCALATE_TOOL, ESCALATE_TOOL_DESC, SYSTEM_PO_AGENT, SYSTEM_HELP,
-                          HELP_TOOL_DESC, CATEGORIES, FALLBACK_REPLY, INVOICE_FIELDS)
+                          HELP_TOOL_DESC, CATEGORIES, FALLBACK_REPLY, INVOICE_FIELDS, ESCALATE_FIELDS,
+                          SYSTEM_APPROVAL, APP_FORM_TITLE, APP_FIELDS, APP_IMAGE_FIELD, DEPARTMENTS, DECISION_FIELDS)
 
 LC = "@n8n/n8n-nodes-langchain."
 B = "n8n-nodes-base."
@@ -287,33 +288,119 @@ def lab07():
     load_pos(w, PO_STORE_KEY, 0, 0, "Lab 7 – Load the Quorvia purchase orders")
     a = website_agent(w, 0, 700, "quorvia-erp-helpdesk", SYSTEM_ESCALATE)
     t = search_tool(w, PO_STORE_KEY, (560, 920))
+    ai = {k: "{{ $fromAI('" + k + "', '" + d + "', 'string') }}" for k, d in ESCALATE_FIELDS}
     g = w.node(ESCALATE_TOOL, B + "gmailTool", 2.1, dict(
         descriptionType="manual", toolDescription=ESCALATE_TOOL_DESC,
         sendTo="={{ $('Chat Webhook').item.json.body.escalationEmail }}",
-        subject="=Quorvia ERP Help: a question for the team from {{ $fromAI('customer_name', 'The full name the person gave', 'string') }}",
+        subject="=Quorvia ERP Help: a request for the team from " + ai["customer_name"],
         emailType="text",
-        message="=The Quorvia ERP Help Assistant could not answer this question. Please reply to the person by email.\n\n"
-                "Name: {{ $fromAI('customer_name', 'The full name the person gave', 'string') }}\n"
-                "Email: {{ $fromAI('customer_email', 'The email address the person gave', 'string') }}\n\n"
-                "Question: {{ $fromAI('question', 'The person\\'s original question, in their own words', 'string') }}",
-        options=dict(appendAttribution=False)), (900, 920))
+        message="=The Quorvia ERP Help Assistant could not answer this request. Please reply to the person: "
+                "Reply goes to their email address.\n\n"
+                "Name: " + ai["customer_name"] + "\n"
+                "Email: " + ai["customer_email"] + "\n\n"
+                "Request: " + ai["request"] + "\n\n"
+                "Summary of the conversation:\n" + ai["conversation_summary"],
+        options=dict(appendAttribution=False, replyTo="=" + ai["customer_email"])), (900, 920))
     r = respond(w, "Respond to Chat", REPLY, (600, 700))
     w.link(t, a, "ai_tool"); w.link(g, a, "ai_tool"); w.link(a, r)
     w.note("## Step 1 — credentials, publish, load the POs\nSelect **OpenAI** on every OpenAI node and **Gmail** on **Escalate to a human**. **Publish**, open the Production URL of **Upload the PO PDFs** and submit all 100 PDFs.",
            (-60, -280), 600, 230)
-    w.note("## Step 2 — a human in the loop\nThe agent answers from the POs. When it **can't**, it asks for the person's **name and email**, then calls **Escalate to a human** (Gmail tool): the team gets the question, name and email.\n"
+    w.note("## Step 2 — a human in the loop\nThe agent answers from the POs. When it **can't**, it asks for the person's **name and email**, then calls **Escalate to a human** (Gmail tool): the email holds the name, email, **request** and a **summary of the chat**; Reply goes to the person.\n"
            "Portal ⚙ Setup: Chat Webhook URL = …/webhook/quorvia-erp-helpdesk, **Escalation email** = yours.\n"
-           "Try: *How many days of annual leave do I get?* → then your name and email.",
+           "Try: *Who approved PO-2026-00047?* → *Please change its delivery date to 30 June 2026.* → your name and email.",
            (-60, 420), 860, 270, color=5)
     side_by_side(w)
     return w
 
 
+def form_field(label, typ, options=None):
+    """One Form Trigger / Wait-form field. A file field gets no fieldName: in Form Trigger 2.2 the binary property is the
+    LABEL with non-word characters replaced by _ (check_n8n_labs rule 12), so the label is the name later nodes use."""
+    f = dict(fieldLabel=label, fieldType=typ, requiredField=typ != "textarea" or label == "Reason")
+    if typ == "dropdown":
+        f["fieldOptions"] = dict(values=[dict(option=o) for o in options])
+    if typ == "file":
+        f.update(multipleFiles=False, acceptFileTypes=".png,.jpg,.jpeg")
+    if typ == "textarea" and label != "Reason":
+        f["requiredField"] = False
+    return f
+
+
+APP = "$('Submit a PO application').first().json"
+
+
 def lab08():
+    """Human in the loop 2 (user request, 4 Dec 2026): a PO application with a quotation image -> an AI agent reads the
+    image and checks the approval matrix -> the manager gets the image + an Approve/Decline form (Wait node) -> If ->
+    the requester gets the decision. Gmail's own 'Send and Wait' cannot attach an image, so a Gmail Send carries the image
+    and a Wait node (On Form Submitted) holds the decision."""
+    w = WF("Quorvia Purchasing – Lab 8 human in the loop: PO approval with a quotation image", 8)
+    f = w.node("Submit a PO application", B + "formTrigger", 2.2, dict(
+        formTitle=APP_FORM_TITLE,
+        formDescription="Apply for a purchase order. Upload a photo or screenshot of the supplier's quotation; your manager decides.",
+        formFields=dict(values=[form_field(l, t, DEPARTMENTS if t == "dropdown" else None) for l, t in APP_FIELDS]),
+        options=dict(respondWithOptions=dict(values=dict(
+            formSubmittedText="Thank you. Your application has gone to your manager; you will get an email with the decision.")))),
+        (0, 0), webhookId=str(uuid.uuid5(NS, f"{w.name}/form")))
+    a = w.node("Check the application", LC + "agent", 2.2, dict(promptType="define", text=(
+        "=PO application\nRequester: {{ $json['Your name'] }} ({{ $json['Your email'] }})\nDepartment: {{ $json.Department }}\n"
+        "Item: {{ $json.Item }}\nSupplier: {{ $json.Supplier }}\nAmount before GST (S$): {{ $json['Amount before GST (S$)'] }}\n"
+        "Reason: {{ $json.Reason }}\n\nThe supplier's quotation is the attached image."),
+        options=dict(systemMessage=SYSTEM_APPROVAL, passthroughBinaryImages=True)), (260, 160))
+    m = chat_model(w, "OpenAI Chat Model", (240, 380), 0)
+    mg = w.node("Merge", B + "merge", 3.2, dict(mode="combine", combineBy="combineByPosition", options={}), (600, 0))
+    btn = ("<p><a href=\"{{ $execution.resumeFormUrl }}\" style=\"background:#C8643B;color:#ffffff;padding:10px 18px;"
+           "border-radius:6px;text-decoration:none;font-weight:bold\">Approve or decline</a></p>")
+    em = w.node("Email the manager", B + "gmail", 2.1, dict(
+        sendTo="<YOUR EMAIL>",
+        subject="=PO application: {{ $json.Item }} – S${{ $json['Amount before GST (S$)'] }} from {{ $json['Your name'] }}",
+        emailType="html",
+        message=("=<p>A purchase-order application needs your decision.</p>"
+                 "<p><b>Requester:</b> {{ $json['Your name'] }} ({{ $json['Your email'] }}), {{ $json.Department }}<br>"
+                 "<b>Item:</b> {{ $json.Item }}<br><b>Supplier:</b> {{ $json.Supplier }}<br>"
+                 "<b>Amount before GST:</b> S${{ $json['Amount before GST (S$)'] }}<br><b>Reason:</b> {{ $json.Reason }}</p>"
+                 "<p><b>AI check</b> (the quotation image is attached):<br>{{ $json.output.replace(/\\n/g, '<br>') }}</p>" + btn),
+        options=dict(appendAttribution=False, attachmentsUi=dict(attachmentsBinary=[dict(property=APP_IMAGE_FIELD)]))),
+        (840, 0), webhookId=str(uuid.uuid5(NS, f"{w.name}/email")))
+    wt = w.node("Wait for the decision", B + "wait", 1.1, dict(
+        resume="form", formTitle="Quorvia – PO approval",
+        formDescription="Approve or decline this purchase-order application. Your comment is sent to the requester.",
+        formFields=dict(values=[form_field(l, t, o) for l, t, o in DECISION_FIELDS]),
+        options=dict(respondWithOptions=dict(values=dict(
+            formSubmittedText="Thank you. Your decision has been emailed to the requester.")))),
+        (1080, 0), webhookId=str(uuid.uuid5(NS, f"{w.name}/wait")))
+    i = w.node("Approved?", B + "if", 2.2, dict(conditions=dict(
+        options=dict(caseSensitive=True, leftValue="", typeValidation="strict", version=2),
+        conditions=[dict(id=str(uuid.uuid5(NS, f"{w.name}/if")), leftValue="={{ $json.Decision }}", rightValue="Approve",
+                         operator=dict(type="string", operation="equals"))], combinator="and"), options={}), (1320, 0))
+    def tell(name, word, pos):
+        return w.node(name, B + "gmail", 2.1, dict(
+            sendTo="={{ " + APP + "['Your email'] }}",
+            subject="=Your PO application was " + word + ": {{ " + APP + ".Item }}",
+            emailType="text",
+            message=("=Dear {{ " + APP + "['Your name'] }},\n\nYour purchase-order application for {{ " + APP + ".Item }} "
+                     "(S${{ " + APP + "['Amount before GST (S$)'] }} before GST) was " + word + " by your manager.\n\n"
+                     "Comment: {{ $('Wait for the decision').first().json['Comment for the requester'] || 'none' }}\n\nQuorvia Purchasing"),
+            options=dict(appendAttribution=False)), pos, webhookId=str(uuid.uuid5(NS, f"{w.name}/{name}")))
+    y = tell("Tell the requester: approved", "APPROVED", (1560, -120))
+    n = tell("Tell the requester: declined", "DECLINED", (1560, 120))
+    w.link(f, a); w.link(f, mg); w.link(a, mg, inp=1); w.link(m, a, "ai_languageModel")
+    w.link(mg, em); w.link(em, wt); w.link(wt, i); w.link(i, y, out=0); w.link(i, n, out=1)
+    w.note("## Lab 8 — a manager approves a PO from its quotation image\n"
+           "1. Credentials: **OpenAI** on the model, **Gmail** on the three Gmail nodes. In **Email the manager** put **your** email in *To*.\n"
+           "2. **Publish**, open the form's **Production URL**, submit an application from data/po-applications/ with its quotation image.\n"
+           "3. The run **waits** at *Wait for the decision*. In the manager email click **Approve or decline**; the requester gets the decision.",
+           (-60, -230), 1100, 175)
+    w.note("The agent **sees the image** (Options → Automatically Passthrough Binary Images). **Merge** joins its check with the form item, which still carries the image, so **Email the manager** can attach it.",
+           (-60, 545), 900, 100, color=5)
+    return w
+
+
+def lab09():
     """Multi-agent system on the portal: Text Classifier -> PO Agent (PO RAG) | ERP Help Agent (knowledge-pack RAG) | fallback."""
-    w = WF("Quorvia ERP Help Assistant – Lab 8 multi-agent router on the ERP portal", 8)
-    load_pos(w, PO_STORE_KEY, 0, 0, "Lab 8 – Load the Quorvia purchase orders", store="PO store (insert)")
-    kf = form_upload(w, (0, 700), "Lab 8 – Load the Quorvia ERP knowledge pack", name="Upload the ERP knowledge pack",
+    w = WF("Quorvia ERP Help Assistant – Lab 9 multi-agent router on the ERP portal", 9)
+    load_pos(w, PO_STORE_KEY, 0, 0, "Lab 9 – Load the Quorvia purchase orders", store="PO store (insert)")
+    kf = form_upload(w, (0, 700), "Lab 9 – Load the Quorvia ERP knowledge pack", name="Upload the ERP knowledge pack",
                      label="Knowledge pack files", accept=".md,.txt",
                      desc="Select the three Markdown files in this lab's data/knowledge-pack/ folder and submit.")
     load_pos(w, KB_STORE_KEY, 0, 700, None, store="ERP knowledge store (insert)", sfx=" (knowledge)", form=kf, loader="textLoader")
@@ -346,18 +433,18 @@ def lab08():
     return w
 
 
-def lab09():
+def lab10():
     """Invoice OCR (adapted from the trainer's 'Invoice PDF – OCR, Classify & Log to Google Sheets', 3 Dec 2026;
     credentials and the trainer's sheet removed)."""
-    w = WF("Quorvia Finance – Lab 9 invoice OCR to Google Sheets", 9)
+    w = WF("Quorvia Finance – Lab 10 invoice OCR to Google Sheets", 10)
     f = w.node("Upload an invoice PDF", B + "formTrigger", 2.2, dict(
         formTitle="Quorvia Finance – Log an invoice",
         formDescription="Upload one invoice PDF (from this lab's data/invoices/) to scan it and log it to the invoice sheet.",
-        formFields=dict(values=[dict(fieldLabel="Invoice PDF", fieldType="file", fieldName="invoice", multipleFiles=False,
+        formFields=dict(values=[dict(fieldLabel="Invoice", fieldType="file", multipleFiles=False,
                                      acceptFileTypes=".pdf", requiredField=True)]),
         options=dict(respondWithOptions=dict(values=dict(formSubmittedText="Thanks! The invoice is being scanned and logged.")))),
         (0, 0), webhookId=str(uuid.uuid5(NS, f"{w.name}/form")))
-    o = w.node("OCR scan the invoice", B + "mistralAi", 1, dict(binaryProperty="invoice", options={}), (240, 0))
+    o = w.node("OCR scan the invoice", B + "mistralAi", 1, dict(binaryProperty="Invoice", options={}), (240, 0))
     x = w.node("Extract and classify the invoice", LC + "informationExtractor", 1.2, dict(
         text="=Today's date is {{ $now.toFormat('yyyy-MM-dd') }}.\n\nInvoice text (from OCR):\n{{ $json.extractedText }}",
         attributes=dict(attributes=[dict(name=n, type=t, description=d, required=True) for n, t, d in INVOICE_FIELDS]),
@@ -375,7 +462,7 @@ def lab09():
                                   type="number" if c == "price" else "string", canBeUsedToMatch=True) for c in cols]),
         options={}), (820, 0))
     w.link(f, o); w.link(o, x); w.link(m, x, "ai_languageModel"); w.link(x, sh)
-    w.note("## Lab 9 — read invoices with OCR\n**Upload an invoice PDF** (form) → **OCR scan the invoice** (Mistral AI) → **Extract and classify the invoice** (Information Extractor) → **Add a row to the sheet** (Google Sheets).\n"
+    w.note("## Lab 10 — read invoices with OCR\n**Upload an invoice PDF** (form) → **OCR scan the invoice** (Mistral AI) → **Extract and classify the invoice** (Information Extractor) → **Add a row to the sheet** (Google Sheets).\n"
            "1. Credentials: **Mistral AI** (API key), **OpenAI**, **Google Sheets** (Sign in with Google). On the sheet node choose your *Quorvia invoices* sheet.\n"
            "2. *Execute step* on the form, upload one invoice from data/invoices/, then check each node's output and the new row.",
            (-60, -320), 1000, 270)
@@ -396,10 +483,10 @@ EVAL_Q = {r["id"]: r["question"] for r in csv.DictReader(open(os.path.join(HERE,
           "eval_questions.csv"), encoding="utf-8"))}
 
 
-def lab10():
+def lab11():
     """Bonus (v2.3 Lab 6, moved by the user 3 Dec 2026): top 4 with and without the Cohere reranker, n8n's default chunks."""
-    w = WF("Quorvia ERP – Lab 10 (bonus) reranking with Cohere", 10)
-    load_pos(w, "quorvia_po_default_chunks", 0, 0, "Lab 10 – Load the Quorvia purchase orders", chunk=None)
+    w = WF("Quorvia ERP – Lab 11 (bonus) reranking with Cohere", 11)
+    load_pos(w, "quorvia_po_default_chunks", 0, 0, "Lab 11 – Load the Quorvia purchase orders", chunk=None)
     q = test_question(w, 1000, 0, "Q08")
     g1 = mem_store(w, "Top 4: vector search only", "load", "quorvia_po_default_chunks", (1480, -100), prompt="={{ $json.question }}", topK=4)
     g2 = mem_store(w, "Top 4: vector search + Cohere rerank", "load", "quorvia_po_default_chunks", (1480, 300),
@@ -415,10 +502,10 @@ def lab10():
     return w
 
 
-def lab11():
+def lab12():
     """Bonus (v2.3 Lab 7, moved by the user 3 Dec 2026): the website chatbot with semantic chunks + top 20 -> Cohere best 5."""
-    w = WF("Quorvia ERP Help Assistant – Lab 11 (bonus) website chatbot with semantic chunking + reranking", 11)
-    load_pos(w, "quorvia_po_v2", 0, 0, "Lab 11 – Load the POs with semantic chunking")
+    w = WF("Quorvia ERP Help Assistant – Lab 12 (bonus) website chatbot with semantic chunking + reranking", 12)
+    load_pos(w, "quorvia_po_v2", 0, 0, "Lab 12 – Load the POs with semantic chunking")
     a = website_agent(w, 0, 800, "quorvia-erp-chat-v2", SYSTEM_PO)
     t = mem_store(w, "Search Quorvia POs", "retrieve-as-tool", "quorvia_po_v2", (560, 1020), toolDescription=TOOL_DESC,
                   topK=20, useReranker=True, includeDocumentMetadata=False)
@@ -434,7 +521,8 @@ def lab11():
     return w
 
 
-BUILDERS = {1: [lab01], 2: [lab02], 3: [lab03], 5: [lab05], 6: [lab06], 7: [lab07], 8: [lab08], 9: [lab09], 10: [lab10], 11: [lab11]}
+BUILDERS = {1: [lab01], 2: [lab02], 3: [lab03], 5: [lab05], 6: [lab06], 7: [lab07], 8: [lab08], 9: [lab09], 10: [lab10],
+            11: [lab11], 12: [lab12]}
 
 
 def folder(num):

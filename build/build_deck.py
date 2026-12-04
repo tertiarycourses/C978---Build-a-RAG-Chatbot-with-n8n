@@ -26,7 +26,8 @@ from ccdeck import (cover, section, cards, rows, timeline, loop, compare, table,
 from build_lab_readmes import ACTS, EXTRA, minutes, slug
 from data_domain1 import SYSTEM_LAB1, EDGE_PROMPTS, SKILL_MD, QR_PROMPT, WEBSITE_PROMPT
 import concept_slides as CS
-from data_domain2 import SYSTEM_PO, SYSTEM_ESCALATE, ROUTER_TESTS, INVOICE_FIELDS, WORKFLOW_FILES
+from data_domain2 import (SYSTEM_PO, SYSTEM_ESCALATE, ROUTER_TESTS, INVOICE_FIELDS, WORKFLOW_FILES, SYSTEM_APPROVAL,
+                          PO_APPLICATIONS, APPROVAL_MATRIX)
 
 REPO = os.path.dirname(HERE)
 ASSETS = os.path.join(REPO, "assets")
@@ -42,11 +43,12 @@ def asset(*p): return os.path.join(ASSETS, *p)
 
 
 SHORT = {1: "Form to email + QR code", 2: "AI agent: model, memory, tools, MCP", 3: "Website chatbot + edge cases",
-         4: "Your own chatbot website", 5: "RAG chatbot on 100 POs", 6: "RAG chatbot on the portal", 7: "Human in the loop",
-         8: "Classifier + specialist agents", 9: "Invoice OCR to Google Sheets", 10: "Reranking with Cohere",
-         11: "Semantic chunks + rerank on the portal", 12: "An n8n Agent with a skill"}
-LAB_ICON = {1: "edit", 2: "robot", 3: "send", 4: "sparkles", 5: "search", 6: "globe", 7: "hand", 8: "network", 9: "file",
-            10: "trend", 11: "layers", 12: "book"}
+         4: "Your own chatbot website", 5: "RAG chatbot on 100 POs", 6: "RAG chatbot on the portal",
+         7: "Human in the loop: escalation", 8: "Human in the loop: PO approval", 9: "Classifier + specialist agents",
+         10: "Invoice OCR to Google Sheets", 11: "Reranking with Cohere", 12: "Semantic chunks + rerank on the portal",
+         13: "An n8n Agent with a skill"}
+LAB_ICON = {1: "edit", 2: "robot", 3: "send", 4: "sparkles", 5: "search", 6: "globe", 7: "hand", 8: "check", 9: "network",
+            10: "file", 11: "trend", 12: "layers", 13: "book"}
 CLASS_DECK = os.environ.get("C978_CLASS_DECK") == "1"   # class copy: seat logins + password, gitignored courseware/class/
 
 
@@ -55,7 +57,7 @@ cover(D, f"Course Code: {C.COURSE_CODE}", "Build a RAG Chatbot with n8n", f"Vers
       f"{C.ORG}\n{C.UEN}",
       "www.tertiarycourses.com.sg   |   enquiry@tertiaryinfotech.com   |   +65 6100 0613",
       logo=asset("tertiary-infotech-logo.png"), badge=("RAG CHATBOT", "n8n · NO-CODE AI"))
-notes(last(), "Welcome learners. Confirm the course title and code. One day, four topics, nine hands-on labs, and three optional bonus labs.")
+notes(last(), "Welcome learners. Confirm the course title and code. One day, four topics, ten hands-on labs, and three optional bonus labs.")
 
 trainer(D, "Your Trainer · General", "[ Trainer Name ]", "[ Title / Role ]",
         [("grad", "Qualifications", ""), ("star", "Expertise", ""), ("briefcase", "Experience", ""),
@@ -110,7 +112,7 @@ else:
     cards(D, "Lab access", "Your n8n Workspace", [
         ("Class seat", "Your trainer gives you an n8n Cloud workspace URL and a login for today. Sign in there; do not start a new trial.", "login"),
         ("Or your own", "Any n8n Cloud trial or a self-hosted n8n (Docker) works: every lab is a workflow file you import.", "server"),
-        ("Your accounts", "OpenAI (Labs 2, 3 and 5–9), Google for Gmail and Sheets (Labs 1, 7, 9), Mistral (Lab 9), Cohere (bonus): keys in n8n credentials only.", "lock")],
+        ("Your accounts", "OpenAI (Labs 2, 3 and 5–10), Google for Gmail and Sheets (Labs 1, 7, 8, 10), Mistral (Lab 10), Cohere (bonus): keys in n8n credentials only.", "lock")],
         cols=3, desc_pt=15, sub="Every lab runs in one n8n workspace. The keys stay in n8n's credentials, never in a chat or a slide.")
     notes(last(), "The trainer hands out the class seat logins separately (not in the published slides).")
 
@@ -120,7 +122,7 @@ def labs_txt(t):
     L = TOPIC_LABS[t]
     return f"Lab {L[0]}" if len(L) == 1 else f"Labs {L[0]}–{L[-1]}"
 
-s = D.new(); header(D, s, "Course outline", "Four Topics, Nine Labs, Three Bonus Labs",
+s = D.new(); header(D, s, "Course outline", "Four Topics, Ten Labs, Three Bonus Labs",
                     "Each topic is a short concept block with a live demo, then hands-on labs on the Quorvia ERP Portal.")
 _nt = len(C.TOPICS); _cw = (12.1 - 0.16 * (_nt - 1)) / _nt
 for i, tp in enumerate(C.TOPICS):
@@ -134,12 +136,12 @@ for i, tp in enumerate(C.TOPICS):
     text(s, x + 0.18, 4.4, _cw - 0.34, 2.25, "\n".join("•  " + it.strip() for it in tp["subtitle"].split("·")), 10.5,
          WHITE if bonus else SOFT if dk else MUTED, lh=1.1, minpt=8.5)
 notes(s, "Walk the topics. Topic 1: a form workflow shared by QR code, then an AI agent with tools and MCP; Topic 2: the agent on the ERP "
-         "website's chatbot, and a website learners make with ChatGPT; Topic 3: RAG on the website chatbot, with a human in the loop; "
+         "website's chatbot, and a website learners make with ChatGPT; Topic 3: RAG on the website chatbot, with two humans in the loop (escalation, and a manager's approval); "
          "Topic 4: a classifier routing to specialist agents with their own RAG, and invoice OCR. Topic 5 is an optional bonus: Advanced Topics.")
 
 def _short_session(kind, txt):
     if kind == "topic": return txt.split(":")[0] + "  (concepts + live demo)"
-    if kind == "bonus": return "Bonus (optional, after class): Topic 05 Advanced Topics  ·  Labs 10–12"
+    if kind == "bonus": return "Bonus (optional, after class): Topic 05 Advanced Topics  ·  Labs 11–13"
     if kind == "lab":
         nums = [int(n) for n in re.findall(r"Lab (\d+)", txt)]
         return "Hands-on: " + "  ·  ".join(f"Lab {n} {SHORT[n]}" for n in nums)
@@ -147,9 +149,9 @@ def _short_session(kind, txt):
 _theme, _rows = C.SCHEDULE(lambda nums: ", ".join(f"Lab {n}" for n in nums))[1]
 table(D, "Lesson plan", "Lesson Plan · 9:00 am to 6:00 pm",
       ["Time", "Session", "Min"], [(f"{a} – {b}", _short_session(k, t), str(m)) for a, b, m, k, t in _rows],
-      colw=[1.7, 9.5, 0.9], size=11.5)
-notes(last(), "One day: 7.5 instructional hours plus a one-hour lunch. Tea breaks after Topic 1 and Topic 3, lunch after Topic 2. "
-              "The bonus Topic 05 (Labs 10–12) is optional and self-paced after class.")
+      colw=[1.7, 9.5, 0.9], size=10.5)
+notes(last(), "One day: 7.5 instructional hours plus a one-hour lunch. Tea breaks after Topic 1 and between Labs 7 and 8, lunch after Topic 2. "
+              "The bonus Topic 05 (Labs 11–13) is optional and self-paced after class.")
 
 cards(D, "Learning outcomes", "By the End of Today You Can", [
     (f"LO{i+1} · {C.LO_TITLES[i]}", re.sub(r"^LO\d+:\s*", "", lo)) for i, lo in enumerate(C.LEARNING_OUTCOMES)],
@@ -162,7 +164,7 @@ for i, (ic, t, d) in enumerate([
         ("building", "The company: Quorvia Electronics", "Makes and distributes microcontroller boards, sensors, power supplies and displays. Purchasing, stock and finance run on Quorvia ERP."),
         ("globe", "The website: Quorvia ERP Portal", "Staff chat with the ERP Help Assistant. You connect the chat to your n8n agent through a webhook."),
         ("file", "The knowledge: 100 purchase orders", "PO PDFs exported from Quorvia ERP: supplier, line items, totals with GST, delivery, approver and status."),
-        ("hand", "The rule: a person stays in charge", "What the chatbot can't answer goes to a person by email, with the asker's name and email.")]):
+        ("hand", "The rule: a person stays in charge", "What the chatbot can't answer goes to a person by email; a manager approves or declines each PO application.")]):
     r, c = divmod(i, 2); x = 0.6 + c * 6.15; y = 2.6 + r * 2.0
     card(s, x, y, 5.95, 1.82, fill=PANEL, shadow=False); icon(s, ic, x + 0.28, y + 0.3, 0.6)
     text(s, x + 1.08, y + 0.24, 4.7, 0.46, t, 17, WHITE, bold=True, font=SERIF)
@@ -171,20 +173,21 @@ notes(s, f"Introduce the scenario. The portal is online at {C.SITE_URL} (local c
 
 image(D, "Your project", "The Quorvia ERP Portal Website", asset("shots", "quorvia-erp-portal-setup.png"),
       side=[("gear", "Setup", "Paste your n8n Chat Webhook URL (and, for Lab 7, an Escalation email). Stored in your browser only."),
-            ("chat", "ERP Help Assistant", "The chat widget: your agent answers here in Labs 3, 6, 7, 8 and 11."),
+            ("chat", "ERP Help Assistant", "The chat widget: your agent answers here in Labs 3, 6, 7, 9 and 12."),
             ("file", "Purchase orders", "The 100 PO PDFs the RAG labs load, one click away.")],
       caption=f"One website for every lab: {C.SITE_URL}  ·  local copy: {C.LOCAL_SITE}")
 notes(last(), "Open the portal live. Show Setup and the chat widget; the PO list comes from po_index.csv.")
 
-s = D.new(); header(D, s, "Hands-on labs", "Nine Labs and Three Bonus Labs",
+s = D.new(); header(D, s, "Hands-on labs", "Ten Labs and Three Bonus Labs",
                     "Each lab folder holds the instructions (PDF), the finished n8n workflow (JSON) and the lab's data.")
 for i, a in enumerate(ACTS):
-    r, c = divmod(i, 6); x = 0.6 + c * 2.04; y = 2.45 + r * 2.15; n = a["num"]; dk = a["topic"] % 2 == 0; bonus = bool(a.get("bonus"))
-    card(s, x, y, 1.9, 2.0, fill=ACC if bonus else CHAR if dk else WHITE)
-    text(s, x + 0.14, y + 0.14, 1.7, 0.28, f"LAB {n} · T{a['topic']:02d} · {MIN[n]}'", 9, WHITE if bonus else ACC, bold=True, autofit=False)
-    icon(s, LAB_ICON[n], x + 0.14, y + 0.5, 0.5, fill=CHAR if bonus else ACC if dk else TEAL)
-    text(s, x + 0.14, y + 1.08, 1.65, 0.85, SHORT[n], 12.5, WHITE if (dk or bonus) else INK, bold=True, font=SERIF, minpt=9.5)
-notes(s, "Labs 1–2 Topic 1, Labs 3–4 Topic 2, Labs 5–7 Topic 3, Labs 8–9 Topic 4; Labs 10–12 are the optional bonus (Advanced Topics). "
+    _cols = 7 if len(ACTS) > 12 else 6; _pitch = 12.13 / _cols; _cw = _pitch - 0.12   # 13 labs: 7 + 6 (C978 v3.1 QA: a third row ran off the slide)
+    r, c = divmod(i, _cols); x = 0.6 + c * _pitch; y = 2.45 + r * 2.15; n = a["num"]; dk = a["topic"] % 2 == 0; bonus = bool(a.get("bonus"))
+    card(s, x, y, _cw, 2.0, fill=ACC if bonus else CHAR if dk else WHITE)
+    text(s, x + 0.12, y + 0.14, _cw - 0.2, 0.28, f"LAB {n} · T{a['topic']:02d} · {MIN[n]}'", 9, WHITE if bonus else ACC, bold=True, autofit=False)
+    icon(s, LAB_ICON[n], x + 0.12, y + 0.5, 0.5, fill=CHAR if bonus else ACC if dk else TEAL)
+    text(s, x + 0.12, y + 1.08, _cw - 0.22, 0.85, SHORT[n], 12, WHITE if (dk or bonus) else INK, bold=True, font=SERIF, minpt=9.5)
+notes(s, "Labs 1–2 Topic 1, Labs 3–4 Topic 2, Labs 5–8 Topic 3, Labs 9–10 Topic 4; Labs 11–13 are the optional bonus (Advanced Topics). "
          f"Every lab folder: lab-NN-instructions.pdf, the workflow JSON and the data it needs. The website: {C.SITE_URL}, and a local copy in {C.LOCAL_SITE}.")
 
 loop(D, "How every lab works", "Demo, Build, Test, Inspect, Keep", [
@@ -232,29 +235,34 @@ FLOW = {
  7: [("chat", "Portal question", "Asked on …/quorvia-erp-helpdesk.", "you"),
      ("search", "RAG agent", "Answers from the POs when it can.", "n8n"),
      ("question", "Can't answer?", "Asks for the person's name and email.", "n8n"),
-     ("mail", "Escalate to a human", "Gmail tool: question, name, email.", "n8n"),
-     ("hand", "A person replies", "Check the Escalation email inbox.", "you")],
- 8: [("chat", "Portal question", "Asked on …/quorvia-erp-agents.", "you"),
+     ("mail", "Escalate to a human", "Gmail tool: name, email, request, chat summary.", "n8n"),
+     ("hand", "A person replies", "Reply goes straight to the person.", "you")],
+ 8: [("inbox", "Apply", "Form: the PO details + a quotation image.", "you"),
+     ("eye", "AI check", "The agent reads the image and the approval matrix.", "n8n"),
+     ("mail", "Email the manager", "The check, the image attached, Approve or decline.", "n8n"),
+     ("hand", "The manager decides", "Wait node: the run pauses for the form.", "you"),
+     ("check", "Tell the requester", "If → an approved or declined email.", "n8n")],
+ 9: [("chat", "Portal question", "Asked on …/quorvia-erp-agents.", "you"),
      ("route", "Route the question", "Text Classifier: POs, ERP help or Other.", "n8n"),
      ("search", "PO Agent", "RAG over the 100 purchase orders.", "n8n"),
      ("book", "ERP Help Agent", "RAG over the ERP knowledge pack.", "n8n"),
      ("check", "Test five questions", "Each one lands on the right branch.", "you")],
- 9: [("inbox", "Upload an invoice", "Form Trigger: one PDF from data/invoices/.", "you"),
+ 10: [("inbox", "Upload an invoice", "Form Trigger: one PDF from data/invoices/.", "you"),
      ("eye", "OCR", "Mistral AI reads every word on the page.", "n8n"),
      ("list", "Extract + classify", "Information Extractor: six fields, paid or overdue.", "n8n"),
      ("chart", "Google Sheets", "Append one row per invoice.", "n8n"),
      ("check", "Check the sheet", "Compare with answer-key.csv.", "you")],
- 10: [("lock", "Cohere key", "Free trial key → 'Cohere API' credential.", "you"),
+ 11: [("lock", "Cohere key", "Free trial key → 'Cohere API' credential.", "you"),
       ("inbox", "Upload once", "Load the 100 PDFs.", "you"),
       ("search", "Top 4", "Plain vector search for the test question.", "n8n"),
       ("trend", "Top 20 → rerank", "Cohere rerank-v3.5 keeps the best 4.", "n8n"),
       ("chart", "Compare", "Where is the right PO in each list?", "you")],
- 11: [("inbox", "Semantic load", "Cut at section breaks, all 100 PDFs.", "n8n"),
+ 12: [("inbox", "Semantic load", "Cut at section breaks, all 100 PDFs.", "n8n"),
       ("gear", "Portal Setup", "Switch to …/quorvia-erp-chat-v2.", "you"),
       ("search", "Search 20", "Simple Vector Store returns 20 candidates.", "n8n"),
       ("trend", "Rerank to 5", "Cohere keeps the best 5 for the agent.", "n8n"),
       ("check", "Retest", "Then try Chunk Size 300 and compare.", "you")],
- 12: [("robot", "Create agent", "Overview → Agents → Create agent.", "you"),
+ 13: [("robot", "Create agent", "Overview → Agents → Create agent.", "you"),
       ("brain", "Model + instructions", "gpt-4.1-mini and a three-line brief.", "you"),
       ("book", "Upload SKILL.md", "Add skill → Create skill → Upload SKILL.md.", "you"),
       ("search", "Web search", "Capabilities → Web search On.", "n8n"),
@@ -268,12 +276,13 @@ HOOK = {
  4: "Ask ChatGPT for a chatbot website and connect it to your webhook.",
  5: "Turn 100 purchase-order PDFs into a chatbot that cites its sources.",
  6: "Put the RAG chatbot where staff work: the Quorvia ERP Portal.",
- 7: "What the chatbot can't answer goes to a person, with a name and email.",
- 8: "A classifier sends each question to the agent with the right knowledge.",
- 9: "Read invoices with OCR and log them to a Google Sheet.",
- 10: "Get the right PO into the top results with a reranker.",
- 11: "Bring semantic chunking and reranking to the portal chatbot.",
- 12: "Package know-how as a skill file and give it to an n8n Agent.",
+ 7: "What the chatbot can't answer goes to a person, with a summary of the chat.",
+ 8: "The AI checks a PO application and its quotation; a manager decides.",
+ 9: "A classifier sends each question to the agent with the right knowledge.",
+ 10: "Read invoices with OCR and log them to a Google Sheet.",
+ 11: "Get the right PO into the top results with a reranker.",
+ 12: "Bring semantic chunking and reranking to the portal chatbot.",
+ 13: "Package know-how as a skill file and give it to an n8n Agent.",
 }
 
 USER = asset("shots", "user")
@@ -281,12 +290,12 @@ SHOT = {1: (os.path.join(USER, "lab-01-form-to-gmail.png"), "user"), 2: (os.path
         3: (os.path.join(USER, "lab-03-website-chatbot-webhook.png"), "user"), 4: (asset("shots", "example-website.png"), "site"),
         5: (os.path.join(USER, "lab-05-rag-chatbot.png"), "user"), 6: (os.path.join(USER, "lab-06-rag-chatbot-webhook.png"), "user"),
         7: (asset("shots", "n8n-lab-07.png"), "capture"), 8: (asset("shots", "n8n-lab-08.png"), "capture"),
-        9: (os.path.join(USER, "lab-09-invoice-ocr.png"), "user"), 10: (asset("shots", "n8n-lab-10.png"), "capture"),
-        11: (asset("shots", "n8n-lab-11.png"), "capture")}
+        9: (asset("shots", "n8n-lab-09.png"), "capture"), 10: (os.path.join(USER, "lab-09-invoice-ocr.png"), "user"),
+        11: (asset("shots", "n8n-lab-11.png"), "capture"), 12: (asset("shots", "n8n-lab-12.png"), "capture")}
 USER_NOTE = {2: " The lab file also adds the Calculator and Date & Time tools.",
              3: " In the lab file the memory node is named 'Website Chat Memory'.",
              6: " In the lab file the memory node is named 'Website Chat Memory'.",
-             9: " Node names in the lab file differ slightly (e.g. 'OCR scan the invoice')."}
+             10: " Node names in the lab file differ slightly (e.g. 'OCR scan the invoice')."}
 
 
 def montage(paths, out, h=1100, gap=40, bg=(255, 255, 255)):
@@ -323,14 +332,14 @@ def check_slide(n, a, kick):
 
 def lab_block(n):
     a = LAB[n]; kick = (f"Bonus lab {n}" if a.get("bonus") else f"Lab {n}") + f" · Topic {a['topic']:02d}"
-    wf = WORKFLOW_FILES.get(n) or {4: ["website-prompt.txt"], 12: ["skill/SKILL.md"]}[n]
+    wf = WORKFLOW_FILES.get(n) or {4: ["website-prompt.txt"], 13: ["skill/SKILL.md"]}[n]
     folder = f"labs/lab-{n:02d}-{slug(a['title'])}/"
     lab = dict(num=n, label=f"Lab {n}", title=a["title"], hook=HOOK[n], icon=LAB_ICON[n],
                scenario=re.sub(r"\s*BUILDING BLOCK.*$", "", a["desc"]),
                deliverables=[a["build"]] + [v for v in verify_list(a)[:2]],
                nodes=a["services"], file=wf[0], minutes=MIN[n], paradigm=f"Topic {a['topic']:02d}", flow=FLOW[n], check=a["test"])
     lab_intro(D, lab, kick, labels=("n8n nodes" if n != 4 else "Tools",
-                                    {4: "Prompt file", 12: "Skill file"}.get(n, "Workflow file")), keys=("nodes", "file"))
+                                    {4: "Prompt file", 13: "Skill file"}.get(n, "Workflow file")), keys=("nodes", "file"))
     notes(last(), f"Lab {n} ({MIN[n]} minutes{', optional bonus' if a.get('bonus') else ''}). Full steps: Learner Guide and "
                   f"{folder}lab-{n:02d}-instructions.pdf. {a['objective']}")
     lab_flow(D, lab, kick, who=("YOU", "n8n"), sub="Terracotta steps are yours; dark steps are what n8n does.")
@@ -367,7 +376,7 @@ def lab3_chat():
           side=[("gear", "Setup", "Chat Webhook URL = …/webhook/quorvia-erp-assistant (Production URL)."),
                 ("chat", "Ask", "The widget POSTs each message with a session ID."),
                 ("check", "Test", "Who must approve a S$12,000 purchase? → Head of Department.")],
-          caption=f"{C.SITE_URL}  ·  the same website serves Labs 3, 6, 7, 8 and 11.")
+          caption=f"{C.SITE_URL}  ·  the same website serves Labs 3, 6, 7, 9 and 12.")
     notes(last(), "Do it live: publish, paste the Production URL into Setup, ask the S$12,000 question.")
 
 def lab3_edges():
@@ -396,19 +405,37 @@ def lab7_prompt():
     prompt(D, "Lab 7 · Topic 03", "Lab 7 · The Escalation Rule in the System Message", SYSTEM_ESCALATE[len(SYSTEM_PO):].strip(),
            side=[("question", "Offer, don't guess", "It says it can't find the answer and offers to pass it on."),
                  ("users", "Name and email first", "It never calls the tool without both."),
-                 ("mail", "One email", "'Escalate to a human' sends the question, name and email.")],
+                 ("mail", "One email", "Name, email, request and a summary of the chat; Reply goes to the person.")],
            label="ADDED TO THE LAB 6 SYSTEM MESSAGE  ·  Lab 7")
-    notes(last(), "Try: 'How many days of annual leave do I get?', then give a made-up name and an example.com email. "
-                  "The email arrives at the Escalation email set in the portal's Setup.")
+    notes(last(), "Try: 'Who approved PO-2026-00047?', then 'Please change its delivery date to 30 June 2026.', then a made-up "
+                  "name and an example.com email. The email arrives at the Escalation email set in the portal's Setup, "
+                  "with the request and a summary of the chat.")
 
-def lab8_tests():
-    table(D, "Lab 8 · Topic 04", "Lab 8 · Five Questions, Three Branches", ["Question", "Branch", "A right answer"],
+def lab8_prompt():
+    prompt(D, "Lab 8 · Topic 03", "Lab 8 · The Agent That Checks a PO Application", SYSTEM_APPROVAL,
+           side=[("eye", "It reads the image", "Options → Automatically Passthrough Binary Images."),
+                 ("list", "The approval matrix", "Up to S$5,000 · to S$50,000 · above: three approvers."),
+                 ("hand", "It never decides", "It recommends; the manager approves or declines.")],
+           label="SYSTEM MESSAGE  ·  'Check the application' in the Lab 8 workflow")
+    notes(last(), "The agent compares the form with the quotation image and uses the higher amount for the approver. "
+                  "Tested live on n8n Cloud: it flagged APP-03 (S$4,620 on the form, S$5,100 on the quotation).")
+
+def lab8_apps():
+    table(D, "Lab 8 · Topic 03", "Lab 8 · Three Applications to Submit", ["ID", "Item", "Form (S$)", "Quotation (S$)", "Approver", "The AI check should say"],
+          [(a["id"], a["item"], f"{a['amount']:,.2f}", f"{sum(q * p for _d, q, p in a['lines']):,.2f}", a["approver"], a["check"])
+           for a in PO_APPLICATIONS], colw=[1.0, 3.6, 1.3, 1.5, 1.9, 2.8], size=11,
+          sub="data/po-applications/: type the row into the form with your own email, and attach quotation-APP-0N.png. Amounts are before GST.")
+    notes(last(), "APP-03 is the trap: the form leaves out the labour line, so the quotation is above S$5,000 and needs the "
+                  "Head of Department. Approve one and decline one, and read both requester emails.")
+
+def lab9_tests():
+    table(D, "Lab 9 · Topic 04", "Lab 9 · Five Questions, Three Branches", ["Question", "Branch", "A right answer"],
           [(q, c, a) for q, c, a in ROUTER_TESTS], colw=[6.4, 2.4, 3.3], size=12,
           sub="Ask each one on the portal (…/quorvia-erp-agents). Open the execution to see which branch ran.")
     notes(last(), "Tested live on n8n Cloud: all five land on the right branch and answer correctly.")
 
-def lab9_fields():
-    table(D, "Lab 9 · Topic 04", "Lab 9 · The Six Fields the Extractor Fills", ["Field (sheet column)", "Type", "What the model is told"],
+def lab10_fields():
+    table(D, "Lab 10 · Topic 04", "Lab 10 · The Six Fields the Extractor Fills", ["Field (sheet column)", "Type", "What the model is told"],
           [(f, t, d) for f, t, d in INVOICE_FIELDS], colw=[2.6, 1.3, 8.2], size=12,
           sub="Information Extractor → Attributes. The Google Sheet's first row holds the same six names (invoices-sheet-template.csv).")
     notes(last(), "The category is a classification the model makes from the page: a PAID stamp or zero balance means paid; "
@@ -417,13 +444,13 @@ def lab9_fields():
 def eval_table():
     qs = json.load(open(os.path.join(LABS, "quorvia-po-dataset", "eval_questions.json"), encoding="utf-8"))
     body = [(q["id"], q["question"], q["expected_po"], q["expected_answer"]) for q in qs]   # full text: no truncation
-    table(D, "Bonus lab 10 · Topic 05", "The Test Questions", ["ID", "Question", "Right PO", "Answer"], body,
-          sub="A HIT = a returned chunk from the right PO that also contains the answer. Lab 10: Q08, Q09, Q11, Q01.",
+    table(D, "Bonus lab 11 · Topic 05", "The Test Questions", ["ID", "Question", "Right PO", "Answer"], body,
+          sub="A HIT = a returned chunk from the right PO that also contains the answer. Lab 11: Q08, Q09, Q11, Q01.",
           colw=[0.6, 7.6, 1.8, 2.1], size=9)
     notes(last(), "From labs/quorvia-po-dataset/eval_questions.csv. Learners paste a question into Test question, run, and tick HIT or MISS for each list.")
 
 LAB_EXTRA = {2: [lab2_prompt], 3: [lab3_chat, lab3_edges], 5: [lab5_prompt], 6: [lab6_chat], 7: [lab7_prompt],
-             8: [lab8_tests], 9: [lab9_fields], 10: [eval_table]}
+             8: [lab8_prompt, lab8_apps], 9: [lab9_tests], 10: [lab10_fields], 11: [eval_table]}
 
 def summary(kick, title, items):
     cards(D, kick, title, items, cols=3, desc_pt=13, bottom=6.6)
@@ -525,7 +552,7 @@ table(D, "Topic 01 · The model", "Choosing the Model: Popular LLM Providers", [
     ("Google", "Gemini Flash / Pro", "Strong multimodal models"),
     ("Anthropic", "Claude (Opus, Sonnet, Haiku)", "Strong reasoning and safety"),
     ("Meta", "Llama", "Open weights: self-hostable (n8n's Ollama Chat Model)"),
-    ("Mistral", "Mistral / Mixtral, Mistral OCR", "Open weights: EU option; Lab 9 uses its OCR")],
+    ("Mistral", "Mistral / Mixtral, Mistral OCR", "Open weights: EU option; Lab 10 uses its OCR")],
     sub="Any chat model that supports tool calling plugs into the same AI Agent node: swap the brain, keep the agent.",
     colw=[2.2, 4.6, 5.3], size=14)
 notes(last(), "In n8n the model is a sub-node on the agent's Chat Model input. Changing provider does not change the rest of the workflow.")
@@ -804,7 +831,7 @@ bignum(D, "Topic 03 · The data", "The Quorvia Purchase-Order Dataset", [
     ("100", "Purchase-order PDFs", "PO-2026-00001 to PO-2026-00100: supplier, items, GST, delivery, approver, status."),
     ("12", "Suppliers", "Singapore suppliers charge 9% GST; overseas suppliers are zero-rated."),
     ("3", "Approval levels", "Up to S$5,000 Department Manager; up to S$50,000 Head of Department; above that the CFO."),
-    ("12", "Test questions", "With answers: check the chatbot (Labs 5–6) and measure retrieval (bonus Lab 10).")],
+    ("12", "Test questions", "With answers: check the chatbot (Labs 5–6) and measure retrieval (bonus Lab 11).")],
     sub="The quorvia-po-dataset folder in the lab files  ·  po_index.csv is the answer key", dark=False)
 notes(last(), "All fictitious. Show one PDF and the matching row in po_index.csv.")
 
@@ -859,25 +886,50 @@ notes(last(), "Lab 6.")
 for n in TOPIC_LABS[3][1:2]: lab_block(n)
 
 flow(D, "Topic 03 · Human in the loop", "When the Chatbot Can't Answer, a Person Does", [
-    ("chat", "A question", "'How many days of annual leave do I get?'"),
-    ("search", "Search first", "Not in the purchase orders."),
+    ("chat", "A request", "'Please change the delivery date of PO-2026-00047.'"),
+    ("search", "Can it answer?", "Not in the POs, or not something it can do."),
     ("question", "Offer to escalate", "'Can I pass this to the team? Your name and email?'"),
-    ("mail", "Escalate to a human", "A Gmail tool sends the question, name and email."),
-    ("hand", "A person replies", "By email, from the Escalation inbox.")],
+    ("mail", "Escalate to a human", "Name, email, request and a summary of the chat."),
+    ("hand", "A person replies", "Reply goes straight to the person.")],
     sub="Human in the loop: the AI handles what it can, and hands the rest to a person with everything they need.",
     tipt="Better 'I'll pass this on' than a confident guess. The escalation email goes to the address in the portal's Setup.")
-notes(last(), "Lab 7. The agent decides when to call the tool; the System Message says it must have a name and an email first.")
+notes(last(), "Lab 7. The agent decides when to call the tool; the System Message says it must have a name and an email first. "
+              "The summary lets the person who replies see the whole conversation without asking again.")
 
 cards(D, "Topic 03 · Human in the loop", "A Gmail Node as the Agent's Tool", [
     ("Gmail Tool", "On the agent's Tool input, named 'Escalate to a human', with a description that says when to use it.", "mail"),
-    ("$fromAI()", "The model fills the fields: customer_name, customer_email and the question, from the conversation.", "sparkles"),
-    ("Send To", "{{ $('Chat Webhook').item.json.body.escalationEmail }}: the address the portal sends with each message.", "send"),
+    ("$fromAI()", "The model fills four fields from the chat: customer_name, customer_email, request and conversation_summary.", "sparkles"),
+    ("Send To, Reply To", "To = the portal's Escalation email; Options → Reply To = the person's email, so a reply reaches them.", "send"),
     ("The rule", "System Message: ask for the name and email first; call the tool once; never promise an answer.", "pen")],
     cols=4, desc_pt=12.5, sub="The same agent as Lab 6, plus one tool and one paragraph of instructions.",
-    tipt="Tested on n8n Cloud: the leave question led to a request for name and email, then one escalation email.")
-notes(last(), "Show the execution log: the agent's tool call carries the three $fromAI values.")
+    tipt="Tested on n8n Cloud: a request to change a PO led to a request for name and email, then one email with a summary of the chat.")
+notes(last(), "Show the execution log: the agent's tool call carries the four $fromAI values.")
 
-for n in TOPIC_LABS[3][2:]: lab_block(n)
+for n in TOPIC_LABS[3][2:3]: lab_block(n)
+
+statement(D, "Tea break", "Tea Break · 15 minutes", "Next: a second human in the loop, a manager who approves a PO from its quotation image.")
+notes(last(), "Tea break, 15:35–15:50.")
+
+flow(D, "Topic 03 · Human in the loop", "Some Decisions Stay with a Person", [
+    ("inbox", "A PO application", "Form fields and a photo of the supplier's quotation."),
+    ("eye", "The AI checks it", "Reads the image; compares amounts; names the approver."),
+    ("mail", "The manager is asked", "One email: the check, the image, Approve or decline."),
+    ("hand", "The manager decides", "The run waits until the manager submits the form."),
+    ("check", "The requester is told", "An approved or declined email, with the comment.")],
+    sub="The AI prepares the decision; a person makes it.",
+    tipt="Gmail's 'Send and Wait for Response' can't attach an image, so Lab 8 sends a normal email and waits with a Wait node.")
+notes(last(), "Lab 8. Ask: which part is AI (reading the quotation, checking the matrix) and which part must stay with a person (the approval)?")
+
+cards(D, "Topic 03 · Human in the loop", "Four Nodes That Make the Approval", [
+    ("AI Agent + image", "Options → Automatically Passthrough Binary Images: the model sees the uploaded quotation.", "eye"),
+    ("Merge", "Combine by Position joins the agent's check with the form item, which still carries the image.", "layers"),
+    ("Gmail + attachment", "Options → Attachments = Quotation; the button links to {{ $execution.resumeFormUrl }}.", "mail"),
+    ("Wait + If", "Resume: On Form Submitted (Approve or Decline, a comment); If sends the right email.", "hand")],
+    cols=4, desc_pt=12.5, sub="The approval matrix: " + " · ".join(f"{v}: {who}" for v, who in APPROVAL_MATRIX) + ".",
+    tipt="n8n names an uploaded file after the form field's label: the 'Quotation' field arrives as binary 'Quotation'.")
+notes(last(), "Tested live on n8n Cloud: the manager email arrived with the image, the run waited, and Approve and Decline each sent the requester one email.")
+
+for n in TOPIC_LABS[3][3:]: lab_block(n)
 
 summary("Topic 03 · Summary", "Topic 03 in Six Lines", [
     ("RAG", "Retrieve your passages, then generate: grounded answers.", "search"),
@@ -885,9 +937,7 @@ summary("Topic 03 · Summary", "Topic 03 in Six Lines", [
     ("Chunks", "One whole PO per chunk; the top 15 come back.", "layers"),
     ("Check", "Fluent is not correct: verify against the source.", "check"),
     ("On the portal", "Webhook in, { reply } out.", "globe"),
-    ("Human in the loop", "Can't answer? Name, email, escalate.", "hand")])
-statement(D, "Tea break", "Tea Break · 15 minutes", "Next: Topic 04, a team of agents, and invoices read with OCR.")
-notes(last(), "Tea break, 15:45–16:00.")
+    ("Humans in the loop", "Escalate with a summary; a manager approves.", "hand")])
 
 # ====================================================================== TOPIC 4 · MULTI-AGENT + OCR
 topic_section(4)
@@ -901,9 +951,9 @@ compare(D, "Topic 04 · Multi-agent", "One Agent vs a Team of Agents",
                                              "A classifier decides who answers",
                                              "Test and improve each specialist on its own"]),
         sub="Split by responsibility, like a help desk: someone routes the call, a specialist answers.")
-notes(last(), "Lab 8 builds the right-hand side.")
+notes(last(), "Lab 9 builds the right-hand side.")
 
-hub(D, "Topic 04 · Multi-agent", "The Lab 8 Team", "ROUTE THE QUESTION\nText Classifier", [
+hub(D, "Topic 04 · Multi-agent", "The Lab 9 Team", "ROUTE THE QUESTION\nText Classifier", [
     ("search", "PO Agent", "RAG over the 100 purchase orders: 'Search Quorvia POs'."),
     ("book", "ERP Help Agent", "RAG over the ERP user guide, policies and FAQ: 'Search ERP knowledge'."),
     ("stop", "Fallback reply", "Anything else gets a fixed, polite answer: no AI, no guessing."),
@@ -928,8 +978,8 @@ flow(D, "Topic 04 · OCR", "From an Invoice PDF to a Row in a Sheet", [
     ("list", "Extract", "Information Extractor fills six named fields."),
     ("check", "Classify", "paid or overdue, from the stamp and the due date."),
     ("chart", "Log", "Google Sheets appends one row.")],
-    sub="Lab 9: an AI pipeline with no chat at all. Every step is a node you can inspect.",
-    tipt="Mistral AI node: Binary Property = invoice (the form field's name). Its output is $json.extractedText.")
+    sub="Lab 10: an AI pipeline with no chat at all. Every step is a node you can inspect.",
+    tipt="Mistral AI node: Binary Property = Invoice (n8n names the uploaded file after the form field's label). Its output is $json.extractedText.")
 notes(last(), "Unstructured document in, structured row out: the same pattern works for receipts, delivery orders and claims.")
 
 compare(D, "Topic 04 · OCR", "OCR Reads; the Extractor Understands",
@@ -949,7 +999,7 @@ rows(D, "Topic 04 · Production", "From Class Demo to Production", [
     ("server", "A persistent vector store", "Pinecone, Qdrant or Supabase: the knowledge survives a restart."),
     ("hand", "Keep a person in the loop", "Escalate what the AI can't answer; approve every action it drafts."),
     ("gauge", "Rate limiting and logging", "Know who asked what, and cap the cost.")], dark=True)
-notes(last(), "Learners write this checklist at the end of Lab 9.")
+notes(last(), "Learners write this checklist at the end of Lab 10.")
 
 summary("Topic 04 · Summary", "Topic 04 in Six Lines", [
     ("Router", "A Text Classifier picks the branch.", "route"),
@@ -967,17 +1017,17 @@ notes(last(), "Optional, self-paced after class (or if the class finishes early)
 cards(D, "Topic 05 · Measure first", "You Can't Improve What You Don't Measure", [
     ("A fixed test set", "Questions with the right PO and the right answer: eval_questions.csv in the quorvia-po-dataset folder.", "list"),
     ("Hit rate", "A HIT = a returned chunk comes from the right PO AND contains the answer. Score = hits ÷ questions asked.", "target"),
-    ("Change one thing", "Reranking in Lab 10, semantic chunks in Lab 11. Same questions, same scoring, numbers you can compare.", "chart")],
+    ("Change one thing", "Reranking in Lab 11, semantic chunks in Lab 12. Same questions, same scoring, numbers you can compare.", "chart")],
     cols=3, desc_pt=15, sub="Retrieval is the part of RAG you can measure without reading every answer.")
 notes(last(), "In n8n: a Manual Trigger, an Edit Fields node holding the question, and the store in Get Many mode. Learners tick HIT or MISS.")
 
 compare(D, "Topic 05 · Chunking", "Fixed-Size vs Semantic Chunking",
-        ("Fixed-size", "layers", ["Cut every N characters (300 in the Lab 11 experiment)", "Fast, simple, predictable",
+        ("Fixed-size", "layers", ["Cut every N characters (300 in the Lab 12 experiment)", "Fast, simple, predictable",
                                   "Can split a sentence, a number or a table row", "A chunk may lose which PO it belongs to"]),
         ("Semantic", "sparkles", ["Cut where the meaning changes, never mid-sentence", "Each chunk holds one complete idea",
                                   "In n8n: Recursive Character Text Splitter at section breaks", "Here: whole sections, usually one PO per chunk"]),
         sub="How you cut documents decides what the chatbot can find.",
-        tipt="Lab 11: switch the chunk size to 300 and retest the same questions: you decide with evidence, not opinions.")
+        tipt="Lab 12: switch the chunk size to 300 and retest the same questions: you decide with evidence, not opinions.")
 notes(last(), "Embedding-based semantic chunking (cut where neighbouring sentences stop being similar) is the advanced form; the next slides show the idea.")
 
 table(D, "Topic 05 · Chunking", "Chunking Strategies, and How Each One Fails", ["Strategy", "How it cuts", "Good for", "Its problem"], [
@@ -1007,7 +1057,7 @@ compare(D, "Topic 05 · Reranking", "Why Rerank?",
                                                        "Works on any n8n vector store"]),
         sub="Retrieve wide, then rank precisely.",
         tipt="Trade-off: better top results vs an extra API call, a little latency and its cost.")
-notes(last(), "Lab 10 measures it; PO-number questions (Q08–Q12) are where reranking helps most: the Topic 3 mix-up is exactly this.")
+notes(last(), "Lab 11 measures it; PO-number questions (Q08–Q12) are where reranking helps most: the Topic 3 mix-up is exactly this.")
 
 flow(D, "Topic 05 · Reranking", "Re-ranking: Fetch Wide, Then Read Carefully", [
     ("search", "Vector search", "Fast: compares numbers, fetches the top 20."),
@@ -1030,21 +1080,21 @@ notes(last(), "Each setting moves accuracy and cost in opposite directions. The 
 
 for n in TOPIC_LABS[5][:1]: lab_block(n)
 
-compare(D, "Topic 05 · Upgrade", "Lab 6 Chatbot vs Lab 11 Chatbot",
+compare(D, "Topic 05 · Upgrade", "Lab 6 Chatbot vs Lab 12 Chatbot",
         ("Lab 6 · RAG", "search", ["Whole-PO chunks (2,000 characters)", "Top 15 by vector similarity",
                                    "Webhook …/quorvia-erp-chat"]),
-        ("Lab 11 · semantic + rerank", "sparkles", ["Semantic chunks: whole PO sections", "Top 20, Cohere reranks, best 5 to the agent",
+        ("Lab 12 · semantic + rerank", "sparkles", ["Semantic chunks: whole PO sections", "Top 20, Cohere reranks, best 5 to the agent",
                                                     "Webhook …/quorvia-erp-chat-v2"]),
         sub="Same portal, same agent, same System Message. Only retrieval changes.",
         tipt="Retest with the questions Lab 6 got wrong, and open the execution to see which chunks reached the agent.")
-notes(last(), "Lab 11 brings Lab 10's reranker to the website.")
+notes(last(), "Lab 12 brings Lab 11's reranker to the website.")
 
 for n in TOPIC_LABS[5][1:2]: lab_block(n)
 
 compare(D, "Topic 05 · n8n Agents", "Two Ways to Build an Agent in n8n",
         ("AI Agent node in a workflow (Lab 2)", "layers", ["You wire model, memory and tools on a canvas",
                                                            "A trigger starts it: chat, webhook, form", "Full control of every step"]),
-        ("An n8n Agent (Lab 12)", "robot", ["Overview → Agents → Create agent: a form, no canvas",
+        ("An n8n Agent (Lab 13)", "robot", ["Overview → Agents → Create agent: a form, no canvas",
                                             "Model, Instructions, Skills, Triggers, Capabilities", "Test agent chat built in; Publish to use it"]),
         sub="The same four parts, packaged differently. Agents (Preview) add skills.",
         tipt="Capabilities: Web search on/off, tools, workflows and sub-agents; session memory is always on.")
@@ -1058,11 +1108,11 @@ cards(D, "Topic 05 · Skills", "What Is a Skill?", [
     cols=4, desc_pt=13, sub="Instructions say who the agent is. A skill teaches it one job, loaded only when needed.")
 notes(last(), "Skills keep the instructions short: the know-how lives in files that are loaded on demand.")
 
-prompt(D, "Topic 05 · Skills", "The Lab 12 Skill: quorvia-purchase-approval", SKILL_MD,
+prompt(D, "Topic 05 · Skills", "The Lab 13 Skill: quorvia-purchase-approval", SKILL_MD,
        side=[("hash", "name", "quorvia-purchase-approval: lowercase, hyphens."),
              ("target", "description", "When to use it: any approval question or approval email."),
              ("list", "Body", "Three steps and the rules, in plain Markdown.")],
-       label="SKILL.md  ·  skill/SKILL.md in the Lab 12 folder", more="…  full file: skill/SKILL.md in the Lab 12 folder")
+       label="SKILL.md  ·  skill/SKILL.md in the Lab 13 folder", more="…  full file: skill/SKILL.md in the Lab 13 folder")
 notes(last(), "The front matter between the --- lines is what n8n reads into 'When to use this skill'.")
 
 image(D, "Topic 05 · Skills", "Add skill → Create skill → Upload SKILL.md", __import__("crop_canvas").crop_modal(asset("shots", "n8n-agent-upload.png"), asset("shots", "crop", "n8n-agent-upload.png")),
@@ -1075,7 +1125,7 @@ notes(last(), "Point at the three fields and where each came from in the file.")
 
 image(D, "Topic 05 · n8n Agents", "The Agent After the Skill Is Added", asset("shots", "n8n-agent-skill.png"),
       caption="Instructions + Skills: quorvia-purchase-approval. Next: select the Model with your OpenAI credential, turn Web search On, then Test agent.")
-notes(last(), "Select the model and your OpenAI credential, then Test agent with the three prompts in Lab 12.")
+notes(last(), "Select the model and your OpenAI credential, then Test agent with the three prompts in Lab 13.")
 
 for n in TOPIC_LABS[5][2:]: lab_block(n)
 
@@ -1091,10 +1141,10 @@ summary("Topic 05 · Summary", "Bonus Topic in Six Lines", [
 cards(D, "What you achieved", "From an Empty Canvas to a Multi-Agent ERP Assistant", [
     ("Topic 01 · Agent + webhook", "A form shared as a QR code; an agent with tools and MCP.", "robot"),
     ("Topic 02 · Website chatbot", "The agent on the portal, and on a website you made with ChatGPT.", "globe"),
-    ("Topic 03 · RAG", "100 POs answered on the portal; what it can't answer goes to a person.", "search"),
+    ("Topic 03 · RAG", "100 POs answered on the portal; escalations and a manager's approval stay with people.", "search"),
     ("Topic 04 · Multi-agent + OCR", "A router and two specialists; invoices read into a sheet.", "org"),
     ("Bonus · Advanced", "Measured chunking and reranking; an agent with a skill.", "trend"),
-    ("Your workflows", "Eight workflows, three bonus labs and a skill file to reuse at work.", "folder")], cols=3, bottom=6.6, desc_pt=13)
+    ("Your workflows", "Nine workflows, three bonus labs and a skill file to reuse at work.", "folder")], cols=3, bottom=6.6, desc_pt=13)
 notes(last(), "Recap one line per topic. Ask each learner which document set they would load first at work.")
 rows(D, "What comes next", "Keep Building After Class", [
     ("folder", "Point it at your own documents", "Non-confidential manuals, policies or POs, with approval."),

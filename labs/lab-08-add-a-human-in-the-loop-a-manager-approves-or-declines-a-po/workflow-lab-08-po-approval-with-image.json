@@ -1,0 +1,428 @@
+{
+  "name": "Quorvia Purchasing – Lab 8 human in the loop: PO approval with a quotation image",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Quorvia – Purchase-order application",
+        "formDescription": "Apply for a purchase order. Upload a photo or screenshot of the supplier's quotation; your manager decides.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Your email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Department",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Production"
+                  },
+                  {
+                    "option": "R&D"
+                  },
+                  {
+                    "option": "Quality"
+                  },
+                  {
+                    "option": "Facilities"
+                  },
+                  {
+                    "option": "IT"
+                  },
+                  {
+                    "option": "Logistics"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Item",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Supplier",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Amount before GST (S$)",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reason",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Quotation",
+              "fieldType": "file",
+              "requiredField": true,
+              "multipleFiles": false,
+              "acceptFileTypes": ".png,.jpg,.jpeg"
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you. Your application has gone to your manager; you will get an email with the decision."
+            }
+          }
+        }
+      },
+      "id": "ffcf99d1-dc3c-51b8-b9ad-a844596cbc2f",
+      "name": "Submit a PO application",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1d1591a1-c374-5744-9be3-5b7a175f5adb"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=PO application\nRequester: {{ $json['Your name'] }} ({{ $json['Your email'] }})\nDepartment: {{ $json.Department }}\nItem: {{ $json.Item }}\nSupplier: {{ $json.Supplier }}\nAmount before GST (S$): {{ $json['Amount before GST (S$)'] }}\nReason: {{ $json.Reason }}\n\nThe supplier's quotation is the attached image.",
+        "options": {
+          "systemMessage": "You check purchase-order (PO) applications for Quorvia Electronics Pte Ltd before a manager decides on them.\n\nYou get the application form and an image of the supplier's quotation. Read the image and compare it with the form: the supplier, the items and the amount before GST. Then use the approval matrix (PO value before GST) to say who must approve, using the HIGHER of the two amounts:\n- Up to S$5,000: Department Manager\n- S$5,000.01 to S$50,000: Head of Department\n- Above S$50,000: Chief Financial Officer (CFO)\n\nReply in plain text, at most 8 short lines:\nSummary: what is being bought and why, in one line\nAmount on the form: S$...; amount on the quotation: S$... (both before GST)\nApprover: the level from the matrix\nChecks: any mismatch or missing information, or 'none'\nRecommendation: 'Approve' or 'Check before approving'\nYou never decide yourself: the manager does.",
+          "passthroughBinaryImages": true
+        }
+      },
+      "id": "97290bc1-6104-596c-afee-21e1e9b73a17",
+      "name": "Check the application",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "32694517-f33a-56a5-b4ac-2c397057c9d5",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "0eae344d-575b-5e6b-b8fc-296fcfedf69b",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "<YOUR EMAIL>",
+        "subject": "=PO application: {{ $json.Item }} – S${{ $json['Amount before GST (S$)'] }} from {{ $json['Your name'] }}",
+        "emailType": "html",
+        "message": "=<p>A purchase-order application needs your decision.</p><p><b>Requester:</b> {{ $json['Your name'] }} ({{ $json['Your email'] }}), {{ $json.Department }}<br><b>Item:</b> {{ $json.Item }}<br><b>Supplier:</b> {{ $json.Supplier }}<br><b>Amount before GST:</b> S${{ $json['Amount before GST (S$)'] }}<br><b>Reason:</b> {{ $json.Reason }}</p><p><b>AI check</b> (the quotation image is attached):<br>{{ $json.output.replace(/\\n/g, '<br>') }}</p><p><a href=\"{{ $execution.resumeFormUrl }}\" style=\"background:#C8643B;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;font-weight:bold\">Approve or decline</a></p>",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "Quotation"
+              }
+            ]
+          }
+        }
+      },
+      "id": "e0087966-0adf-5295-8e23-130dab3bd6a7",
+      "name": "Email the manager",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        840,
+        0
+      ],
+      "webhookId": "3a4cbc81-9c78-5d1a-9c01-febb4c48a831"
+    },
+    {
+      "parameters": {
+        "resume": "form",
+        "formTitle": "Quorvia – PO approval",
+        "formDescription": "Approve or decline this purchase-order application. Your comment is sent to the requester.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decision",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Approve"
+                  },
+                  {
+                    "option": "Decline"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Comment for the requester",
+              "fieldType": "textarea",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you. Your decision has been emailed to the requester."
+            }
+          }
+        }
+      },
+      "id": "30519358-637a-5a16-ad9d-2996de26f3bc",
+      "name": "Wait for the decision",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1080,
+        0
+      ],
+      "webhookId": "8dbcffc7-4f61-54a9-9fa2-46de5d702786"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e19de3f0-9384-5ebe-8a02-7eef0dd8ab3c",
+              "leftValue": "={{ $json.Decision }}",
+              "rightValue": "Approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bff08a77-ba06-55c5-95b5-4a7cde3e2acb",
+      "name": "Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Submit a PO application').first().json['Your email'] }}",
+        "subject": "=Your PO application was APPROVED: {{ $('Submit a PO application').first().json.Item }}",
+        "emailType": "text",
+        "message": "=Dear {{ $('Submit a PO application').first().json['Your name'] }},\n\nYour purchase-order application for {{ $('Submit a PO application').first().json.Item }} (S${{ $('Submit a PO application').first().json['Amount before GST (S$)'] }} before GST) was APPROVED by your manager.\n\nComment: {{ $('Wait for the decision').first().json['Comment for the requester'] || 'none' }}\n\nQuorvia Purchasing",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d73b3419-1739-5d11-a0f6-ebf52a7c2f46",
+      "name": "Tell the requester: approved",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        -120
+      ],
+      "webhookId": "d73b3419-1739-5d11-a0f6-ebf52a7c2f46"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Submit a PO application').first().json['Your email'] }}",
+        "subject": "=Your PO application was DECLINED: {{ $('Submit a PO application').first().json.Item }}",
+        "emailType": "text",
+        "message": "=Dear {{ $('Submit a PO application').first().json['Your name'] }},\n\nYour purchase-order application for {{ $('Submit a PO application').first().json.Item }} (S${{ $('Submit a PO application').first().json['Amount before GST (S$)'] }} before GST) was DECLINED by your manager.\n\nComment: {{ $('Wait for the decision').first().json['Comment for the requester'] || 'none' }}\n\nQuorvia Purchasing",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "6c456584-8db5-5610-93b7-580ff4bcd1a3",
+      "name": "Tell the requester: declined",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1560,
+        120
+      ],
+      "webhookId": "6c456584-8db5-5610-93b7-580ff4bcd1a3"
+    },
+    {
+      "parameters": {
+        "content": "## Lab 8 — a manager approves a PO from its quotation image\n1. Credentials: **OpenAI** on the model, **Gmail** on the three Gmail nodes. In **Email the manager** put **your** email in *To*.\n2. **Publish**, open the form's **Production URL**, submit an application from data/po-applications/ with its quotation image.\n3. The run **waits** at *Wait for the decision*. In the manager email click **Approve or decline**; the requester gets the decision.",
+        "width": 1100,
+        "height": 175,
+        "color": 7
+      },
+      "id": "26f22b73-5a59-5662-8d3a-11cd845e150b",
+      "name": "Note 9",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -230
+      ]
+    },
+    {
+      "parameters": {
+        "content": "The agent **sees the image** (Options → Automatically Passthrough Binary Images). **Merge** joins its check with the form item, which still carries the image, so **Email the manager** can attach it.",
+        "width": 900,
+        "height": 100,
+        "color": 5
+      },
+      "id": "0f75f4da-0741-58c2-892a-1e1321a6de79",
+      "name": "Note 10",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        545
+      ]
+    }
+  ],
+  "connections": {
+    "Submit a PO application": {
+      "main": [
+        [
+          {
+            "node": "Check the application",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the application": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Check the application",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Email the manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email the manager": {
+      "main": [
+        [
+          {
+            "node": "Wait for the decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for the decision": {
+      "main": [
+        [
+          {
+            "node": "Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved?": {
+      "main": [
+        [
+          {
+            "node": "Tell the requester: approved",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tell the requester: declined",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -3,7 +3,7 @@
 data_domainN.py) that drives the deck, LP and LG, so the labs never drift.
 
 Each lab folder (user rule, 3 Dec 2026) holds: lab-NN-instructions.pdf (no Markdown file), the n8n
-workflow JSON, and its data (data/ for the RAG labs, mock-data/ for Lab 3, example-website/ for Lab 4, data/invoices/ for Lab 9, skill/ for Lab 10).
+workflow JSON, and its data (data/ for the RAG labs, mock-data/ for Lab 3, example-website/ for Lab 4, data/po-applications/ for Lab 8, data/invoices/ for Lab 10, skill/ for Lab 13).
 The Quorvia ERP Portal is ONE website, published twice from build/portal/: docs/ (GitHub Pages,
 course_data.SITE_URL) and labs/quorvia-erp-portal/ (the local copy in the lab files, with its own pdf/).
 labs/README.md (index) and labs/tools.md stay at the labs/ level."""
@@ -62,9 +62,10 @@ MEMORY_500 = ("The chat answers 500 and the execution says 'No session ID found'
 SWITCHED = ("The chat says Setup is incomplete, or answers from an older lab.",
             "The online site and the local copy keep separate Setup settings. Open ⚙ Setup on the copy you are using "
             "and paste this lab's Production URL again.")
-WEB_LABS = (3, 6, 7, 8, 11)          # labs whose workflow the portal website calls (central site, docs/)
-RAG_LABS = (5, 6, 7, 8, 10, 11)  # labs that load the 100 PO PDFs: each ships data/purchase-orders/
-INVOICES = os.path.join(HERE, "invoices")   # Lab 9 sample invoices, made by build_invoices.py
+WEB_LABS = (3, 6, 7, 9, 12)          # labs whose workflow the portal website calls (central site, docs/)
+RAG_LABS = (5, 6, 7, 9, 11, 12)  # labs that load the 100 PO PDFs: each ships data/purchase-orders/
+APPLICATIONS = os.path.join(HERE, "po_applications")   # Lab 8 sample PO applications, made by build_po_applications.py
+INVOICES = os.path.join(HERE, "invoices")   # Lab 10 sample invoices, made by build_invoices.py
 
 EXTRA = {
  1: dict(
@@ -138,12 +139,23 @@ EXTRA = {
           f"The Quorvia ERP Portal website: {PORTAL_LINK}, with your own email as the Escalation email in Setup."],
   trouble=[("No escalation email arrives.", "Open the execution and the AI Agent's log: if 'Escalate to a human' was not called, the agent did not have both a name and an email yet. If it was called and failed, check the Escalation email in the portal's Setup and the Gmail credential."),
            ("The email goes to an empty address.", "The portal's ⚙ Setup has no Escalation email: enter your own address, Save, and ask again."),
-           ("The bot escalates before asking for your details.", "Re-read the System Message rule 'Never call the tool without a name and an email address', lower the temperature to 0 and start a new chat."),
-           ("The bot forgets the original question.", "The memory must key on the session: 'Website Chat Memory' → Session ID = Define below, {{ $('Chat Webhook').item.json.body.sessionId }}."),
+           ("The bot escalates before asking for your details.", "Re-read the System Message rule 'Never call the tool without a name and an email address', lower the temperature to 0, publish again and test in a new browser tab (a new tab starts a new chat session)."),
+           ("The email has no summary, or the summary is wrong.", "The agent writes the summary from its memory, so the memory must key on the session: 'Website Chat Memory' → Session ID = Define below, {{ $('Chat Webhook').item.json.body.sessionId }}. Then check the 'conversation_summary' description in the Gmail tool's Message."),
            MEMORY_500, SWITCHED],
   challenge="Add a second rule: if the person is unhappy with an answer, offer to escalate it too. Or make the escalation wait for a person: replace the Gmail tool's Send with 'Send and Wait for Response' and see how the chat behaves.",
-  reflect="LO6: which questions should a chatbot hand to a person, and what must the person receive to answer without asking again?"),
+  reflect="LO6: which requests should a chatbot hand to a person, and what must the person receive (name, email, request, summary) to reply without asking again?"),
  8: dict(
+  prereq=["Completed Lab 1: you have a Gmail credential and know how to publish a form.",
+          "Your OpenAI credential in n8n (gpt-4.1-mini reads images).",
+          "The three sample applications in this lab's data/po-applications/: applications.csv and a quotation image for each."],
+  trouble=[("The manager email has no attachment.", "Open 'Merge': Combine by Position, with the form on Input 1 and the agent on Input 2. In 'Email the manager' → Options → Attachments the field name must be 'Quotation', the label of the form's file field."),
+           ("The agent says it cannot see a quotation.", "AI Agent → Options → Automatically Passthrough Binary Images must be on, and the file must be a PNG or JPG image, not a PDF."),
+           ("The 'Approve or decline' link says the form is no longer available.", "Each link belongs to one run and works once. Submit a new application to get a new link."),
+           ("Nothing happens after the manager submits.", "Run it from the form's Production URL with the workflow published. In Executions the run should go from Waiting to Succeeded; 'Approved?' compares Decision with 'Approve' exactly."),
+           ("The requester gets no email.", "Check the email typed in 'Your email' on the application form, and the Gmail credential on both 'Tell the requester' nodes.")],
+  challenge="Add a third Decision option, 'Ask for more information', and send it down its own branch (a Switch node instead of If) with an email to the requester that carries the manager's question.",
+  reflect="LO6: which part of this decision did the AI do, which part did the person do, and why should the approval itself stay with a person?"),
+ 9: dict(
   prereq=["Completed Lab 6: you know how to publish, load the POs through the form's Production URL and connect the portal.",
           "Your OpenAI credential in n8n.",
           f"The Quorvia ERP Portal website: {PORTAL_LINK}."],
@@ -153,18 +165,18 @@ EXTRA = {
            MEMORY_500, SWITCHED],
   challenge="Add a third category, 'Human in the loop', for complaints and requests to speak to a person, and route it to the Lab 7 escalation agent.",
   reflect="LO7: what does a router with specialists give you that one agent with every document cannot?"),
- 9: dict(
+ 10: dict(
   prereq=["Your OpenAI credential in n8n.",
           "A Mistral AI API key: console.mistral.ai → sign up (Experiment plan, free) → API Keys.",
           "A Google account for Google Sheets, and a sheet named 'Quorvia invoices' with the columns in invoices-sheet-template.csv.",
           "The six invoice PDFs in this lab's data/invoices/."],
   trouble=[("The Mistral node fails with 401.", "Re-create the Mistral credential with the key from console.mistral.ai → API Keys (no spaces). A new key can take a minute to work."),
-           ("The Mistral node says no binary data.", "Its Input Binary Field must be 'invoice', the Field Name of the form's file field."),
+           ("The Mistral node says no binary data.", "Its Input Binary Field must be 'Invoice': n8n names the uploaded file after the form field's label."),
            ("The sheet gets an empty row.", "The columns must be mapped to {{ $json.output.<field> }}, and row 1 of the sheet must hold the column names exactly as in the template."),
            ("A paid invoice is classified 'overdue'.", "Read the OCR text: is the PAID stamp in it? Then sharpen the 'category' description and run it again.")],
   challenge="Add an If node after the extractor: overdue invoices also send an email reminder (Gmail) to the finance team.",
   reflect="LO8: which steps of this pipeline are AI (OCR, extraction, classification) and which are ordinary automation, and where would a person check the result?"),
- 10: dict(
+ 11: dict(
   prereq=["Completed Lab 5: you know how to load the POs into a Simple Vector Store.",
           "Your OpenAI credential in n8n.",
           "A free Cohere trial API key: sign up at dashboard.cohere.com → API keys (this lab shows how)."],
@@ -174,8 +186,8 @@ EXTRA = {
            ("Both searches return nothing.", "Submit the PDFs through 'Upload the PO PDFs' first, in the same session: the Simple Vector Store is empty after n8n restarts.")],
   challenge="Change the reranker's Top N from 4 to 2. Is the right PO still in the list? What does that tell you about how confident the reranker is?",
   reflect="Bonus: why does a reranker find the right PO when plain vector search ranks it fifth or tenth?"),
- 11: dict(
-  prereq=["Completed Labs 6 and 10: the portal chat works, and you have a Cohere credential.",
+ 12: dict(
+  prereq=["Completed Labs 6 and 11: the portal chat works, and you have a Cohere credential.",
           "Your OpenAI and Cohere credentials in n8n.",
           f"The Quorvia ERP Portal website: {PORTAL_LINK}."],
   trouble=[("The portal still gives the Lab 6 answers.", "Paste the NEW Production URL (…/webhook/quorvia-erp-chat-v2) into the portal Setup and save."),
@@ -184,7 +196,7 @@ EXTRA = {
            MEMORY_500, SWITCHED],
   challenge="Ask three questions of your own with 2,000- and 300-character chunks, with and without 'Rerank Results'. Which change matters most for these POs?",
   reflect="Bonus: which failures does semantic chunking fix, and which does reranking fix?"),
- 12: dict(
+ 13: dict(
   prereq=["Completed Lab 2: your OpenAI credential works.",
           "n8n 3.4 or later with Agents (Preview): Overview → Agents tab.",
           "The skill file in this lab's folder: skill/SKILL.md."],
@@ -245,7 +257,7 @@ def build_site():
 
 PORTAL_README = f"""# Quorvia ERP Portal — local copy
 
-The course website for Labs 3, 6, 7, 8 and 11, the same as the online site: {C.SITE_URL}
+The course website for Labs 3, 6, 7, 9 and 12, the same as the online site: {C.SITE_URL}
 
 **Open `index.html` in Chrome or Edge** (double-click it, or drag it into the browser). Nothing to install.
 
@@ -280,19 +292,23 @@ def lab_data(n, d):
     if n in RAG_LABS:
         dd = os.path.join(d, "data")
         sync_tree(os.path.join(LABS, DATASET, "pdf"), os.path.join(dd, "purchase-orders"))
-        files = ["po_index.csv"] + (["eval_questions.csv"] if n in (5, 6, 10) else [])
+        files = ["po_index.csv"] + (["eval_questions.csv"] if n in (5, 6, 11) else [])
         for f in files:
             copy_if_changed(os.path.join(LABS, DATASET, f), os.path.join(dd, f))
         keep = set(files) | {"purchase-orders"}
-        if n == 8:
+        if n == 9:
             sync_tree(os.path.join(LABS, PACK), os.path.join(dd, "knowledge-pack")); keep.add("knowledge-pack")
         prune(dd, keep)
-    if n == 9:
+    if n == 8:
+        dd = os.path.join(d, "data")
+        sync_tree(APPLICATIONS, os.path.join(dd, "po-applications"))
+        prune(dd, {"po-applications"})
+    if n == 10:
         dd = os.path.join(d, "data")
         sync_tree(INVOICES, os.path.join(dd, "invoices"))
         prune(dd, {"invoices"})
         write_if_changed(os.path.join(d, "invoices-sheet-template.csv"), ",".join(SHEET_COLUMNS) + "\n")
-    if n == 12:
+    if n == 13:
         write_if_changed(os.path.join(d, "skill", "SKILL.md"), SKILL_MD)
         prune(os.path.join(d, "skill"), {"SKILL.md"})
 
@@ -301,11 +317,11 @@ def lab_markdown(a, mins, t):
     """The lab instruction sheet (rendered to PDF)."""
     from data_domain1 import EDGE_PROMPTS
     n = a["num"]; ex = EXTRA[n]
-    shot = os.path.join(REPO, "assets", "shots", "n8n-agent-skill.png" if n == 12 else f"n8n-lab-{n:02d}.png")
-    if n != 12 and os.path.exists(shot):   # readable workflow: crop n8n's chrome and empty canvas (C978 QA)
+    shot = os.path.join(REPO, "assets", "shots", "n8n-agent-skill.png" if n == 13 else f"n8n-lab-{n:02d}.png")
+    if n != 13 and os.path.exists(shot):   # readable workflow: crop n8n's chrome and empty canvas (C978 QA)
         import crop_canvas; shot = crop_canvas.crop(shot, os.path.join(REPO, "assets", "shots", "crop", f"n8n-lab-{n:02d}.png"))
     user = {1: "lab-01-form-to-gmail.png", 2: "lab-02-first-ai-agent.png", 3: "lab-03-website-chatbot-webhook.png",
-            5: "lab-05-rag-chatbot.png", 6: "lab-06-rag-chatbot-webhook.png", 9: "lab-09-invoice-ocr.png"}
+            5: "lab-05-rag-chatbot.png", 6: "lab-06-rag-chatbot-webhook.png", 10: "lab-09-invoice-ocr.png"}
     shot_note = ""
     if not os.path.exists(shot) and n in user:    # the trainer's own n8n Cloud canvas (assets/shots/user, v3.0)
         shot = os.path.join(REPO, "assets", "shots", "user", user[n])
@@ -329,11 +345,12 @@ def lab_markdown(a, mins, t):
     if n == 4: files += ["`website-prompt.txt` — the prompt you paste into ChatGPT",
                          "`example-website/index.html` — a finished example, if your own page does not work"]
     if n in RAG_LABS: files.append("`data/purchase-orders/` — the 100 Quorvia purchase-order PDFs to upload; `data/po_index.csv` — the answer key")
-    if n in (5, 6, 10): files.append("`data/eval_questions.csv` — the test questions with the right PO and answer")
-    if n == 8: files.append("`data/knowledge-pack/` — the ERP user guide, policies and approval matrix, and helpdesk FAQ (Markdown)")
-    if n == 9: files += ["`data/invoices/` — six fictitious Quorvia customer invoices (PDF) and `answer-key.csv`",
+    if n in (5, 6, 11): files.append("`data/eval_questions.csv` — the test questions with the right PO and answer")
+    if n == 8: files.append("`data/po-applications/` — three fictitious PO applications (`applications.csv`) and the supplier's quotation image for each")
+    if n == 9: files.append("`data/knowledge-pack/` — the ERP user guide, policies and approval matrix, and helpdesk FAQ (Markdown)")
+    if n == 10: files += ["`data/invoices/` — six fictitious Quorvia customer invoices (PDF) and `answer-key.csv`",
                          "`invoices-sheet-template.csv` — the column headers for your Google Sheet"]
-    if n == 12: files.append("`skill/SKILL.md` — the skill you upload to the agent")
+    if n == 13: files.append("`skill/SKILL.md` — the skill you upload to the agent")
     L += [f"- {f}" for f in files] + [""]
     if n in WEB_LABS:
         L += ["**Also in the lab files:** the Quorvia ERP Portal website, online at "
@@ -344,12 +361,12 @@ def lab_markdown(a, mins, t):
                                   "Your OpenAI credential available (created in Lab 2)."]
     L += [f"- {p}" for p in prereq] + [""]
     if os.path.exists(shot):
-        head = "## The finished website" if n == 4 else "## The finished " + ("agent" if n == 12 else "workflow") + " in n8n"
+        head = "## The finished website" if n == 4 else "## The finished " + ("agent" if n == 13 else "workflow") + " in n8n"
         L += [head, "", f"![Lab {n} in n8n]({shot})", ""] + ([f"<p class='meta'>{shot_note}</p>", ""] if shot_note else [])
         import crop_canvas
         md_shot = crop_canvas.crop_modal(os.path.join(REPO, "assets", "shots", "n8n-agent-skill-md.png"),
                                          os.path.join(REPO, "assets", "shots", "crop", "n8n-agent-skill-md.png"))
-        if n == 12 and os.path.exists(md_shot):
+        if n == 13 and os.path.exists(md_shot):
             L += ["After **Upload SKILL.md**, n8n splits the file into the skill's name, *When to use this skill* "
                   "(the description) and *What the skill does* (the body). Check them, then **Save skill**.", "",
                   f"![The uploaded SKILL.md in n8n]({md_shot})", ""]
@@ -378,8 +395,8 @@ def main():
         n = a["num"]; t = TOPICS[a["topic"]]
         folder = f"lab-{n:02d}-{slug(a['title'])}"; keep.add(folder)
         d = os.path.join(LABS, folder)
-        needs = {"mock-data": n == 3, "data": n in RAG_LABS or n == 9, "skill": n == 12, "example-website": n == 4,
-                 "website-prompt.txt": n == 4, "qr-code-prompt.txt": n == 1, "invoices-sheet-template.csv": n == 9}
+        needs = {"mock-data": n == 3, "data": n in RAG_LABS or n in (8, 10), "skill": n == 13, "example-website": n == 4,
+                 "website-prompt.txt": n == 4, "qr-code-prompt.txt": n == 1, "invoices-sheet-template.csv": n == 10}
         for stale in ("README.md", "website", "mock-data", "data", "skill", "example-website", "website-prompt.txt",
                       "qr-code-prompt.txt", "invoices-sheet-template.csv"):      # only what this lab no longer needs
             p = os.path.join(d, stale)
@@ -408,12 +425,12 @@ def main():
            "Every lab folder holds its **instructions (PDF)**, its finished **n8n workflow (JSON)** and its **data**.", "",
            "- **Topic 1, AI Agent and Webhook (Labs 1-2):** a form that emails each enquiry, shared as a QR code of its production URL; an AI agent built from its four parts (model, memory, tools with the Firecrawl MCP server, instructions).",
            "- **Topic 2, Chatbot with an AI Agent on the ERP Website (Labs 3-4):** the agent behind the portal's chat through a webhook, tested with edge-case prompts; your own chatbot website built with ChatGPT.",
-           "- **Topic 3, RAG: Add Knowledge to the ERP Website Chatbot (Labs 5-7):** 100 purchase orders in n8n's built-in vector store, the RAG chatbot on the portal, and a human in the loop: what it can't answer is escalated to a person.",
-           "- **Topic 4, Multi-Agent System (Labs 8-9):** a Text Classifier routes each question to a PO Agent or an ERP Help Agent, each with its own RAG; an invoice OCR pipeline to Google Sheets.",
-           "- **Bonus: Advanced Topics (Labs 10-12):** a Cohere reranker measured against plain vector search; the website chatbot upgraded with semantic chunking and reranking; an agent in n8n's Agents area built from a skill file (SKILL.md).", "",
+           "- **Topic 3, RAG: Add Knowledge to the ERP Website Chatbot (Labs 5-8):** 100 purchase orders in n8n's built-in vector store, the RAG chatbot on the portal, and two humans in the loop: what the chatbot can't answer is escalated to a person with a summary of the chat, and a manager approves or declines a PO application from its quotation image.",
+           "- **Topic 4, Multi-Agent System (Labs 9-10):** a Text Classifier routes each question to a PO Agent or an ERP Help Agent, each with its own RAG; an invoice OCR pipeline to Google Sheets.",
+           "- **Bonus: Advanced Topics (Labs 11-13):** a Cohere reranker measured against plain vector search; the website chatbot upgraded with semantic chunking and reranking; an agent in n8n's Agents area built from a skill file (SKILL.md).", "",
            "| Topic | Lab | Title (instructions PDF) | Time |", "|---|---:|---|---:|", *index_rows, "",
            "## Quorvia ERP Portal website", "",
-           f"One website serves every lab that calls n8n through a webhook (Labs 3, 6, 7, 8 and 11): **<{C.SITE_URL}>**. "
+           f"One website serves every lab that calls n8n through a webhook (Labs 3, 6, 7, 9 and 12): **<{C.SITE_URL}>**. "
            f"A local copy is in [`{PORTAL}/`]({PORTAL}/): open `{PORTAL}/index.html` in Chrome or Edge. Browsing it and "
            "its own copy of the 100 PO PDFs works offline; the chat needs internet to reach your n8n webhook. The two copies keep "
            "separate Setup settings. Both call your n8n webhooks in the same way. Click **Setup**, paste the Production URL of your n8n Chat Webhook "
@@ -422,7 +439,7 @@ def main():
            f"[`{DATASET}/`]({DATASET}/) holds the master copy of the 100 fictitious purchase orders (`pdf/`), their index "
            "(`po_index.csv`, the answer key) and the 12 evaluation questions. Each RAG lab carries its own copy in `data/`.", "",
            "## Knowledge pack", "",
-           f"[`{PACK}/`]({PACK}/) holds the Quorvia ERP user guide, policies and approval matrix, and helpdesk FAQ: background reading, and the second knowledge base of Lab 8.", "",
+           f"[`{PACK}/`]({PACK}/) holds the Quorvia ERP user guide, policies and approval matrix, and helpdesk FAQ: background reading, and the second knowledge base of Lab 9.", "",
            "## Tools", "", "See [tools.md](tools.md) for the accounts and tools used across the labs.", ""]
     write(os.path.join(LABS, "README.md"), "\n".join(idx))
     build_site()
@@ -441,44 +458,47 @@ There is nothing to install locally.
 
 - An **n8n** workspace: in class, a ready-made n8n Cloud seat (the trainer gives you the workspace URL and login). After class, your own n8n Cloud trial or self-hosted n8n (Docker; the Firecrawl MCP node is n8n Cloud only).
 - An **OpenAI API key** with a small amount of credit, for the chat model (gpt-4.1-mini) and the embeddings (text-embedding-3-small).
-- A **Google account** (personal Gmail is fine): Gmail sends the Lab 1 enquiries and the Lab 7 escalations; Google Sheets holds the Lab 9 invoice log.
-- A **Mistral AI** API key (Lab 9): console.mistral.ai → Experiment plan (free) → API Keys.
+- A **Google account** (personal Gmail is fine): Gmail sends the Lab 1 enquiries, the Lab 7 escalations and the Lab 8 approval emails; Google Sheets holds the Lab 10 invoice log.
+- A **Mistral AI** API key (Lab 10): console.mistral.ai → Experiment plan (free) → API Keys.
 - **ChatGPT** (a free account is enough) or another AI chatbot: the Lab 1 QR code and the Lab 4 website.
-- Bonus Labs 10-11: a free **Cohere** trial API key (dashboard.cohere.com → API keys; 10 rerank calls a minute).
+- Bonus Labs 11-12: a free **Cohere** trial API key (dashboard.cohere.com → API keys; 10 rerank calls a minute).
 - A current **Chrome** or **Edge** browser, and a phone with a camera (Lab 1).
 
 ## n8n nodes used
 
 | Node | Used for |
 |---|---|
-| **n8n Form Trigger** | The enquiry form (Lab 1), uploading the PO PDFs and the knowledge pack (Labs 5-8), an invoice PDF (Lab 9) |
-| **Gmail** | Sends each enquiry (Lab 1) |
+| **n8n Form Trigger** | The enquiry form (Lab 1), uploading the PO PDFs and the knowledge pack (Labs 5-7, 9), the PO application with its quotation image (Lab 8), an invoice PDF (Lab 10) |
+| **Gmail** | Sends each enquiry (Lab 1); emails the manager the PO application with its image attached, and the decision to the requester (Lab 8) |
+| **Merge** | Joins the agent's check with the form item that carries the image (Lab 8) |
+| **Wait** (On Form Submitted) + **If** | Pauses the run until the manager approves or declines in a form, then branches on the decision (Lab 8) |
 | **When chat message received** (Chat Trigger) | n8n's built-in chat window for testing (Labs 2, 5) |
-| **Webhook** + **Respond to Webhook** | Receive the website's chat messages and send the reply back (Labs 3, 6, 7, 8, 11; Lab 4's own page calls the Lab 3 webhook) |
-| **AI Agent** | Runs the chat model, tools and memory, guided by its System Message |
+| **Webhook** + **Respond to Webhook** | Receive the website's chat messages and send the reply back (Labs 3, 6, 7, 9, 12; Lab 4's own page calls the Lab 3 webhook) |
+| **AI Agent** | Runs the chat model, tools and memory, guided by its System Message; in Lab 8 it also reads the uploaded quotation image |
 | **OpenAI Chat Model** | The LLM (gpt-4.1-mini) that writes each answer; Options hold the sampling settings (temperature, max tokens) |
 | **Calculator** · **Date & Time** (tools) | Exact sums (GST, totals) and today's date for the agent (Labs 2, 3) |
 | **Firecrawl MCP** (tool) | Web search and page scraping through the Model Context Protocol, n8n Cloud managed connection (Labs 2, 3) |
 | **Simple Memory** | Remembers earlier turns so follow-up questions work; on a webhook it keys on the website's sessionId |
 | **Embeddings OpenAI** | Turns text and questions into vectors (text-embedding-3-small) |
-| **Default Data Loader** + **Recursive Character Text Splitter** | Reads every uploaded PDF or Markdown file and keeps each PO whole in one chunk (2,000 characters) (Labs 5-8; Lab 11 with semantic splitting) |
-| **Simple Vector Store** | n8n's built-in, in-memory vector store; as a tool it returns the top 15 chunks (Labs 5-8); Lab 10 compares the top 4 with and without reranking of 20; Lab 11 fetches 20 and reranks to 5 |
-| **Gmail Tool** ('Escalate to a human') | The agent emails a question it can't answer, with the person's name and email, to the team (Lab 7) |
-| **Text Classifier** | The router: sends each question to the PO Agent, the ERP Help Agent or the fallback (Lab 8) |
-| **Edit Fields** (Set) | The fixed fallback reply (Lab 8) |
-| **Mistral AI** | OCR: reads the text of an invoice PDF (Lab 9) |
-| **Manual Trigger** + **Edit Fields** | Runs one test question against two searches (bonus Lab 10) |
-| **Reranker Cohere** | Re-scores the top 20 chunks against the question and keeps the best few (bonus Labs 10, 11) |
-| **Information Extractor** | Fills named fields from the invoice text and classifies it paid or overdue (Lab 9) |
-| **Google Sheets** | Appends one row per invoice (Lab 9) |
-| **n8n Agents** (Preview) | An agent with a model, instructions and an uploaded skill (SKILL.md), outside the canvas (bonus Lab 12) |
+| **Default Data Loader** + **Recursive Character Text Splitter** | Reads every uploaded PDF or Markdown file and keeps each PO whole in one chunk (2,000 characters) (Labs 5-7, 9; Lab 12 with semantic splitting) |
+| **Simple Vector Store** | n8n's built-in, in-memory vector store; as a tool it returns the top 15 chunks (Labs 5-7, 9); Lab 11 compares the top 4 with and without reranking of 20; Lab 12 fetches 20 and reranks to 5 |
+| **Gmail Tool** ('Escalate to a human') | The agent emails what it can't answer to the team: the person's name and email, the request and a summary of the conversation; Reply goes to the person (Lab 7) |
+| **Text Classifier** | The router: sends each question to the PO Agent, the ERP Help Agent or the fallback (Lab 9) |
+| **Edit Fields** (Set) | The fixed fallback reply (Lab 9) |
+| **Mistral AI** | OCR: reads the text of an invoice PDF (Lab 10) |
+| **Manual Trigger** + **Edit Fields** | Runs one test question against two searches (bonus Lab 11) |
+| **Reranker Cohere** | Re-scores the top 20 chunks against the question and keeps the best few (bonus Labs 11, 12) |
+| **Information Extractor** | Fills named fields from the invoice text and classifies it paid or overdue (Lab 10) |
+| **Google Sheets** | Appends one row per invoice (Lab 10) |
+| **n8n Agents** (Preview) | An agent with a model, instructions and an uploaded skill (SKILL.md), outside the canvas (bonus Lab 13) |
 
 ## Sample data
 
 - [`{DATASET}/`]({DATASET}/): 100 purchase-order PDFs, `po_index.csv` and 12 evaluation questions (each RAG lab carries a copy in `data/`).
 - The Quorvia ERP Portal website: {C.SITE_URL}; local copy: [`{PORTAL}/index.html`]({PORTAL}/index.html)
-- [`{PACK}/`]({PACK}/): the Quorvia ERP user guide, policies and approval matrix, and helpdesk FAQ (Lab 8).
-- Lab 9's `data/invoices/`: six fictitious Quorvia customer invoices.
+- [`{PACK}/`]({PACK}/): the Quorvia ERP user guide, policies and approval matrix, and helpdesk FAQ (Lab 9).
+- Lab 8's `data/po-applications/`: three fictitious PO applications with a supplier quotation image each.
+- Lab 10's `data/invoices/`: six fictitious Quorvia customer invoices.
 
 Every company, person, supplier, SKU and figure is invented for this course.
 

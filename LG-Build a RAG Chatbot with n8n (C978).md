@@ -1,6 +1,6 @@
 # Build a RAG Chatbot with n8n (C978) — Learner Guide
 
-**Course Code:** C978  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v3.0 · 3 December 2026**
+**Course Code:** C978  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v3.1 · 4 December 2026**
 
 ## Contents
 
@@ -13,17 +13,18 @@
 - [Topic 02 — Chatbot with an AI Agent on the ERP Website  (30%)](#topic-02--chatbot-with-an-ai-agent-on-the-erp-website--30)
   - [Lab 3 — Put the AI Agent on the ERP Website Chatbot with a Webhook and Test Edge Cases](#lab-3--put-the-ai-agent-on-the-erp-website-chatbot-with-a-webhook-and-test-edge-cases)
   - [Lab 4 — Build Your Own Chatbot Website with ChatGPT and Connect It to the Webhook](#lab-4--build-your-own-chatbot-website-with-chatgpt-and-connect-it-to-the-webhook)
-- [Topic 03 — RAG: Add Knowledge to the ERP Website Chatbot  (25%)](#topic-03--rag-add-knowledge-to-the-erp-website-chatbot--25)
+- [Topic 03 — RAG: Add Knowledge to the ERP Website Chatbot  (30%)](#topic-03--rag-add-knowledge-to-the-erp-website-chatbot--30)
   - [Lab 5 — Build a RAG Chatbot on 100 Purchase Orders with the Built-in Vector Store](#lab-5--build-a-rag-chatbot-on-100-purchase-orders-with-the-built-in-vector-store)
   - [Lab 6 — Add RAG to the Chatbot on the Quorvia ERP Portal Website](#lab-6--add-rag-to-the-chatbot-on-the-quorvia-erp-portal-website)
   - [Lab 7 — Add a Human in the Loop: Escalate What the RAG Chatbot Can't Answer to a Person](#lab-7--add-a-human-in-the-loop-escalate-what-the-rag-chatbot-cant-answer-to-a-person)
-- [Topic 04 — Multi-Agent System: a Classifier Routes to Agents with Their Own RAG  (25%)](#topic-04--multi-agent-system-a-classifier-routes-to-agents-with-their-own-rag--25)
-  - [Lab 8 — Build a Multi-Agent System on the ERP Website: a Text Classifier Routes to Agents with Their Own RAG](#lab-8--build-a-multi-agent-system-on-the-erp-website-a-text-classifier-routes-to-agents-with-their-own-rag)
-  - [Lab 9 — Read Invoices with OCR: Extract, Classify and Log Them to Google Sheets](#lab-9--read-invoices-with-ocr-extract-classify-and-log-them-to-google-sheets)
+  - [Lab 8 — Add a Human in the Loop: a Manager Approves or Declines a PO Application from Its Quotation Image](#lab-8--add-a-human-in-the-loop-a-manager-approves-or-declines-a-po-application-from-its-quotation-image)
+- [Topic 04 — Multi-Agent System: a Classifier Routes to Agents with Their Own RAG  (20%)](#topic-04--multi-agent-system-a-classifier-routes-to-agents-with-their-own-rag--20)
+  - [Lab 9 — Build a Multi-Agent System on the ERP Website: a Text Classifier Routes to Agents with Their Own RAG](#lab-9--build-a-multi-agent-system-on-the-erp-website-a-text-classifier-routes-to-agents-with-their-own-rag)
+  - [Lab 10 — Read Invoices with OCR: Extract, Classify and Log Them to Google Sheets](#lab-10--read-invoices-with-ocr-extract-classify-and-log-them-to-google-sheets)
 - [Topic 05 — Bonus: Advanced Topics  (optional)](#topic-05--bonus-advanced-topics--optional)
-  - [Lab 10 — Improve Retrieval with Reranking: Add a Cohere Reranker](#lab-10--improve-retrieval-with-reranking-add-a-cohere-reranker)
-  - [Lab 11 — Upgrade the Website RAG Chatbot with Semantic Chunking and Reranking](#lab-11--upgrade-the-website-rag-chatbot-with-semantic-chunking-and-reranking)
-  - [Lab 12 — Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It](#lab-12--create-an-n8n-ai-agent-with-a-skill-skillmd-and-chat-with-it)
+  - [Lab 11 — Improve Retrieval with Reranking: Add a Cohere Reranker](#lab-11--improve-retrieval-with-reranking-add-a-cohere-reranker)
+  - [Lab 12 — Upgrade the Website RAG Chatbot with Semantic Chunking and Reranking](#lab-12--upgrade-the-website-rag-chatbot-with-semantic-chunking-and-reranking)
+  - [Lab 13 — Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It](#lab-13--create-an-n8n-ai-agent-with-a-skill-skillmd-and-chat-with-it)
 - [Wrap-Up](#wrap-up)
 - [Next Steps](#next-steps)
 - [Glossary](#glossary)
@@ -31,9 +32,9 @@
 
 ## Introduction
 
-This Learner Guide accompanies the Build a RAG Chatbot with n8n (C978) course, conducted by Tertiary Infotech Academy Pte Ltd. It carries the full detail of all 9 hands-on labs and the three bonus labs (Advanced Topics), in the order you will run them, together with the concepts each lab depends on.
+This Learner Guide accompanies the Build a RAG Chatbot with n8n (C978) course, conducted by Tertiary Infotech Academy Pte Ltd. It carries the full detail of all 10 hands-on labs and the three bonus labs (Advanced Topics), in the order you will run them, together with the concepts each lab depends on.
 
-The labs build a single, connected assistant for Quorvia Electronics Pte Ltd, a fictitious electronics manufacturer and distributor that runs its business on an ERP system, Quorvia ERP. The course follows four topics on the Quorvia ERP Portal website. In Topic 1 you build a form that emails you each enquiry, share its production URL as a QR code, and build an AI agent from its four parts (model, memory, tools with the Firecrawl MCP server, and instructions). In Topic 2 you connect the agent to the portal's chat widget through a webhook, test it with edge-case prompts, and use ChatGPT to build a chatbot website of your own that calls the same webhook. In Topic 3 you build the Quorvia ERP Help Assistant, a RAG chatbot that answers questions about 100 purchase orders (PO PDFs exported from the ERP), put it on the portal, and add a human in the loop: when the chatbot can't answer, it asks for the person's name and email and escalates the question to the team by email. In Topic 4 a Text Classifier routes each question to a specialist agent with its own knowledge base, a PO Agent and an ERP Help Agent, and a document workflow reads invoice PDFs with OCR, classifies them and logs them to Google Sheets. A bonus section, Advanced Topics, adds a Cohere reranker, upgrades the website chatbot with semantic chunking and reranking, and builds an agent in n8n's Agents area from a skill file (SKILL.md). Each lab folder holds its instructions (PDF), its n8n workflow and its data; the portal website is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/ (a local copy is in the lab files: open quorvia-erp-portal/index.html). All company names, people, SKUs and figures are fictitious.
+The labs build a single, connected assistant for Quorvia Electronics Pte Ltd, a fictitious electronics manufacturer and distributor that runs its business on an ERP system, Quorvia ERP. The course follows four topics on the Quorvia ERP Portal website. In Topic 1 you build a form that emails you each enquiry, share its production URL as a QR code, and build an AI agent from its four parts (model, memory, tools with the Firecrawl MCP server, and instructions). In Topic 2 you connect the agent to the portal's chat widget through a webhook, test it with edge-case prompts, and use ChatGPT to build a chatbot website of your own that calls the same webhook. In Topic 3 you build the Quorvia ERP Help Assistant, a RAG chatbot that answers questions about 100 purchase orders (PO PDFs exported from the ERP), put it on the portal, and add two humans in the loop: when the chatbot can't answer, it asks for the person's name and email and escalates the request to the team by email with a summary of the conversation; and a manager approves or declines a PO application after an AI agent has checked its quotation image. In Topic 4 a Text Classifier routes each question to a specialist agent with its own knowledge base, a PO Agent and an ERP Help Agent, and a document workflow reads invoice PDFs with OCR, classifies them and logs them to Google Sheets. A bonus section, Advanced Topics, adds a Cohere reranker, upgrades the website chatbot with semantic chunking and reranking, and builds an agent in n8n's Agents area from a skill file (SKILL.md). Each lab folder holds its instructions (PDF), its n8n workflow and its data; the portal website is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/ (a local copy is in the lab files: open quorvia-erp-portal/index.html). All company names, people, SKUs and figures are fictitious.
 
 
 ## Course Learning Outcomes
@@ -43,7 +44,7 @@ The labs build a single, connected assistant for Quorvia Electronics Pte Ltd, a 
 - LO3: Connect an AI agent to a website chatbot through a webhook and test it with edge-case prompts that reveal wrong answers.
 - LO4: Use an AI chatbot (ChatGPT) to build a chatbot website and connect it to an n8n webhook through its production URL.
 - LO5: Explain how Retrieval-Augmented Generation works (tokens, embeddings, chunking, vector stores and retrieval) and build a RAG chatbot that answers from 100 purchase-order PDFs in n8n's built-in vector store.
-- LO6: Add the RAG chatbot to the ERP website and put a human in the loop, so that questions the chatbot cannot answer are escalated to a person with the asker's name and email.
+- LO6: Add the RAG chatbot to the ERP website and put a human in the loop: escalate what the chatbot cannot answer to a person, with the asker's name and email, the request and a summary of the conversation, and have a manager approve or decline a PO application from its quotation image.
 - LO7: Build a multi-agent system on the ERP website in which a text classifier routes each question to a specialist AI agent with its own RAG knowledge base.
 - LO8: Build a document-processing workflow that reads invoices with OCR, extracts and classifies their fields with an AI model and logs them to Google Sheets.
 
@@ -55,12 +56,12 @@ The labs build a single, connected assistant for Quorvia Electronics Pte Ltd, a 
 - A laptop (Windows or Mac) with a current Chrome or Edge browser, and a smartphone with a camera (to scan the QR code in Lab 1).
 - An n8n workspace: in class, a ready-made n8n Cloud seat with its own workspace URL; the trainer gives you the login. After class, use your own n8n Cloud trial or a self-hosted n8n (Docker).
 - An OpenAI API key with a small amount of credit (used for the chat model and the embeddings). The trainer will advise on the shared or personal key to use.
-- A Google account you can connect to n8n: Gmail sends the Lab 1 enquiries and the Lab 7 escalation emails, and Google Sheets holds the Lab 9 invoice log.
-- A Mistral AI API key for the OCR in Lab 9 (console.mistral.ai; the free Experiment plan is enough).
-- For the bonus labs 10 and 11: a free Cohere trial API key (dashboard.cohere.com → API keys).
+- A Google account you can connect to n8n: Gmail sends the Lab 1 enquiries, the Lab 7 escalation emails and the Lab 8 approval emails, and Google Sheets holds the Lab 10 invoice log.
+- A Mistral AI API key for the OCR in Lab 10 (console.mistral.ai; the free Experiment plan is enough).
+- For the bonus labs 11 and 12: a free Cohere trial API key (dashboard.cohere.com → API keys).
 - Access to ChatGPT (a free account is enough) or another AI chatbot, to make the QR code in Lab 1 and the website in Lab 4.
 - The Firecrawl MCP tool in Labs 2 and 3 uses n8n Cloud's managed Firecrawl connection: no API key is needed on an n8n Cloud seat.
-- The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 5 on, the ERP knowledge pack in Lab 8, six sample invoices in Lab 9). The Quorvia ERP Portal website used in Labs 3, 6, 7, 8 and 11 is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/; a local copy is in the lab files: open quorvia-erp-portal/index.html.
+- The supplied lab files: each lab folder holds its instructions (PDF), its n8n workflow (JSON) and its data (the 100 Quorvia purchase-order PDFs from Lab 5 on, three PO applications with quotation images in Lab 8, the ERP knowledge pack in Lab 9, six sample invoices in Lab 10). The Quorvia ERP Portal website used in Labs 3, 6, 7, 9 and 12 is online at https://tertiarycourses.github.io/C978-Build-a-RAG-Chatbot-with-n8n/; a local copy is in the lab files: open quorvia-erp-portal/index.html.
 
 **Verify your setup**
 
@@ -358,9 +359,9 @@ Your own index.html, made with ChatGPT, saves the webhook URL in its settings, s
 ---
 
 
-## Topic 03 — RAG: Add Knowledge to the ERP Website Chatbot  (25%)
+## Topic 03 — RAG: Add Knowledge to the ERP Website Chatbot  (30%)
 
-Why chatbots need RAG · Tokens and embeddings · Chunking: one PO per chunk · Vector stores and retrieval · Ingesting 100 PO PDFs · A RAG chatbot with memory · RAG on the ERP website · Human in the loop
+Why chatbots need RAG · Tokens and embeddings · Chunking: one PO per chunk · Vector stores and retrieval · Ingesting 100 PO PDFs · A RAG chatbot with memory · RAG on the ERP website · Human in the loop: escalation and approval
 
 **Key concepts**
 
@@ -372,7 +373,8 @@ Why chatbots need RAG · Tokens and embeddings · Chunking: one PO per chunk · 
 - Vector store as a tool — the AI Agent calls the store in retrieve mode ('Search Quorvia POs'), reads the returned chunks (top 15) and answers from them; vector search matches meaning, so ask about what was bought, not only a PO number.
 - Chat memory and the website — Simple Memory keeps each visitor's conversation, and the same webhook pattern as Topic 2 puts the RAG chatbot on the Quorvia ERP Portal.
 - Check the answers — a RAG answer can still name the wrong PO or invent a count; compare it with the source document before anyone relies on it.
-- Human in the loop — a chatbot should hand over what it can't answer: the agent asks for the person's name and email, then a Gmail tool ('Escalate to a human') emails the question, name and email to the team, and a person replies.
+- Human in the loop: escalation — a chatbot should hand over what it can't answer or do: the agent asks for the person's name and email, then a Gmail tool ('Escalate to a human') emails the team the name, the email, the request and a summary of the conversation, and a person replies.
+- Human in the loop: approval — some decisions stay with a person: an AI agent reads a PO application and its quotation image and checks it against the approval matrix, the manager gets the image and an Approve/Decline form, and the workflow waits (Wait node) until the manager decides.
 
 
 ### Lab 5 — Build a RAG Chatbot on 100 Purchase Orders with the Built-in Vector Store
@@ -509,13 +511,13 @@ The portal's Setup test returns 200, the chat widget answers PO questions with t
 
 ### Lab 7 — Add a Human in the Loop: Escalate What the RAG Chatbot Can't Answer to a Person
 
-Learning outcome: Extend the website RAG chatbot so that, when it cannot answer from the POs, it asks for the person's name and email and escalates the question, with the name and email, to a member of staff by email.
+Learning outcome: Extend the website RAG chatbot so that, when it cannot answer from the POs, it asks for the person's name and email and escalates to a member of staff by email, with the name, the email, the request and a summary of the conversation, so a person can reply.
 
-Goal: A good chatbot knows when to hand over. The Lab 6 RAG chatbot gets one new rule and one new tool. When the answer is not in the purchase orders, the agent says so, offers to pass the question to the team and asks for the person's name and email address; once it has both, it calls its 'Escalate to a human' tool, a Gmail tool that emails the question, the name and the email to the team's inbox (the 'Escalation email' in the portal's Setup), and tells the person that someone will reply. The agent fills the email's fields itself with $fromAI(); memory lets it remember the original question while it asks for the details. A person, not the AI, answers the hard question. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
+Goal: A good chatbot knows when to hand over. The Lab 6 RAG chatbot gets one new rule and one new tool. When the answer is not in the purchase orders, or the person asks for something it can't do (such as changing a PO), the agent says so, offers to pass the request to the team and asks for the person's name and email address; once it has both, it calls its 'Escalate to a human' tool, a Gmail tool that emails the team's inbox (the 'Escalation email' in the portal's Setup). The email body holds the person's name, their email, their request and a short summary of the conversation, and its Reply-To is the person's email, so the human agent just clicks Reply. The agent fills the email's fields itself with $fromAI(); memory lets it remember the conversation while it asks for the details. A person, not the AI, answers. BUILDING BLOCK — this lab adds directly to the AI behind the Quorvia ERP Portal, which you assemble across the labs.
 
 **What you'll build**
 
-A website RAG chatbot that answers from the POs and, for anything it can't answer, collects the person's name and email and escalates the question to a human by email.   (Tools: Webhook, AI Agent (System Message with an escalation rule), Simple Vector Store (Retrieve as Tool, top 15), Simple Memory (session key), Gmail Tool ('Escalate to a human', fields filled by $fromAI), Respond to Webhook, n8n Form Trigger (production URL), the Quorvia ERP Portal website.)
+A website RAG chatbot that answers from the POs and, for anything it can't answer or do, collects the person's name and email and escalates to a human by email with the request and a summary of the conversation.   (Tools: Webhook, AI Agent (System Message with an escalation rule), Simple Vector Store (Retrieve as Tool, top 15), Simple Memory (session key), Gmail Tool ('Escalate to a human': name, email, request and conversation summary filled by $fromAI, Reply-To = the person), Respond to Webhook, n8n Form Trigger (production URL), the Quorvia ERP Portal website.)
 
 **Step-by-step**
 
@@ -528,13 +530,13 @@ A website RAG chatbot that answers from the POs and, for anything it can't answe
 2. Select your OpenAI credential on every OpenAI node and your Gmail credential on 'Escalate to a human' (Create new credential → Sign in with Google). Read the AI Agent's System Message: it is Lab 6's, plus one paragraph on what to do when it can't answer.
 
    ```bash
-   When you can't answer: say that you can't find it, and offer to pass the question to a member of the Quorvia team. Ask for the person's name and email address. When you have both, call the 'Escalate to a human' tool once with their name, email and original question, then tell them that a member of the team will reply by email. Never call the tool without a name and an email address, and never promise an answer yourself.
+   You can only read the POs: you cannot change, approve or cancel anything. When you can't answer, or the person asks for something you can't do: say so, and offer to pass the request to a member of the Quorvia team. Ask for the person's name and email address. When you have both, call the 'Escalate to a human' tool once with their name, their email, their request in their own words and a short summary of the conversation so far; then tell them that a member of the team will reply by email. Never call the tool without a name and an email address, and never promise an answer yourself.
    ```
 
-3. Open 'Escalate to a human' (a Gmail tool plugged into the agent's Tool input). To = the Escalation email the portal sends; Subject and Message use $fromAI(), so the agent fills in the name, the email and the question.
+3. Open 'Escalate to a human' (a Gmail tool plugged into the agent's Tool input). To = the Escalation email the portal sends. The Message uses $fromAI() four times, so the agent fills in the name, the email, the request and a summary of the chat; Options → Reply To is the person's email.
 
    ```bash
-   {{ $fromAI('customer_name', 'The full name the person gave', 'string') }} · {{ $fromAI('customer_email', ...) }} · {{ $fromAI('question', ...) }}
+   {{ $fromAI('customer_name', ...) }} · {{ $fromAI('customer_email', ...) }} · {{ $fromAI('request', ...) }} · {{ $fromAI('conversation_summary', ...) }}
    ```
 
 4. Publish the workflow. Open the Production URL of 'Upload the PO PDFs' and submit all 100 PDFs.
@@ -549,25 +551,86 @@ A website RAG chatbot that answers from the POs and, for anything it can't answe
    https://<your-workspace>.app.n8n.cloud/webhook/quorvia-erp-helpdesk · Escalation email: <YOUR EMAIL>
    ```
 
-6. In the portal chat ask the first prompt below: the bot can't find it and asks for your name and email. Reply with the second prompt. Then ask the third: a PO question it answers itself, with no escalation.
+6. In the portal chat send the first three prompts below, one at a time: the bot answers the PO question itself, says it can't change a PO and asks for your name and email, then escalates when you give them (use your own name and email).
 
    ```bash
-   How many days of annual leave do I get? · Tan Mei Ling, meiling.tan@example.com · Who approved the purchase order for the laptop refresh for the whole Engineering department?
+   Who approved PO-2026-00047? · Please change its delivery date to 30 June 2026. · Tan Mei Ling, meiling.tan@example.com
    ```
 
-7. Open your mailbox: the escalation email shows the name, the email and the original question. In n8n open the execution and find the 'Escalate to a human' call in the AI Agent's log.
-8. Try to break it: give a name but no email, or ask it to escalate a question it CAN answer. Does it follow the rule? If not, sharpen the System Message, publish again and retest.
+7. Open your mailbox: the escalation email shows the name, the email, the request and a summary of the chat. Click Reply: it goes to the person's address, so the human agent answers them directly. In n8n open the execution and find the 'Escalate to a human' call in the AI Agent's log.
+8. Open a new browser tab (Ctrl+T or Cmd+T) and paste the portal's address: a new tab starts a new chat session, and your Setup is kept (a duplicated tab keeps the old chat). Ask the last prompt, a question that is not in the POs. Escalate it too, and read the new summary: it holds only this chat.
+
+   ```bash
+   How many days of annual leave do I get?
+   ```
+
+9. Try to break it: give a name but no email, or ask it to escalate a question it CAN answer. Does it follow the rule? If not, sharpen the System Message, publish again and retest.
 
 **Test it**
 
-A PO question is answered directly; a question that is not in the POs makes the bot ask for a name and email, then one escalation email arrives with the name, the email and the original question, and the bot tells the person the team will reply.
+A PO question is answered directly; a request the bot can't answer or do makes it ask for a name and email, then one escalation email arrives with the name, the email, the request and a summary of the conversation, Reply goes to the person, and the bot tells them the team will reply.
 
 > **Note:** Full commands and screenshots are in labs/lab-07-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-## Topic 04 — Multi-Agent System: a Classifier Routes to Agents with Their Own RAG  (25%)
+### Lab 8 — Add a Human in the Loop: a Manager Approves or Declines a PO Application from Its Quotation Image
+
+Learning outcome: Build an approval workflow: a requester submits a PO application with an image of the supplier's quotation, an AI agent reads the image and checks the application against the approval matrix, the manager gets an email with the image attached and an Approve/Decline form, and the requester is told the decision.
+
+Goal: Some decisions must stay with a person. A requester fills in a PO application form (an n8n Form Trigger) and uploads a photo or screenshot of the supplier's quotation. An AI Agent reads the form AND the image (the OpenAI model can see images) and writes a short check for the manager: what is being bought, the amount on the form and on the quotation, the approver from Quorvia's approval matrix, and any mismatch. A Merge node joins the agent's check with the form's item, which still carries the image, and a Gmail node sends the manager one email with the check, the quotation image attached and an 'Approve or decline' button. The button opens the form of a Wait node, so the workflow pauses until the manager chooses Approve or Decline and adds a comment; an If node then emails the requester the decision. The AI prepares the decision; the human makes it.
+
+**What you'll build**
+
+A PO approval workflow: the application form with a quotation image, an AI check against the approval matrix, an email to the manager with the image and an Approve/Decline form, and the decision emailed back to the requester.   (Tools: n8n Form Trigger (fields + image upload), AI Agent (reads the image; System Message with the approval matrix), OpenAI Chat Model, Merge (combine by position), Gmail (Send: HTML body + image attachment), Wait (On Form Submitted: Approve/Decline + comment), If, Gmail (the decision to the requester).)
+
+**Step-by-step**
+
+1. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
+
+   ```bash
+   workflow-lab-08-po-approval-with-image.json
+   ```
+
+2. Select your OpenAI credential on 'OpenAI Chat Model' and your Gmail credential on the three Gmail nodes. In 'Email the manager' replace <YOUR EMAIL> in To with your own address: in class you are both the manager and the requester.
+
+   ```bash
+   To: <YOUR EMAIL>
+   ```
+
+3. Follow the path: Submit a PO application (form) → Check the application (AI Agent) → Merge → Email the manager → Wait for the decision → Approved? → Tell the requester. Open the AI Agent's System Message: the approval matrix is in it. Options → Automatically Passthrough Binary Images is on, so the agent sees the uploaded quotation.
+
+   ```bash
+   Up to S$5,000: Department Manager · S$5,000.01 to S$50,000: Head of Department · Above S$50,000: Chief Financial Officer (CFO)
+   ```
+
+4. Open 'Merge' (Combine by Position): it joins the form's item, which carries the image, with the agent's check. Open 'Email the manager': Attachments = Quotation (n8n names the uploaded file after the form field's label), and the button links to {{ $execution.resumeFormUrl }}, the Wait node's form for this run.
+
+   ```bash
+   Attachment Field Name: Quotation · Button link: {{ $execution.resumeFormUrl }}
+   ```
+
+5. Publish the workflow. Open the Production URL of 'Submit a PO application' and fill in sample APP-02 from data/po-applications/applications.csv: attach its quotation image (quotation-APP-02.png) and give YOUR email as the requester.
+
+   ```bash
+   data/ in this lab's folder: po-applications/ (applications.csv + 3 quotation images)
+   ```
+
+6. In n8n open Executions: the run is Waiting on 'Wait for the decision'. Open your mailbox: the manager email shows the application, the agent's check and the attached quotation.
+7. Click 'Approve or decline' in the email, choose Approve, write a comment and submit. The waiting run finishes and a second email tells the requester the PO is approved, with your comment.
+8. Submit sample APP-03 (HEPA filters): the quotation's total is above the amount on the form. Does the agent flag the mismatch and the higher approver? Decline it with a comment and check the requester's email. Then try APP-01.
+
+**Test it**
+
+For each application the manager email arrives with the quotation image attached and a check that names the right approver (APP-01 Department Manager, APP-02 and APP-03 Head of Department) and flags APP-03's amount mismatch; the Approve/Decline form resumes the waiting run, and the requester receives one email with the decision and the manager's comment.
+
+> **Note:** Full commands and screenshots are in labs/lab-08-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+
+---
+
+
+## Topic 04 — Multi-Agent System: a Classifier Routes to Agents with Their Own RAG  (20%)
 
 One agent vs a team of agents · The Text Classifier as a router · Specialist agents, each with its own knowledge base · A fallback · The multi-agent system on the ERP website · Reading invoices with OCR and an Information Extractor · Going to production
 
@@ -582,7 +645,7 @@ One agent vs a team of agents · The Text Classifier as a router · Specialist a
 - Production checklist — staff sign-in, a specific allowed origin, rate limiting and logging, a persistent vector database (such as Pinecone) with scheduled re-ingestion, and live ERP data through an API rather than the vector store.
 
 
-### Lab 8 — Build a Multi-Agent System on the ERP Website: a Text Classifier Routes to Agents with Their Own RAG
+### Lab 9 — Build a Multi-Agent System on the ERP Website: a Text Classifier Routes to Agents with Their Own RAG
 
 Learning outcome: Build a multi-agent system behind the Quorvia ERP Portal: a Text Classifier reads each question and routes it to a PO Agent (searching the 100 purchase orders) or an ERP Help Agent (searching the ERP knowledge pack), with a fixed reply for everything else.
 
@@ -597,7 +660,7 @@ The Quorvia ERP Portal's chat answered by a multi-agent system: a Text Classifie
 1. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   workflow-lab-08-multi-agent-router-website.json
+   workflow-lab-09-multi-agent-router-website.json
    ```
 
 2. Select your OpenAI credential on every OpenAI node. Find the parts of the canvas: two loading paths on the left (POs and ERP knowledge), and on the right the Chat Webhook, the router, the two agents and the fallback.
@@ -632,12 +695,12 @@ The Quorvia ERP Portal's chat answered by a multi-agent system: a Text Classifie
 
 The portal's Setup test returns 200; PO questions are answered by the PO Agent with the right PO number, ERP how-to and policy questions by the ERP Help Agent naming its document, and the annual-leave question by the fallback reply; each execution shows exactly one branch and one Respond node running.
 
-> **Note:** Full commands and screenshots are in labs/lab-08-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-09-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-### Lab 9 — Read Invoices with OCR: Extract, Classify and Log Them to Google Sheets
+### Lab 10 — Read Invoices with OCR: Extract, Classify and Log Them to Google Sheets
 
 Learning outcome: Build a document-processing workflow: upload an invoice PDF through a form, read it with Mistral OCR, extract and classify its fields with an Information Extractor, and add a row to a Google Sheet.
 
@@ -658,7 +721,7 @@ A form-to-sheet pipeline that OCRs an invoice PDF, extracts and classifies its f
 2. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   workflow-lab-09-invoice-ocr-to-google-sheets.json
+   workflow-lab-10-invoice-ocr-to-google-sheets.json
    ```
 
 3. Create your credentials: a Mistral AI credential on 'OCR scan the invoice' (API key from console.mistral.ai → API Keys), OpenAI on 'OpenAI Chat Model', and Google Sheets on 'Add a row to the sheet' (Sign in with Google).
@@ -686,7 +749,7 @@ A form-to-sheet pipeline that OCRs an invoice PDF, extracts and classifies its f
 
 Six rows appear in the Google Sheet, one per invoice, with the right invoice number, customer, amount and due date, and the two paid invoices are classified 'paid' and the other four 'overdue'.
 
-> **Note:** Full commands and screenshots are in labs/lab-09-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-10-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
@@ -705,7 +768,7 @@ Fixed-size vs semantic chunking · Measuring retrieval with a test set · Rerank
 - n8n Agents with skills — n8n's Agents area builds an agent outside the canvas; a skill (SKILL.md) packages one task: a description (when to use it) and a body (how).
 
 
-### Lab 10 — Improve Retrieval with Reranking: Add a Cohere Reranker
+### Lab 11 — Improve Retrieval with Reranking: Add a Cohere Reranker
 
 Learning outcome: Add a Cohere reranker to the vector search, compare the top 4 results with and without reranking on the same test questions, and explain when reranking helps.
 
@@ -726,7 +789,7 @@ A measured before/after comparison of retrieval with and without a Cohere rerank
 2. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   workflow-lab-10-reranking-cohere.json
+   workflow-lab-11-reranking-cohere.json
    ```
 
 3. Select your OpenAI credential on the Embeddings nodes and your Cohere credential on 'Reranker Cohere'. Open 'Top 4: vector search + Cohere rerank': 'Rerank Results' is on, Limit = 20, and the reranker keeps Top N = 4.
@@ -760,16 +823,16 @@ A measured before/after comparison of retrieval with and without a Cohere rerank
 
 The workflow runs with your Cohere key, you have HIT/MISS results with and without reranking for 4 questions, and you can point to at least one PO-number question where reranking put the right PO on top.
 
-> **Note:** Full commands and screenshots are in labs/lab-10-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-11-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-### Lab 11 — Upgrade the Website RAG Chatbot with Semantic Chunking and Reranking
+### Lab 12 — Upgrade the Website RAG Chatbot with Semantic Chunking and Reranking
 
 Learning outcome: Rebuild the website chatbot with semantic chunking at ingestion and a Cohere reranker on its search tool, compare fixed-size and semantic chunks, and compare its answers on the portal with Lab 6's.
 
-Goal: Lab 10 measured reranking; now you ship it with semantic chunking. Semantic (structure-aware) chunking cuts where the meaning changes (the Recursive Character Text Splitter cuts at blank lines, then line ends, so at 2,000 characters each PO stays whole) instead of every N characters. This workflow is the Lab 6 website chatbot with one change: the 'Search Quorvia POs' tool fetches 20 candidates that the Cohere reranker cuts to the best 5; loading keeps Lab 6's section-break splitter. You publish it, load the 100 PDFs, point the portal at its new Chat Webhook, then try a fixed-size 300-character chunk to see what breaks.
+Goal: Lab 11 measured reranking; now you ship it with semantic chunking. Semantic (structure-aware) chunking cuts where the meaning changes (the Recursive Character Text Splitter cuts at blank lines, then line ends, so at 2,000 characters each PO stays whole) instead of every N characters. This workflow is the Lab 6 website chatbot with one change: the 'Search Quorvia POs' tool fetches 20 candidates that the Cohere reranker cuts to the best 5; loading keeps Lab 6's section-break splitter. You publish it, load the 100 PDFs, point the portal at its new Chat Webhook, then try a fixed-size 300-character chunk to see what breaks.
 
 **What you'll build**
 
@@ -780,14 +843,14 @@ An advanced website RAG chatbot: semantic chunks, top-20 search and Cohere reran
 1. Import the lab workflow: in n8n open Workflows → Create workflow, then the ⋯ menu (top right) → 'Import from File…', and choose the file named below from this lab's folder.
 
    ```bash
-   workflow-lab-11-website-chatbot-semantic-chunking-reranking.json
+   workflow-lab-12-website-chatbot-semantic-chunking-reranking.json
    ```
 
 2. Select your OpenAI credential on every OpenAI node and your Cohere credential on 'Reranker Cohere'.
 3. Compare with Lab 6: 'Search Quorvia POs' now has Limit 20 + 'Rerank Results' on, with Cohere Top N 5. The splitter is Lab 6's (Recursive, 2000, no overlap): it cuts at section breaks, so each PO stays whole. That is the semantic cut here; embedding-based splitting is the advanced form.
 
    ```bash
-   Lab 6: one PO per chunk, top 15  →  Lab 11: one PO per chunk, top 20 → Cohere rerank → best 5
+   Lab 6: one PO per chunk, top 15  →  Lab 12: one PO per chunk, top 20 → Cohere rerank → best 5
    ```
 
 4. Publish the workflow. Open the Production URL of 'Upload the PO PDFs' in a new tab and submit all 100 PDFs.
@@ -813,14 +876,14 @@ An advanced website RAG chatbot: semantic chunks, top-20 search and Cohere reran
 
 **Test it**
 
-The portal answers through the Lab 11 webhook, the execution shows 20 candidates reranked to 5, and with 300-character chunks at least one answer loses its PO number or total.
+The portal answers through the Lab 12 webhook, the execution shows 20 candidates reranked to 5, and with 300-character chunks at least one answer loses its PO number or total.
 
-> **Note:** Full commands and screenshots are in labs/lab-11-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-12-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
 
-### Lab 12 — Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It
+### Lab 13 — Create an n8n AI Agent with a Skill (SKILL.md) and Chat with It
 
 Learning outcome: Create an agent in n8n's Agents area, give it a model and instructions, upload a skill file (SKILL.md) that teaches it Quorvia's approval procedure, turn on web search, and test it in chat.
 
@@ -859,7 +922,7 @@ A 'Quorvia Purchase Approval' agent in n8n's Agents area with an uploaded skill,
 
 The agent says Head of Department for S$54,000 including GST (S$49,541.28 before GST), drafts an approval email in the skill's format with 'Points to check', and refuses to help split a S$60,000 order.
 
-> **Note:** Full commands and screenshots are in labs/lab-12-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
+> **Note:** Full commands and screenshots are in labs/lab-13-*. Use only accounts, API keys and documents you are authorised to use. Keep your OpenAI API key private — never paste it into a chat message, a document you ingest, or a public web page. Use the supplied Quorvia ERP sample data rather than real ERP exports or other confidential material.
 
 ---
 
@@ -874,7 +937,7 @@ You have built a complete assistant in n8n across one day — from a form that e
 - An AI agent with a model, memory, tools (Firecrawl MCP, Calculator, Date & Time) and instructions.
 - The agent on the Quorvia ERP Portal's chat through a webhook, tested with ten edge-case prompts, and a chatbot website of your own, built with ChatGPT, calling the same webhook.
 - A RAG chatbot that answers from 100 purchase-order PDFs in n8n's built-in vector store, with chat memory, on the portal website.
-- A human in the loop: what the chatbot can't answer is escalated, with the person's name and email, to a member of the team by email.
+- Two humans in the loop: what the chatbot can't answer is escalated to a member of the team by email, with the person's name and email, the request and a summary of the conversation; and a manager approves or declines a PO application from its quotation image, which an AI agent has checked first.
 - A multi-agent system on the portal: a Text Classifier routes each question to a PO Agent or an ERP Help Agent, each with its own vector store, with a fallback for everything else.
 - An invoice pipeline: a form takes an invoice PDF, Mistral OCR reads it, an Information Extractor pulls out and classifies its fields, and Google Sheets logs one row per invoice.
 - Bonus, Advanced Topics: a Cohere reranker measured against plain vector search, the website chatbot upgraded with semantic chunking and reranking, and an n8n Agent built from a skill file (SKILL.md).
@@ -922,7 +985,7 @@ You have built a complete assistant in n8n across one day — from a form that e
 - **Tool** — A function an AI agent may call, such as a calculator or a web search; its description tells the model when to use it.
 - **Skill** — A SKILL.md file that teaches an agent one task: a short description (when to use it) and a body (how).
 - **Edge case** — An unusual input, such as a boundary value or a prompt injection, used to test where an AI agent gives wrong answers.
-- **Reranker** — A model (such as Cohere Rerank) that re-scores retrieved chunks against the question and keeps the best few (bonus Labs 10 and 11).
+- **Reranker** — A model (such as Cohere Rerank) that re-scores retrieved chunks against the question and keeps the best few (bonus Labs 11 and 12).
 - **Semantic chunking** — Cutting documents where the meaning changes (sections, paragraphs) rather than every N characters, so each chunk holds one complete idea.
 - **Fixed-size chunking** — Cutting documents every N characters, whatever the content; simple, but it can split a fact in two.
 - **Form Trigger** — An n8n trigger that hosts a web form; each submission starts the workflow with the form's fields.
@@ -934,6 +997,7 @@ You have built a complete assistant in n8n across one day — from a form that e
 - **Webhook** — A URL that starts an n8n workflow when another system, such as the ERP portal's chat widget, sends it a request; a Respond to Webhook node sends the answer back.
 - **Multi-agent system** — Several AI agents with different instructions and tools; a router (or an orchestrator agent) decides which one handles each request.
 - **Router** — The step that sends each request to the right specialist; in Topic 4, n8n's Text Classifier.
-- **Human in the loop (HITL)** — A design in which a person stays involved in what an AI agent does: here, questions the chatbot can't answer are escalated to a member of staff; an approval step (Gmail 'Send and Wait for Response') is another form.
-- **OCR** — Optical character recognition — reading the text of a scanned or PDF document; in Lab 9 the Mistral AI node does it.
+- **Human in the loop (HITL)** — A design in which a person stays involved in what an AI agent does: here, requests the chatbot can't answer are escalated to a member of staff (Lab 7), and a manager approves or declines a PO application in a form while the workflow waits (Lab 8).
+- **Wait node** — An n8n node that pauses a run until a time, a webhook call or a form submission; 'On Form Submitted' gives each run its own form link ($execution.resumeFormUrl), used for the Lab 8 approval.
+- **OCR** — Optical character recognition — reading the text of a scanned or PDF document; in Lab 10 the Mistral AI node does it.
 - **Information Extractor** — An n8n node that uses a chat model to fill named fields (attributes) from a text, such as the customer, amount and due date of an invoice.

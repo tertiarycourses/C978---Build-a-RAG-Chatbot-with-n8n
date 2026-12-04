@@ -1,5 +1,5 @@
 {
-  "name": "Quorvia Finance – Lab 9 invoice OCR to Google Sheets",
+  "name": "Quorvia Finance – Lab 10 invoice OCR to Google Sheets",
   "nodes": [
     {
       "parameters": {
@@ -8,9 +8,8 @@
         "formFields": {
           "values": [
             {
-              "fieldLabel": "Invoice PDF",
+              "fieldLabel": "Invoice",
               "fieldType": "file",
-              "fieldName": "invoice",
               "multipleFiles": false,
               "acceptFileTypes": ".pdf",
               "requiredField": true
@@ -25,7 +24,7 @@
           }
         }
       },
-      "id": "a3c383a1-3919-5aaf-bce4-72d56707d0a9",
+      "id": "5d9ff540-9bcd-5fd6-9c70-a018c3ab8936",
       "name": "Upload an invoice PDF",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -33,14 +32,14 @@
         0,
         0
       ],
-      "webhookId": "a4229d6f-883d-5ea2-ba15-39e01f36e3d3"
+      "webhookId": "e1f50686-4914-58e2-a480-bbfd93cbced5"
     },
     {
       "parameters": {
-        "binaryProperty": "invoice",
+        "binaryProperty": "Invoice",
         "options": {}
       },
-      "id": "24d3dfa4-bcc7-5103-89d7-1ea346cef86b",
+      "id": "02319222-fc39-5072-8096-72e4ef707adb",
       "name": "OCR scan the invoice",
       "type": "n8n-nodes-base.mistralAi",
       "typeVersion": 1,
@@ -94,7 +93,7 @@
         },
         "options": {}
       },
-      "id": "2c88115f-0a4e-51c7-a262-3a0d7d66feee",
+      "id": "ce43aa1d-de70-5d9b-ba12-f802fdc61171",
       "name": "Extract and classify the invoice",
       "type": "@n8n/n8n-nodes-langchain.informationExtractor",
       "typeVersion": 1.2,
@@ -115,7 +114,7 @@
           "temperature": 0
         }
       },
-      "id": "5882e490-4cf9-5a3e-a433-e575510fcafb",
+      "id": "04564720-c2d5-5815-940d-b02ee89c36d6",
       "name": "OpenAI Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
@@ -209,7 +208,7 @@
         },
         "options": {}
       },
-      "id": "0dc71a35-fd9c-50b2-b0da-77f33ba5218c",
+      "id": "d81fb16f-8190-580b-9d35-a5a6855dab98",
       "name": "Add a row to the sheet",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -220,12 +219,12 @@
     },
     {
       "parameters": {
-        "content": "## Lab 9 — read invoices with OCR\n**Upload an invoice PDF** (form) → **OCR scan the invoice** (Mistral AI) → **Extract and classify the invoice** (Information Extractor) → **Add a row to the sheet** (Google Sheets).\n1. Credentials: **Mistral AI** (API key), **OpenAI**, **Google Sheets** (Sign in with Google). On the sheet node choose your *Quorvia invoices* sheet.\n2. *Execute step* on the form, upload one invoice from data/invoices/, then check each node's output and the new row.",
+        "content": "## Lab 10 — read invoices with OCR\n**Upload an invoice PDF** (form) → **OCR scan the invoice** (Mistral AI) → **Extract and classify the invoice** (Information Extractor) → **Add a row to the sheet** (Google Sheets).\n1. Credentials: **Mistral AI** (API key), **OpenAI**, **Google Sheets** (Sign in with Google). On the sheet node choose your *Quorvia invoices* sheet.\n2. *Execute step* on the form, upload one invoice from data/invoices/, then check each node's output and the new row.",
         "width": 1000,
         "height": 270,
         "color": 7
       },
-      "id": "9e1d79e7-d85f-55c9-905c-c790ee7caa2f",
+      "id": "7ee8ddc3-b79f-5744-aead-837f8a2f8561",
       "name": "Note 5",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

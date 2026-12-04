@@ -10,9 +10,9 @@
    replaced in place (same name) by test request bodies; Respond to Webhook and Gmail nodes
    are disabled (they pass items on), and the Labs 5-6 test questions are chained after
    ingestion so one run loads the store and scores HIT/MISS on the README's questions.
-   Keys the local install does not have: Lab 1 (Form -> Gmail) and Lab 9 (Mistral OCR -> Google Sheets) are
+   Keys the local install does not have: Lab 1 (Form -> Gmail), Lab 10 (Mistral OCR -> Google Sheets) and Lab 8 (waits for a form) are
    checked statically only; the Firecrawl MCP node (n8n Cloud only) and the Lab 7 Gmail Tool are removed for the
-   run; the Cohere reranker (Labs 10-11) is switched off.
+   run; the Cohere reranker (Labs 11-12) is switched off.
 
 Usage: python3 test_n8n_workflows.py [--cred "OpenAI account"] [lab numbers...]"""
 import argparse, copy, csv, json, os, subprocess, sys, tempfile, uuid
@@ -20,7 +20,7 @@ import argparse, copy, csv, json, os, subprocess, sys, tempfile, uuid
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from build_n8n_workflows import BUILDERS, folder        # noqa: E402
-from data_domain2 import WORKFLOW_FILES, ROUTER_TESTS    # noqa: E402
+from data_domain2 import WORKFLOW_FILES, ROUTER_TESTS, HITL_PROMPTS    # noqa: E402
 from data_domain1 import EDGE_PROMPTS                    # noqa: E402
 
 CT = "n8n"
@@ -38,18 +38,17 @@ BODIES = {
     6: [{"message": m, "sessionId": "c978-test"} for m in
         ["Who approved PO-2026-00047?", "What is the total of PO-2026-00058 including GST?",
          "How many days of annual leave do I get?"]],
-    7: [{"message": m, "sessionId": "c978-test-hitl"} for m in
-        ["Who approved PO-2026-00047?", "How many days of annual leave do I get?",
-         "My name is Tan Mei Ling and my email is meiling.tan@example.com."]],
-    8: [{"message": q, "sessionId": f"c978-test-{i}"} for i, (q, _b, _a) in enumerate(ROUTER_TESTS)],
-    11: [{"message": m, "sessionId": "c978-test"} for m in
+    7: [{"message": m, "sessionId": "c978-test-hitl"} for m in HITL_PROMPTS[:3]],
+    9: [{"message": q, "sessionId": f"c978-test-{i}"} for i, (q, _b, _a) in enumerate(ROUTER_TESTS)],
+    12: [{"message": m, "sessionId": "c978-test"} for m in
          ["Who approved PO-2026-00047?", "What is the total of PO-2026-00058 including GST?"]],
 }
-EVAL_AFTER = {10: "Simple Vector Store (insert)"}   # ingestion's last node
-EVAL_QS = {10: ["Q08", "Q09", "Q11", "Q01"]}
-SEARCHES = {10: ["Top 4: vector search only", "Top 4: vector search + Cohere rerank"]}
+EVAL_AFTER = {11: "Simple Vector Store (insert)"}   # ingestion's last node
+EVAL_QS = {11: ["Q08", "Q09", "Q11", "Q01"]}
+SEARCHES = {11: ["Top 4: vector search only", "Top 4: vector search + Cohere rerank"]}
 EVAL = {r["id"]: r for r in csv.DictReader(open(os.path.join(os.path.dirname(PDF_DIR), "eval_questions.csv"), encoding="utf-8"))}
-RUNNABLE = [2, 3, 5, 6, 7, 8, 10, 11]           # 1 and 9 need Gmail / Mistral / Google Sheets: static only
+RUNNABLE = [2, 3, 5, 6, 7, 9, 11, 12]           # 1 and 10 need Gmail / Mistral / Google Sheets: static only;
+# 8 waits for the manager's form (Wait node), which `n8n execute` cannot submit: static here, tested live on n8n Cloud
 CLOUD_ONLY = {"@n8n/mcp-registry.n8nConnectFirecrawl"}   # n8n Cloud managed connection: not in self-hosted n8n
 DROP = CLOUD_ONLY | {"n8n-nodes-base.gmailTool", "n8n-nodes-base.httpRequestTool"}
 
@@ -179,7 +178,7 @@ def harness(wf, num, cred):
             start.append(dict(node=e["name"], type="main", index=0))
     for n in list(w["nodes"]):
         if n["type"] == "n8n-nodes-base.formTrigger":
-            kp = "knowledge" in n["name"].lower()          # Lab 8's second form loads the ERP knowledge pack
+            kp = "knowledge" in n["name"].lower()          # Lab 9's second form loads the ERP knowledge pack
             name = "TEST read knowledge pack" if kp else "TEST read PDFs"
             sel = "/home/node/.n8n-files/kp/*.md" if kp else "/home/node/.n8n-files/po/*.pdf"
             rd = dict(parameters=dict(fileSelector=sel, options={}), id=str(uuid.uuid4()),
@@ -281,7 +280,7 @@ def report(num, res):
     if num == 2:
         for d in out_items(res, "AI Agent"):
             print("  BOT:", str(d.get("output", d))[:400].replace("\n", " "))
-    if num in (3, 6, 7, 11):
+    if num in (3, 6, 7, 12):
         if num != 3:
             print("  chunks inserted:", len(out_items(res, "Simple Vector Store (insert)")))
         for q, d in zip([b["message"] for b in BODIES[num]], out_items(res, "AI Agent")):
@@ -291,7 +290,7 @@ def report(num, res):
         print("  chunks inserted:", len(out_items(res, "Simple Vector Store (insert)")))
         for d in out_items(res, "AI Agent"):
             print("  BOT:", str(d.get("output", d))[:400].replace("\n", " "))
-    if num == 8:
+    if num == 9:
         print("  chunks: PO", len(out_items(res, "PO store (insert)")), " ERP", len(out_items(res, "ERP knowledge store (insert)")))
         got = {}       # the classifier passes each request through on the branch it chose: read the message there
         for k, branch in enumerate(("PO Agent", "ERP Help Agent", "Fallback reply")):
@@ -306,7 +305,7 @@ def report(num, res):
             right += br == want.get(b_)
             print(f"  {'OK ' if br == want.get(b_) else 'BAD'} {q[:70]} -> {br}: {txt[:140]}  [expect: {ans[:50]}]")
         print(f"  routed right: {right}/{len(ROUTER_TESTS)}")
-    if num == 10:
+    if num == 11:
         print("  chunks:", len(out_items(res, "Simple Vector Store (insert)")), "(reranker off locally: no Cohere key)")
         score(res, num)
     return res.get("status") == "success" and not err

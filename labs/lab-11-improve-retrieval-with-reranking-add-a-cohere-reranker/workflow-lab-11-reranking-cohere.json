@@ -1,9 +1,9 @@
 {
-  "name": "Quorvia ERP – Lab 10 (bonus) reranking with Cohere",
+  "name": "Quorvia ERP – Lab 11 (bonus) reranking with Cohere",
   "nodes": [
     {
       "parameters": {
-        "formTitle": "Lab 10 – Load the Quorvia purchase orders",
+        "formTitle": "Lab 11 – Load the Quorvia purchase orders",
         "formDescription": "Select ALL 100 files in this lab's data/purchase-orders/ folder (click one file, then Ctrl+A / Cmd+A) and submit.",
         "formFields": {
           "values": [
@@ -18,7 +18,7 @@
         },
         "options": {}
       },
-      "id": "366c6d0b-d405-5e90-8ab7-2c8e3c2ca657",
+      "id": "35a84a58-caf3-586b-bdd9-492993474c30",
       "name": "Upload the PO PDFs",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -26,7 +26,7 @@
         0,
         0
       ],
-      "webhookId": "366c6d0b-d405-5e90-8ab7-2c8e3c2ca657"
+      "webhookId": "35a84a58-caf3-586b-bdd9-492993474c30"
     },
     {
       "parameters": {
@@ -40,7 +40,7 @@
         "embeddingBatchSize": 5000,
         "clearStore": true
       },
-      "id": "cc94c041-5987-59ae-a8fb-46e40fb37d4d",
+      "id": "bc90f685-4724-5cc4-aa84-e1be20ee2ebd",
       "name": "Simple Vector Store (insert)",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -57,7 +57,7 @@
         "textSplittingMode": "simple",
         "options": {}
       },
-      "id": "64063511-2435-5824-a6b5-b1ef4bb8b35b",
+      "id": "b3c6dd20-47d6-58ad-bd3a-b90be1454316",
       "name": "Default Data Loader",
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
@@ -71,7 +71,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "ac7647ac-b2c0-5804-9e7b-4c9a932479e9",
+      "id": "23687670-db66-5a86-a55b-60ed9e020ef7",
       "name": "Embeddings OpenAI",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -82,7 +82,7 @@
     },
     {
       "parameters": {},
-      "id": "b2b4843b-2574-5067-b253-2a5d88089ee8",
+      "id": "87b9adbd-a421-58aa-82c3-8b6cfcb73dd4",
       "name": "Test a question",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -96,7 +96,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "e48b9773-6c83-588b-9a7e-4ff390645983",
+              "id": "09048da3-d820-56b7-9575-052318269859",
               "name": "question",
               "value": "Which supplier is purchase order PO-2026-00007 placed with?",
               "type": "string"
@@ -105,7 +105,7 @@
         },
         "options": {}
       },
-      "id": "4c175b21-0169-51c7-b2dc-1a045387d827",
+      "id": "e3545078-bcb9-56e2-86db-999b8170a7d4",
       "name": "Test question",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -126,7 +126,7 @@
         "prompt": "={{ $json.question }}",
         "topK": 4
       },
-      "id": "a281d468-70d9-5ded-abe2-8cfd0edbc9a4",
+      "id": "6cc5bd42-a468-5d53-92ed-81e91b3599f2",
       "name": "Top 4: vector search only",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -148,7 +148,7 @@
         "topK": 20,
         "useReranker": true
       },
-      "id": "0081cff6-fbca-546e-ab80-0236c6edf3f2",
+      "id": "2a458946-5b08-52f6-b474-cd764ad80abd",
       "name": "Top 4: vector search + Cohere rerank",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -162,7 +162,7 @@
         "modelName": "rerank-v3.5",
         "topN": 4
       },
-      "id": "fc7a3206-d29d-56d4-a47e-152958d89460",
+      "id": "a7c8e268-2232-5551-9d39-b51522205a77",
       "name": "Reranker Cohere",
       "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
       "typeVersion": 1,
@@ -176,7 +176,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "a094804e-6d1d-524d-90a4-a5a62a5c5d68",
+      "id": "3e9c29f2-2aa6-5b07-a7d1-a16c06eb5d39",
       "name": "Query embeddings 1",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -190,7 +190,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "1b93b4aa-ba55-5bb0-b65b-a7c3f23285c0",
+      "id": "bd043385-a66a-547c-b77b-21c9bf367680",
       "name": "Query embeddings 2",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -206,7 +206,7 @@
         "height": 250,
         "color": 7
       },
-      "id": "fd369c67-7a92-5462-90ec-f12f5db7aa89",
+      "id": "99e9d213-61e2-5dd0-abb8-231581fec611",
       "name": "Note 11",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -222,7 +222,7 @@
         "height": 300,
         "color": 5
       },
-      "id": "ed6b476b-3ab0-5c4d-868f-2ce4866d6dff",
+      "id": "f5f88671-e4de-5df6-814f-ba7610452f1a",
       "name": "Note 12",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,

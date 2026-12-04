@@ -1,9 +1,9 @@
 {
-  "name": "Quorvia ERP Help Assistant – Lab 11 (bonus) website chatbot with semantic chunking + reranking",
+  "name": "Quorvia ERP Help Assistant – Lab 12 (bonus) website chatbot with semantic chunking + reranking",
   "nodes": [
     {
       "parameters": {
-        "formTitle": "Lab 11 – Load the POs with semantic chunking",
+        "formTitle": "Lab 12 – Load the POs with semantic chunking",
         "formDescription": "Select ALL 100 files in this lab's data/purchase-orders/ folder (click one file, then Ctrl+A / Cmd+A) and submit.",
         "formFields": {
           "values": [
@@ -18,7 +18,7 @@
         },
         "options": {}
       },
-      "id": "9300b4c1-9892-5106-a707-b5e070f7c914",
+      "id": "a6fd3871-39d5-50bf-965d-14620b4f739f",
       "name": "Upload the PO PDFs",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -26,7 +26,7 @@
         0,
         0
       ],
-      "webhookId": "9300b4c1-9892-5106-a707-b5e070f7c914"
+      "webhookId": "a6fd3871-39d5-50bf-965d-14620b4f739f"
     },
     {
       "parameters": {
@@ -40,7 +40,7 @@
         "embeddingBatchSize": 5000,
         "clearStore": true
       },
-      "id": "9b1e0e10-1c2a-509d-8c67-143ad7fe8e75",
+      "id": "237930b8-c496-5ec4-bc9b-9ab8ab2c6caa",
       "name": "Simple Vector Store (insert)",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -55,7 +55,7 @@
         "chunkOverlap": 0,
         "options": {}
       },
-      "id": "ffb2314f-77f2-50f1-bcb6-83b126a97371",
+      "id": "53302380-3c21-5bff-8f00-2bb1006a74b0",
       "name": "Recursive Character Text Splitter",
       "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
       "typeVersion": 1,
@@ -72,7 +72,7 @@
         "textSplittingMode": "custom",
         "options": {}
       },
-      "id": "88f19218-aae3-5a1e-98ae-dd66a47d7b82",
+      "id": "1dc833db-b5cf-548d-bc04-cc055f671c64",
       "name": "Default Data Loader",
       "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
       "typeVersion": 1.1,
@@ -86,7 +86,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "dfe224f8-3c84-55ea-a290-e61937a72b17",
+      "id": "21da6496-99fc-56c1-9780-fc71e9fcb0b4",
       "name": "Embeddings OpenAI",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -104,7 +104,7 @@
           "allowedOrigins": "*"
         }
       },
-      "id": "9381343f-9500-5b19-a0af-513e750eec25",
+      "id": "ee143dca-97e5-5644-b682-3069e83ffaa0",
       "name": "Chat Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
@@ -112,7 +112,7 @@
         900,
         -20
       ],
-      "webhookId": "e5fdd09a-d7d9-5c92-a2ff-1fb0767bdc9f"
+      "webhookId": "6a069f5a-d0dd-5ba7-a358-f75e4a0241f8"
     },
     {
       "parameters": {
@@ -122,7 +122,7 @@
           "systemMessage": "You are the Quorvia ERP Help Assistant for staff of Quorvia Electronics Pte Ltd. You answer questions about the company's purchase orders (POs).\n\nAlways use the 'Search Quorvia POs' tool and answer only from the PO text it returns. Say which PO number your answer comes from. If the answer is not in the PO text, say you can't find it in the purchase orders. Keep answers short."
         }
       },
-      "id": "2e625f6a-94d0-5574-8b3d-0250965e6cde",
+      "id": "27d9a0c9-a4d3-553b-ab63-42ff9ffbaad1",
       "name": "AI Agent",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
@@ -143,7 +143,7 @@
           "temperature": 0.2
         }
       },
-      "id": "ab5924d2-51d2-5ced-bab7-a98b968976c6",
+      "id": "a346704d-2236-5073-9909-a3b6d28bdd15",
       "name": "OpenAI Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.2,
@@ -158,7 +158,7 @@
         "sessionKey": "={{ $('Chat Webhook').item.json.body.sessionId }}",
         "contextWindowLength": 8
       },
-      "id": "977aaef5-dff5-5e62-9dff-20288d30e860",
+      "id": "c7baede8-8b49-5039-bf55-dfcd8c17633a",
       "name": "Website Chat Memory",
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
@@ -181,7 +181,7 @@
         "useReranker": true,
         "includeDocumentMetadata": false
       },
-      "id": "6e22e634-a30d-5bff-aaf2-db71c42fc9b5",
+      "id": "17cf465f-8065-5cd5-9c8e-03f8a10c66bb",
       "name": "Search Quorvia POs",
       "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
       "typeVersion": 1.3,
@@ -195,7 +195,7 @@
         "model": "text-embedding-3-small",
         "options": {}
       },
-      "id": "2205db38-0ae8-56a8-a954-a304e4ee1f73",
+      "id": "bdff1a6d-fad3-5638-8557-7eb3e8de024c",
       "name": "Embeddings OpenAI (search)",
       "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
       "typeVersion": 1.2,
@@ -209,7 +209,7 @@
         "modelName": "rerank-v3.5",
         "topN": 5
       },
-      "id": "414bd2bd-3717-5e73-8ef9-91d8cf37a931",
+      "id": "2529de9f-2e2e-5602-8e93-83518e383da9",
       "name": "Reranker Cohere",
       "type": "@n8n/n8n-nodes-langchain.rerankerCohere",
       "typeVersion": 1,
@@ -224,7 +224,7 @@
         "responseBody": "={{ { reply: $json.output } }}",
         "options": {}
       },
-      "id": "47508dd7-d22d-5f2b-a738-282b8bb2062b",
+      "id": "07762653-fe3a-54ca-b450-796bab4cd4d7",
       "name": "Respond to Chat",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
@@ -240,7 +240,7 @@
         "height": 260,
         "color": 7
       },
-      "id": "03b12759-c9f8-5ad3-8231-b3a32a8da116",
+      "id": "8d1ef34e-a52f-5cf7-ba28-52948d71cd61",
       "name": "Note 13",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
@@ -256,7 +256,7 @@
         "height": 240,
         "color": 5
       },
-      "id": "f454b04a-e249-5134-bbfe-08496ea3a332",
+      "id": "30cb1889-d69a-5810-9d59-17a0a1b32966",
       "name": "Note 14",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
